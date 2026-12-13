@@ -9,8 +9,38 @@ export type ConversationAccessState = {
   computerStillShared?: { deviceId: string; label: string }
 }
 
+export type ConversationPhone = {
+  deviceId: string
+  label: string
+  enabled: boolean
+  state: 'online' | 'offline' | 'busy' | 'locked' | 'accessibility_off'
+  virtualPreview?: boolean
+}
+
+export type ConversationPhoneSelection = {
+  phones: ConversationPhone[]
+  phone: ConversationPhone | null
+}
+
+export type PhonePreviewFrame = {
+  imageBase64: string
+  mimeType: 'image/jpeg'
+  width: number
+  height: number
+}
+
 /** Who may open a session and what they may do there. */
 export type WindowSessionAccessApi = {
+  agentConversationPhone(
+    sessionId: string,
+    teamId: string,
+    deviceId?: string | null,
+  ): Promise<ConversationPhoneSelection>
+  agentConversationPhonePreview(
+    sessionId: string,
+    teamId: string,
+    deviceId: string,
+  ): Promise<PhonePreviewFrame>
   agentGetSessionResources(sessionId: string, teamId: string): Promise<SessionResourcesResponse>
   /** Writes a secret to a file on the session's runtime; only the path comes back. */
   agentSaveSecret(

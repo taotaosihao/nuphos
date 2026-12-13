@@ -8,6 +8,17 @@ export const TRIGGER_TYPES = ['cron', 'webhook', 'composio'] as const
 
 export type TriggerType = (typeof TRIGGER_TYPES)[number]
 
+export type PhoneEventCondition =
+  | { type: 'notification'; packageName: string; cooldownSeconds: number }
+  | { type: 'charging'; charging: boolean }
+
+export type PhoneRuleRun = { ruleId: string; revision: number }
+
+export type PhoneTriggerBinding = {
+  deviceId: string
+  event?: PhoneEventCondition
+}
+
 /**
  * A Trigger woken by a Composio event on its owner's own Gmail or Google
  * Calendar. Routed by `triggerInstanceId`, and only while the event's
@@ -60,7 +71,9 @@ export type AgentTrigger = {
   executionAuthorizationCheckedAt?: Date
   executionAuthorizationError?: string
   name: string
-  triggerType: TriggerType
+  triggerType: TriggerType | 'phone'
+  phone?: PhoneTriggerBinding
+  lastPhoneEventAt?: Date
   cronExpression?: string
   timeZone?: string
   webhookSecret?: string

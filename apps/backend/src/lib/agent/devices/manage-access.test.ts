@@ -51,6 +51,25 @@ test('commands and a terminal take managing the computer; one who only uses it i
     }
 })
 
+test('even its owner cannot open a shell on a paired phone', async () => {
+  const phone: AgentDevice = {
+    userId: 'owner',
+    deviceId: 'phone',
+    kind: 'phone',
+    platform: 'android',
+    label: 'Phone',
+    allowLocalExec: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }
+  const access = { ...deps(phone), getDevice: async () => phone }
+
+  for (const purpose of ['exec', 'terminal'] as const)
+    await expect(requireShellAccess('owner', 't1', 'phone', purpose, access)).rejects.toMatchObject(
+      { code: 'device_shell_unavailable' },
+    )
+})
+
 test('only those who manage the computer sign its agents in or out', async () => {
   const device = box()
 

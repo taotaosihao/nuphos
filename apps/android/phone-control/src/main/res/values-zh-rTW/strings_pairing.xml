@@ -1,0 +1,11 @@
+<resources>
+    <string name="pair_title">配對此手機</string>
+    <string name="pair_help">在電腦上的 Nuphos 選擇「新增電腦 → Android 手機」，掃碼或在下方貼上連結。配對前請核對伺服器位址。</string>
+    <string name="pair_link">配對連結</string>
+    <string name="pair_action">確認配對</string>
+    <string name="pairing">配對中…</string>
+    <string name="paired">手機已配對</string>
+    <string name="bad_link">連結無效或已過期，請在電腦上重新產生。</string>
+    <string name="pair_error">配對失敗。請檢查伺服器與網路，再使用新連結。</string>
+    <string name="replace_pair">已配對至 %1$s。重新配對會取代本機的綁定。</string>
+</resources>

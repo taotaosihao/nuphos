@@ -2,6 +2,9 @@
 export type TunnelPurpose =
   | 'transport'
   | 'control'
+  | 'phone'
+  | 'phonePreview'
+  | 'phoneAutomation'
   | 'exec'
   | 'upload'
   | 'download'

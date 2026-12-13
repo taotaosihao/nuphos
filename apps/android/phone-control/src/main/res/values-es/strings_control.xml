@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">Iniciar control</string>
+    <string name="stop_control">Detener control</string>
+    <string name="offline">Control detenido. Inícialo manualmente.</string>
+    <string name="unlock_required">Desbloquea el teléfono para continuar.</string>
+    <string name="accessibility_required">Activa Nuphos Phone Control en Accesibilidad.</string>
+    <string name="connecting">Conectando…</string>
+    <string name="online">En línea</string>
+    <string name="reconnecting">Reconectando…</string>
+    <string name="notify_required">Permite las notificaciones para poder detener el control.</string>
+    <string name="pair_again">Vuelve a vincular con un enlace nuevo.</string>
+</resources>

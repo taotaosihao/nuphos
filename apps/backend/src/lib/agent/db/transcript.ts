@@ -41,6 +41,7 @@ function conversationShell(data: ConversationTranscriptSync) {
     client: data.client,
     credentialAccess: data.credentialAccess,
     agentRuntime: data.agentRuntime,
+    initialPhoneDeviceId: data.initialPhoneDeviceId,
     runtimeId: data.runtimeId,
     runtimeLabel: data.runtimeLabel,
     parentSessionId: data.parentSessionId,

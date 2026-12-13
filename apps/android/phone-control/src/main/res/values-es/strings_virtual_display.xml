@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">Usar pantalla virtual (Shizuku)</string>
+    <string name="virtual_display_starting">Creando la pantalla virtual…</string>
+    <string name="virtual_display_ready">La pantalla virtual está lista. Abre una aplicación desde la conversación.</string>
+    <string name="virtual_display_in_use">Pantalla virtual en uso</string>
+    <string name="virtual_display_takeover">Tomar el control en la pantalla principal</string>
+    <string name="virtual_display_give_back">Devolver a la pantalla virtual</string>
+    <string name="virtual_display_moving">Moviendo la aplicación. El control remoto está en pausa.</string>
+    <string name="virtual_display_manual">Estás controlando la aplicación en la pantalla principal.</string>
+    <string name="virtual_display_manual_lost">Pantalla virtual desconectada. El control remoto está en pausa.</string>
+    <string name="virtual_display_move_failed">No se pudo confirmar el traslado de la aplicación. El control remoto está en pausa.</string>
+    <string name="virtual_display_isolation">He comprobado el aislamiento del toque, el enfoque, el botón Atrás y el audio. Permitir el control sin supervisión.</string>
+    <string name="virtual_shizuku_unavailable">Inicia Shizuku y vuelve a iniciar el control.</string>
+    <string name="virtual_shizuku_permission">Autoriza Nuphos Phone Control en Shizuku y luego inicia el control.</string>
+    <string name="virtual_display_unsupported">Este teléfono no puede crear una pantalla virtual aislada.</string>
+    <string name="virtual_display_lost">Pantalla virtual desconectada. Detén y vuelve a iniciar el control.</string>
+    <string name="virtual_display_target_changed">La aplicación salió de la pantalla virtual. El control de pantalla se ha detenido.</string>
+    <string name="virtual_display_audio_restore_failed">No se pudo restaurar el audio de la aplicación. Inicia Shizuku y reinicia el control para reintentar.</string>
+    <string name="virtual_display_failed">No se pudo crear la pantalla virtual. El control de pantalla se ha detenido.</string>
+</resources>

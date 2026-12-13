@@ -1,0 +1,5 @@
+<resources>
+    <string name="notification_access">알림 접근 권한</string>
+    <string name="notification_reply_confirm">답장을 보내시겠습니까?</string>
+    <string name="notification_reply_details">앱　%1$s\n받는 사람　%2$s\n\n메시지\n%3$s</string>
+</resources>

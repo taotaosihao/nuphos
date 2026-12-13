@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">Start control</string>
+    <string name="stop_control">Stop control</string>
+    <string name="offline">Control is off. Start it manually to reconnect.</string>
+    <string name="unlock_required">Unlock this phone to resume control.</string>
+    <string name="accessibility_required">Enable Nuphos Phone Control in Accessibility settings.</string>
+    <string name="connecting">Connecting…</string>
+    <string name="online">Online</string>
+    <string name="reconnecting">Connection lost. Reconnecting…</string>
+    <string name="notify_required">Enable notifications to keep the stop button available.</string>
+    <string name="pair_again">Pair again with a new link.</string>
+</resources>

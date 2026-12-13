@@ -1,0 +1,32 @@
+<resources>
+    <string name="phone_control_nav_title">Control del teléfono</string>
+    <string name="phone_control_not_bound">Sin vincular</string>
+    <string name="phone_control_bind_title">Conectar este teléfono</string>
+    <string name="phone_control_bind_body">Permite controlar este teléfono Android desde tus conversaciones privadas de Nuphos. Puedes detener el control desde la notificación en cualquier momento.</string>
+    <string name="phone_control_bind_action">Vincular este teléfono</string>
+    <string name="phone_control_binding">Vinculando…</string>
+    <string name="phone_control_bind_failed">No se pudo vincular el teléfono. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="phone_control_use_link">Usar un enlace de vinculación</string>
+    <string name="phone_control_section_status">Estado</string>
+    <string name="phone_control_section_permissions">Permisos</string>
+    <string name="phone_control_section_virtual">Pantalla virtual</string>
+    <string name="phone_control_section_data">Datos y dispositivo</string>
+    <string name="phone_control_perm_notifications">Notificaciones</string>
+    <string name="phone_control_perm_accessibility">Servicio de accesibilidad</string>
+    <string name="phone_control_perm_notification_listener">Acceso a notificaciones</string>
+    <string name="phone_control_perm_shizuku">Shizuku</string>
+    <string name="phone_control_perm_ready">Activado</string>
+    <string name="phone_control_perm_enable">Activar</string>
+    <string name="phone_control_perm_settings">Ajustes</string>
+    <string name="phone_control_perm_unavailable">No disponible</string>
+    <string name="phone_control_virtual_footer">Ejecuta aplicaciones en una pantalla virtual aislada sin interrumpir la pantalla principal. Detén el control para cambiar este ajuste.</string>
+    <string name="phone_control_file_label">Archivo de texto autorizado</string>
+    <string name="phone_control_file_none">Ningún archivo seleccionado</string>
+    <string name="phone_control_unbind">Desvincular este teléfono</string>
+    <string name="phone_control_unbind_title">¿Desvincular este teléfono?</string>
+    <string name="phone_control_unbind_body">El control se detendrá de inmediato. Tras volver a vincular el teléfono, tendrás que autorizarlo de nuevo en las conversaciones.</string>
+    <string name="phone_control_settings_entry">Ajustes de control del teléfono</string>
+    <string name="phone_control_pending_banner">Hay una acción pendiente de confirmación en este teléfono</string>
+    <string name="phone_control_pending_review">Revisar</string>
+    <string name="phone_control_this_phone_title">Este teléfono (control)</string>
+</resources>

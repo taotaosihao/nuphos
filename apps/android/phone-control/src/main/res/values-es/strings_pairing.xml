@@ -1,0 +1,11 @@
+<resources>
+    <string name="pair_title">Vincular este teléfono</string>
+    <string name="pair_help">En Nuphos, elige Añadir ordenador → Teléfono Android. Escanea el código QR o pega el enlace y comprueba el servidor.</string>
+    <string name="pair_link">Enlace de vinculación</string>
+    <string name="pair_action">Vincular</string>
+    <string name="pairing">Vinculando…</string>
+    <string name="paired">Teléfono vinculado</string>
+    <string name="bad_link">Enlace caducado o no válido. Crea uno nuevo en el ordenador.</string>
+    <string name="pair_error">Error de vinculación. Comprueba el servidor y la red y usa otro enlace.</string>
+    <string name="replace_pair">Vinculado a %1$s. Una nueva vinculación sustituirá a la actual en este teléfono.</string>
+</resources>

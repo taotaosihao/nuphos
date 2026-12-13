@@ -31,6 +31,7 @@ type AccessFields = ReadGrants & {
   teamId?: string
   avatar?: string
   external?: string
+  phoneRuleId?: string
 }
 
 /** A Bot is its owner's alone: nobody else is invited to it or sees it. */
@@ -47,6 +48,7 @@ export const ACCESS_PROJECTION = {
   kind: 1,
   avatar: 1,
   external: 1,
+  phoneRuleId: 1,
 } as const
 
 // Absent is every conversation from before access existed, which the whole
@@ -79,6 +81,7 @@ export function conversationAccess(
   // A Slack channel's record is its Bots' alone, not a Nuphos chat (#4936).
   if (conversation.external) return null
   if (conversation.userId === viewerId) return 'owner'
+  if (conversation.phoneRuleId) return null
   if (!conversation.teamId || isBot(conversation)) return null
   // Without a computer, being invited is what lets someone reply.
   if (usesComputer ?? isParticipant(conversation, viewerId)) return 'reply'
@@ -103,7 +106,11 @@ export function readableByFilter(viewerId: string) {
   return {
     $or: [
       { userId: viewerId },
-      { $nor: [BOT], $or: [{ generalAccess: { $ne: 'none' } }, { participantIds: viewerId }] },
+      {
+        phoneRuleId: { $exists: false },
+        $nor: [BOT],
+        $or: [{ generalAccess: { $ne: 'none' } }, { participantIds: viewerId }],
+      },
     ],
   }
 }

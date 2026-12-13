@@ -12,6 +12,7 @@ import type { ConversationTimelineEvent } from './timeline-events'
 import type { MessageMetadata } from '@/lib/agent/message-metadata'
 import type { AgentMessageOrigin, AgentSessionOrigin } from '@/lib/agent/message-origin'
 import type { AgentTokenUsageSummary } from '@/lib/agent/token-usage'
+import type { PhoneRuleRun } from '@/lib/agent/trigger-db-types'
 import type { RuntimeDefaults } from '@/lib/claude-code-preview/openab-acp-session'
 import type { OpenAbProvider } from '@/lib/claude-code-preview/runtime-provider'
 import type { SessionConfigOption } from '@/lib/claude-code-preview/session-config-options'
@@ -47,10 +48,13 @@ export type ConversationPreviewContext = {
   kubeContext?: string
   /** Exact active chat turn; MCP requests use it to durably join tool memory
    * activity back to the turn accumulator across backend replicas. */
+  activeHumanUserId?: string
   activeTurnKey?: string
   /** Origin of that active turn; conversation-principal writes that must come
    * from a live user (e.g. Instructions) require `user`. */
   activeTurnOrigin?: AgentSessionOrigin
+  /** A live, backend-admitted phone rule fire. */
+  activePhoneRule?: PhoneRuleRun
   /** Whether that turn's client declared it can run local (Desktop) tools. */
   localTools?: boolean
   secretCard?: boolean
@@ -116,6 +120,9 @@ export type AgentConversation = ConversationTaskState & {
   webhookId?: string // The team webhook this session and its Tasks report to: nuphos_ask's webhook_id.
   // Native Mongo parent reference. Legacy vendor fields stay stored but unused.
   conversationTraceParent?: string
+  phoneDeviceId?: string
+  /** The phone rule this private Task was created for. */
+  phoneRuleId?: string
   credentialAccess?: AgentCredentialAccess
   // Execution runtime is chosen once when the conversation is created and is
   // changed only by an explicit move. Team settings are defaults for NEW conversations;

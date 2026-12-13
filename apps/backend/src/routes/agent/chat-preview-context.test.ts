@@ -119,3 +119,11 @@ test('a turn that is not a person speaking resolves nothing, even naming a quest
 
   expect(resolved).toEqual([])
 })
+
+test('the active human is the actual sender, not the owner or a later background turn', async () => {
+  await persistPreviewTurnContext({ ...turn(true, true), actorUserId: 'guest' }, 'human')
+  await persistPreviewTurnContext(turn(false), 'background')
+
+  expect(written[0]?.activeHumanUserId).toBe('guest')
+  expect(written[1]?.activeHumanUserId).toBeUndefined()
+})

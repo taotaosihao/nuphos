@@ -8,9 +8,9 @@ import { parseAgentMessageOrigin } from '@/lib/agent/message-origin'
 import { withCostUsd } from '@/lib/agent/model-pricing'
 import { AppError } from '@/lib/errors'
 
-import type { ConversationTriggerRun } from '@/lib/agent/conversation-trigger-run'
-import type { AgentClientMeta, AgentConversation, AgentCredentialAccess } from '@/lib/agent/db'
+import type { AgentCredentialAccess } from '@/lib/agent/db'
 import type { ConversationInputRequests } from '@/lib/agent/db/pending-decision'
+import type { ConversationTranscriptSync } from '@/lib/agent/db/transcript-types'
 import type { MessageMetadata } from '@/lib/agent/message-metadata'
 import type { AgentMessageOrigin } from '@/lib/agent/message-origin'
 import type { AgentTokenUsageSummary } from '@/lib/agent/token-usage'
@@ -217,23 +217,17 @@ export function uiMessagesToTranscript(messages: UIMessage[]): TranscriptMessage
   })
 }
 
-export async function persistAcceptedConversationTurn(args: {
-  sessionId: string
-  userId: string
-  teamId: string | undefined
-  messages: UIMessage[]
-  firstMessage: string
-  locale: string
-  credentialAccess: AgentCredentialAccess | undefined
-  source?: string
-  trigger?: ConversationTriggerRun
-  client?: AgentClientMeta
-  agentRuntime?: NonNullable<AgentConversation['agentRuntime']>
-  runtimeId?: string
-  runtimeLabel?: string
-  parentSessionId?: string
-  webhookId?: string
-}): Promise<{ isNew: boolean } | null> {
+export async function persistAcceptedConversationTurn(
+  args: Omit<
+    ConversationTranscriptSync,
+    'title' | 'messages' | 'provider' | 'preserveTitle' | 'workspace'
+  > & {
+    messages: UIMessage[]
+    teamId: string | undefined
+    locale: string
+    credentialAccess: AgentCredentialAccess | undefined
+  },
+): Promise<{ isNew: boolean } | null> {
   const transcriptMessages = uiMessagesToTranscript(args.messages)
 
   if (transcriptMessages.length === 0) return null
@@ -253,6 +247,7 @@ export async function persistAcceptedConversationTurn(args: {
     preserveTitle: true,
     credentialAccess: args.credentialAccess,
     agentRuntime: args.agentRuntime,
+    initialPhoneDeviceId: args.initialPhoneDeviceId,
     runtimeId: args.runtimeId,
     runtimeLabel: args.runtimeLabel,
     parentSessionId: args.parentSessionId,

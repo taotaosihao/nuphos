@@ -1,0 +1,7 @@
+<resources>
+    <string name="phone_choose">เลือกโทรศัพท์</string>
+    <string name="phone_stop_control">หยุดควบคุม</string>
+    <string name="phone_locked">โทรศัพท์ล็อกอยู่</string>
+    <string name="phone_accessibility_off">บริการการช่วยเหลือพิเศษปิดอยู่</string>
+    <string name="phone_selection_failed">อัปเดตการควบคุมโทรศัพท์ไม่ได้ โปรดลองอีกครั้ง</string>
+</resources>

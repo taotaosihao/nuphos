@@ -17,14 +17,16 @@ export async function resolveDeviceOptions(
   const devices = await listAccessibleDevices(userId, teamId)
 
   return await Promise.all(
-    devices.map(async (device) => ({
-      deviceId: device.deviceId,
-      label: device.label,
-      platform: device.platform,
-      available: device.allowLocalExec && (await isDevicePresent(device.userId, device.deviceId)),
-      // A Box with a machine can be woken when it is offline; a person's computer cannot.
-      ...(device.box ? { box: { ready: Boolean(device.box.sandboxId) } } : {}),
-    })),
+    devices
+      .filter((device) => device.kind !== 'phone')
+      .map(async (device) => ({
+        deviceId: device.deviceId,
+        label: device.label,
+        platform: device.platform,
+        available: device.allowLocalExec && (await isDevicePresent(device.userId, device.deviceId)),
+        // A Box with a machine can be woken when it is offline; a person's computer cannot.
+        ...(device.box ? { box: { ready: Boolean(device.box.sandboxId) } } : {}),
+      })),
   )
 }
 

@@ -29,13 +29,14 @@ const NAMED: Partial<Record<UsageDimension, ReadNames>> = {
   conversation: conversationTitles,
   bot: conversationTitles,
   task: conversationTitles,
-  // Triggers and computers are the team's; every member sees their names.
-  trigger: async (teamId, ids) =>
+  // Ordinary Trigger names are team-visible; a phone rule belongs to one owner.
+  trigger: async (teamId, ids, viewer) =>
     (
       await agentTriggers()
         .find({
           teamId,
           _id: { $in: ids.filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id)) },
+          $or: [{ phone: { $exists: false } }, { userId: viewer.userId }],
         })
         .project<{ _id: ObjectId; name: string }>({ name: 1 })
         .toArray()

@@ -19,6 +19,7 @@ export const TRIGGER_CONFIG = [
   'minIntervalSeconds',
   'payloadFilters',
   'composio',
+  'phone',
   'credentialMode',
   'executionCredentialAccess',
   'source',
@@ -66,6 +67,7 @@ export type TriggerChange = TriggerChangeBy & {
   /** The Trigger's owner and Task, as when it changed: who may read the record follows them. */
   userId: string
   targetSessionId?: string
+  phoneRule?: true
   action: 'created' | 'updated' | 'deleted'
   /** Why Nuphos paused it, or a change its config cannot show, such as a new webhook secret. */
   reason?: string
@@ -116,6 +118,7 @@ export async function writeTrigger(
         ...(trigger.teamId ? { teamId: trigger.teamId } : {}),
         userId: trigger.userId,
         ...(trigger.targetSessionId ? { targetSessionId: trigger.targetSessionId } : {}),
+        ...(trigger.phone ? { phoneRule: true } : {}),
         action,
         ...(reason ? { reason } : {}),
         ...(before ? { before: config(before) } : {}),
@@ -149,6 +152,7 @@ export async function readTriggerHistory(actor: TriggerActorContext, triggerId?:
         ? { teamId: actor.teamId }
         : { userId: actor.userId, teamId: { $exists: false } }),
       ...(triggerId ? { triggerId } : {}),
+      phoneRule: { $ne: true },
     })
     .sort({ at: -1, _id: -1 })
   // Read in order until 200 are readable, so records of Tasks the actor cannot

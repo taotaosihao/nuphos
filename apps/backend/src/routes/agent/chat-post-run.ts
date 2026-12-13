@@ -48,6 +48,7 @@ export type SlackBoundTurn = {
 }
 
 type AcceptedTurn = {
+  initialPhoneDeviceId?: string
   body: AgentChatBody
   teamId: string | undefined
   messages: UIMessage[]
@@ -69,6 +70,7 @@ export function persistAppTurn(userId: string, turn: AcceptedTurn) {
     credentialAccess: turn.credentialAccess,
     source: 'app',
     agentRuntime: turn.chatRuntime.runtime,
+    initialPhoneDeviceId: turn.initialPhoneDeviceId,
     runtimeId: turn.chatRuntime.runtimeId,
     runtimeLabel: turn.chatRuntime.runtimeLabel,
   })

@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">Mulai kontrol</string>
+    <string name="stop_control">Hentikan kontrol</string>
+    <string name="offline">Kontrol berhenti. Mulai lagi secara manual.</string>
+    <string name="unlock_required">Buka kunci ponsel untuk melanjutkan.</string>
+    <string name="accessibility_required">Aktifkan Nuphos Phone Control di Aksesibilitas.</string>
+    <string name="connecting">Menghubungkan…</string>
+    <string name="online">Daring</string>
+    <string name="reconnecting">Menghubungkan kembali…</string>
+    <string name="notify_required">Izinkan notifikasi agar kontrol bisa dihentikan kapan saja.</string>
+    <string name="pair_again">Pasangkan lagi dengan tautan baru.</string>
+</resources>

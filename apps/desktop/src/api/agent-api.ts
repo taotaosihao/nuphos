@@ -14,6 +14,7 @@ import type {
   GeneralAccess,
 } from './agent-types.ts'
 import type { LocalSessionSource } from './app-types.ts'
+import type { CreatePhoneRuleInput, UpdatePhoneRuleInput } from './phone-rule-types.ts'
 import type { CloudCliProvider } from '../lib/cloudCli.ts'
 import type { AgentProvider } from '../types/runtime.ts'
 
@@ -68,6 +69,10 @@ export const agentApi = {
   }) => window.api.agentImportLocalSession(args),
   agentGetSessionConfig: (sessionId: string, teamId: string) =>
     window.api.agentGetSessionConfig(sessionId, teamId),
+  agentConversationPhone: (sessionId: string, teamId: string, deviceId?: string | null) =>
+    window.api.agentConversationPhone(sessionId, teamId, deviceId),
+  agentConversationPhonePreview: (sessionId: string, teamId: string, deviceId: string) =>
+    window.api.agentConversationPhonePreview(sessionId, teamId, deviceId),
   agentGetConversationParticipants: (sessionId: string, teamId?: string) =>
     window.api.agentGetConversationParticipants(sessionId, teamId),
   agentInviteConversationParticipants: (
@@ -263,6 +268,13 @@ export const agentApi = {
   agentListPlans: (args: { teamId?: string; mine?: boolean; cursor?: string; limit?: number }) =>
     window.api.agentListPlans(args),
   agentGetPlan: (planId: string, teamId?: string) => window.api.agentGetPlan(planId, teamId),
+  agentListPhoneRules: (teamId: string) => window.api.agentListPhoneRules(teamId),
+  agentCreatePhoneRule: (teamId: string, input: CreatePhoneRuleInput) =>
+    window.api.agentCreatePhoneRule(teamId, input),
+  agentUpdatePhoneRule: (teamId: string, ruleId: string, input: UpdatePhoneRuleInput) =>
+    window.api.agentUpdatePhoneRule(teamId, ruleId, input),
+  agentDeletePhoneRule: (teamId: string, ruleId: string) =>
+    window.api.agentDeletePhoneRule(teamId, ruleId),
   agentListTriggers: (teamId?: string, targetSessionId?: string) =>
     window.api.agentListTriggers(teamId, targetSessionId),
   agentGetTrigger: (triggerId: string, teamId?: string) =>

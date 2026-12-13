@@ -23,7 +23,7 @@ const VAULT = 'vault-owner'
 
 /** One computer, with CREDENTIAL as its device credential. */
 const live =
-  ({ box = false, signedOut = false } = {}) =>
+  ({ box = false, signedOut = false, phone = false } = {}) =>
   (header: string | undefined) =>
     liveDevice(header, {
       findDevice: async (hash) =>
@@ -32,6 +32,7 @@ const live =
               userId: 'owner',
               deviceId: 'computer-1',
               label: 'Studio Mac',
+              ...(phone ? { kind: 'phone' } : {}),
               credentialIssuedAt: new Date('2026-11-01T00:00:00Z'),
               ...(box ? { box: { provider: 'instabox', teamId: 't1' } } : {}),
             } as AgentDevice)
@@ -65,6 +66,10 @@ const read = (token?: string, user = VAULT, options = {}) =>
   })
 
 describe('a computer reading the vault with its device credential', () => {
+  test('a paired phone credential cannot act as a vault computer', async () => {
+    expect((await read(CREDENTIAL, VAULT, { phone: true })).status).toBe(401)
+  })
+
   test('reads the item of the vault it was approved into', async () => {
     const res = await read(CREDENTIAL)
 

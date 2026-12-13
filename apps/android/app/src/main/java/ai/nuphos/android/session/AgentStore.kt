@@ -1434,7 +1434,12 @@ class AgentStore(
         if (selection != null && (!selection.valid || selection.teamId != team.id || selection.reselectionRequired)) return null
         val model = bindNewModelSettings(selection)
         if (model != null && !model.canStart) return null
-        val session = ChatSession.fresh(token, team.id, selection?.binding, launchChats)
+        val session = ChatSession.fresh(token, team.id, selection?.binding, launchChats) {
+            val host = ai.nuphos.phonecontrol.PhoneControlHost
+            if (host.isRunning() && host.pairedServer(shortcutContext) == NuphosApi.baseUrl(token).trimEnd('/')) {
+                host.pairedDeviceId(shortcutContext)
+            } else null
+        }
         session.presetPermissionMode(permissionMode)
         session.presetModelSettings(model?.initialPick.orEmpty())
         session.credentialAccess = credentialSelection

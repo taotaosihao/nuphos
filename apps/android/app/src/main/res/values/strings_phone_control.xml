@@ -1,0 +1,32 @@
+<resources>
+    <string name="phone_control_nav_title">Phone control</string>
+    <string name="phone_control_not_bound">Not bound</string>
+    <string name="phone_control_bind_title">Connect this phone</string>
+    <string name="phone_control_bind_body">Allow your private Nuphos conversations to control this Android phone. You can stop control at any time from the notification.</string>
+    <string name="phone_control_bind_action">Bind this phone</string>
+    <string name="phone_control_binding">Binding…</string>
+    <string name="phone_control_bind_failed">Could not bind this phone. Check your network and try again.</string>
+    <string name="phone_control_use_link">Use pairing link instead</string>
+    <string name="phone_control_section_status">Status</string>
+    <string name="phone_control_section_permissions">Permissions</string>
+    <string name="phone_control_section_virtual">Virtual display</string>
+    <string name="phone_control_section_data">Data &amp; device</string>
+    <string name="phone_control_perm_notifications">Notifications</string>
+    <string name="phone_control_perm_accessibility">Accessibility service</string>
+    <string name="phone_control_perm_notification_listener">Notification access</string>
+    <string name="phone_control_perm_shizuku">Shizuku</string>
+    <string name="phone_control_perm_ready">Enabled</string>
+    <string name="phone_control_perm_enable">Enable</string>
+    <string name="phone_control_perm_settings">Settings</string>
+    <string name="phone_control_perm_unavailable">Unavailable</string>
+    <string name="phone_control_virtual_footer">Runs apps on an isolated virtual display without interrupting the main screen. Stop control to change this setting.</string>
+    <string name="phone_control_file_label">Authorized text file</string>
+    <string name="phone_control_file_none">No file selected</string>
+    <string name="phone_control_unbind">Unbind this phone</string>
+    <string name="phone_control_unbind_title">Unbind this phone?</string>
+    <string name="phone_control_unbind_body">Control will stop immediately and you will need to re-authorize this phone in conversations after binding again.</string>
+    <string name="phone_control_settings_entry">Phone control settings</string>
+    <string name="phone_control_pending_banner">Action waiting for confirmation on this phone</string>
+    <string name="phone_control_pending_review">Review</string>
+    <string name="phone_control_this_phone_title">This phone (Control)</string>
+</resources>

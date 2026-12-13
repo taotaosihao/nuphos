@@ -187,7 +187,10 @@ class AuthSession(
     var beforeSessionEnd: suspend () -> Unit = {}
 
     private fun beginIdentity(preserveDrafts: Boolean = false): Long {
-        if (state !is State.Restoring) onIdentityReset()
+        if (state !is State.Restoring) {
+            onIdentityReset()
+            runCatching { ai.nuphos.phonecontrol.PhoneControlHost.stopControl(app) }
+        }
         if (!preserveDrafts) {
             composerDrafts.clear()
             // Starting another identity must not inherit the prior account's billable key,

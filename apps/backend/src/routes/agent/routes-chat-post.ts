@@ -9,7 +9,7 @@ import { signNuphosToken } from '@/lib/identity'
 import { logEvent } from '@/lib/observability'
 import { requestClient } from '@/lib/request-origin'
 
-import { resolveChatConversation } from './chat-conversation'
+import { initialChatPhone, resolveChatConversation } from './chat-conversation'
 import { shouldInitializePermissionMode } from './chat-permission-mode'
 import { launchAcceptedChatTurn, persistAppTurn } from './chat-post-run'
 import { awaitAdoptedPreviewRun, resolvePreviewWaitFromChat } from './chat-preview-resume'
@@ -173,7 +173,9 @@ agent.post('/chat', async (c) => {
     const messages = slackPlan?.messages ?? clientView
     const firstMessage = getFirstUserMessage(messages)
     const isPotentialNewConversation = messages.length === 1 && messages[0]?.role === 'user'
+    const header = (name: string) => c.req.header(name)
     const turn = {
+      initialPhoneDeviceId: await initialChatPhone(c, body, conversationForResume),
       body,
       teamId,
       messages,
@@ -222,7 +224,6 @@ agent.post('/chat', async (c) => {
       },
     })
 
-    const header = (name: string) => c.req.header(name)
     const chatCtx: InternalChatCtx = {
       requestId,
       streamId,

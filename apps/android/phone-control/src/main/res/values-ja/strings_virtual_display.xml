@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">仮想画面を使用する（Shizuku）</string>
+    <string name="virtual_display_starting">仮想画面を作成しています…</string>
+    <string name="virtual_display_ready">仮想画面の準備ができました。会話からアプリを開いてください。</string>
+    <string name="virtual_display_in_use">仮想画面を使用中</string>
+    <string name="virtual_display_takeover">メイン画面で引き継ぐ</string>
+    <string name="virtual_display_give_back">仮想画面に戻す</string>
+    <string name="virtual_display_moving">アプリを移動しています。遠隔操作は一時停止中です。</string>
+    <string name="virtual_display_manual">メイン画面でアプリを操作しています。</string>
+    <string name="virtual_display_manual_lost">仮想画面が切断されました。遠隔操作は一時停止中です。</string>
+    <string name="virtual_display_move_failed">アプリの移動を確認できませんでした。遠隔操作は一時停止中です。</string>
+    <string name="virtual_display_isolation">タッチ、フォーカス、戻るボタン、音声が分離されていることを確認しました。無人での画面操作を許可します。</string>
+    <string name="virtual_shizuku_unavailable">Shizuku を起動してから、操作を再開してください。</string>
+    <string name="virtual_shizuku_permission">Shizuku で Nuphos Phone Control を許可してから、操作を開始してください。</string>
+    <string name="virtual_display_unsupported">このスマートフォンでは、分離された仮想画面を作成できません。</string>
+    <string name="virtual_display_lost">仮想画面が切断されました。操作を停止して再開してください。</string>
+    <string name="virtual_display_target_changed">アプリが仮想画面から離れたため、画面操作を停止しました。</string>
+    <string name="virtual_display_audio_restore_failed">アプリの音声を復元できませんでした。Shizuku を起動し、操作を再開してもう一度お試しください。</string>
+    <string name="virtual_display_failed">仮想画面を作成できませんでした。画面操作を停止しました。</string>
+</resources>

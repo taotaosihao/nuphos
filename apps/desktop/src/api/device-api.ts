@@ -86,7 +86,7 @@ export const deviceApi = {
     teamId: string,
     prefs: { enabled: boolean; stopDocker: boolean },
   ) => window.api.deviceSetMemoryProtection(deviceId, teamId, prefs),
-  boxJoinToken: () => window.api.boxJoinToken(),
+  boxJoinToken: (kind?: 'phone') => window.api.boxJoinToken(kind),
   sshHosts: () => window.api.sshHosts(),
   sshJoin: (id: string, target: string) => window.api.sshJoin(id, target),
   sshJoinCancel: (id: string) => window.api.sshJoinCancel(id),

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Box, Laptop } from 'lucide-react'
+import { Box, Laptop, Smartphone } from 'lucide-react'
 
 import { t } from '../../i18n'
 
@@ -52,6 +52,7 @@ export function AddAgentChoices({
   footer,
   onCloud,
   onJoin,
+  onPhone,
   onCancel,
 }: {
   boxAvailable: boolean
@@ -59,6 +60,7 @@ export function AddAgentChoices({
   onCloud: () => void
   /** Connect your own machine: shows a one-time join command. */
   onJoin: () => void
+  onPhone: () => void
   onCancel: () => void
 }) {
   return (
@@ -76,6 +78,12 @@ export function AddAgentChoices({
         title={t('Your own computer')}
         description={t('A laptop or server you run, connected with a one-time command.')}
         onClick={onJoin}
+      />
+      <Choice
+        icon={<Smartphone className="h-4 w-4" />}
+        title={t('Android phone')}
+        description={t('Pair your phone with Nuphos Phone Control.')}
+        onClick={onPhone}
       />
       <StepActions footer={footer} className="flex items-center justify-end gap-2">
         <button

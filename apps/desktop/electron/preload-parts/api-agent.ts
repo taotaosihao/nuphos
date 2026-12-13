@@ -2,6 +2,7 @@ import { ipcRenderer } from 'electron'
 
 import { withTranscriptTail } from '../agent/transcript-window.ts'
 
+import type { CreatePhoneRuleInput, UpdatePhoneRuleInput } from '../../src/api/phone-rule-types'
 import type { AgentProvider } from '../../src/types/runtime'
 
 export const agentApi = {
@@ -195,6 +196,13 @@ export const agentApi = {
     ipcRenderer.invoke('agent:listPlans', args),
   agentGetPlan: (planId: string, teamId?: string) =>
     ipcRenderer.invoke('agent:getPlan', planId, teamId),
+  agentListPhoneRules: (teamId: string) => ipcRenderer.invoke('agent:listPhoneRules', teamId),
+  agentCreatePhoneRule: (teamId: string, input: CreatePhoneRuleInput) =>
+    ipcRenderer.invoke('agent:createPhoneRule', teamId, input),
+  agentUpdatePhoneRule: (teamId: string, ruleId: string, input: UpdatePhoneRuleInput) =>
+    ipcRenderer.invoke('agent:updatePhoneRule', teamId, ruleId, input),
+  agentDeletePhoneRule: (teamId: string, ruleId: string) =>
+    ipcRenderer.invoke('agent:deletePhoneRule', teamId, ruleId),
   agentListTriggers: (teamId?: string, targetSessionId?: string) =>
     ipcRenderer.invoke('agent:listTriggers', teamId, targetSessionId),
   agentGetTrigger: (triggerId: string, teamId?: string) =>

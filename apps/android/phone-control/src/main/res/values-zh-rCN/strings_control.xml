@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">开启控制</string>
+    <string name="stop_control">停止控制</string>
+    <string name="offline">控制已停止，请手动开启。</string>
+    <string name="unlock_required">手机已锁屏，解锁后可继续控制。</string>
+    <string name="accessibility_required">请在系统无障碍设置中开启 Nuphos Phone Control。</string>
+    <string name="connecting">正在连接…</string>
+    <string name="online">在线</string>
+    <string name="reconnecting">连接中断，正在重连…</string>
+    <string name="notify_required">请允许通知，以便随时停止控制。</string>
+    <string name="pair_again">请使用新链接重新配对。</string>
+</resources>

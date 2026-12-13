@@ -203,7 +203,8 @@ export const boxChannels = {
       stopDocker: raw.stopDocker === true,
     })
   },
-  'box:join-token': () => boxJoinToken(),
+  'box:join-token': (_e: unknown, kind?: unknown) =>
+    boxJoinToken(kind === 'phone' ? kind : undefined),
   'box:setAccess': (_e: unknown, deviceId: unknown, teamId: unknown, access: unknown) =>
     setBoxAccess(string(deviceId), string(teamId), boxAccess(access)),
   'box:openSessionDesktop': (_e: unknown, teamId: unknown, sessionId: unknown) =>

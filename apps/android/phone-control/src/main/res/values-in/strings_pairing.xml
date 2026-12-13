@@ -1,0 +1,11 @@
+<resources>
+    <string name="pair_title">Pasangkan ponsel ini</string>
+    <string name="pair_help">Di Nuphos pada komputer, pilih Tambah komputer → Ponsel Android. Pindai kode QR atau tempel tautan lalu periksa server.</string>
+    <string name="pair_link">Tautan pemasangan</string>
+    <string name="pair_action">Pasangkan</string>
+    <string name="pairing">Memasangkan…</string>
+    <string name="paired">Ponsel dipasangkan</string>
+    <string name="bad_link">Tautan tidak valid atau kedaluwarsa. Buat tautan baru di komputer.</string>
+    <string name="pair_error">Pemasangan gagal. Periksa server dan jaringan lalu gunakan tautan baru.</string>
+    <string name="replace_pair">Sudah dipasangkan dengan %1$s. Pemasangan baru akan menggantikan yang lama di ponsel ini.</string>
+</resources>

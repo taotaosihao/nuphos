@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">Use virtual display (Shizuku)</string>
+    <string name="virtual_display_starting">Creating the virtual display…</string>
+    <string name="virtual_display_ready">Virtual display ready. Open an app from the conversation.</string>
+    <string name="virtual_display_in_use">Virtual display in use</string>
+    <string name="virtual_display_takeover">Take over on main screen</string>
+    <string name="virtual_display_give_back">Return to virtual display</string>
+    <string name="virtual_display_moving">Moving the app. Remote control is paused.</string>
+    <string name="virtual_display_manual">You are controlling the app on the main screen.</string>
+    <string name="virtual_display_manual_lost">Virtual display disconnected. Remote control is paused.</string>
+    <string name="virtual_display_move_failed">Could not confirm the app move. Remote control is paused.</string>
+    <string name="virtual_display_isolation">I verified touch, focus, back button and audio isolation. Allow unattended screen control.</string>
+    <string name="virtual_shizuku_unavailable">Start Shizuku, then restart control.</string>
+    <string name="virtual_shizuku_permission">Allow Nuphos Phone Control in Shizuku, then start control.</string>
+    <string name="virtual_display_unsupported">This phone cannot create an isolated virtual display.</string>
+    <string name="virtual_display_lost">Virtual display disconnected. Stop and restart control.</string>
+    <string name="virtual_display_target_changed">The app left the virtual display. Screen control stopped.</string>
+    <string name="virtual_display_audio_restore_failed">The app’s audio could not be restored. Start Shizuku and restart control to try again.</string>
+    <string name="virtual_display_failed">Could not create the virtual display. Screen control stopped.</string>
+</resources>

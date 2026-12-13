@@ -32,6 +32,7 @@ export type AgentChatBody = {
    *  only on the first turn, including a row created by transcript sync. */
   permissionMode?: 'auto' | 'bypass'
   agentRuntime?: OpenAbProvider
+  initialPhoneDeviceId?: string
   runtimeId?: string
   /** Model settings picked before the conversation had a session; applied when one starts. */
   initialSessionConfig?: RuntimeDefaults

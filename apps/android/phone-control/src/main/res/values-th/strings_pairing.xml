@@ -1,0 +1,11 @@
+<resources>
+    <string name="pair_title">จับคู่โทรศัพท์นี้</string>
+    <string name="pair_help">ใน Nuphos บนคอมพิวเตอร์ เลือกเพิ่มคอมพิวเตอร์ → โทรศัพท์ Android สแกนรหัส QR หรือวางลิงก์แล้วตรวจสอบเซิร์ฟเวอร์</string>
+    <string name="pair_link">ลิงก์จับคู่</string>
+    <string name="pair_action">จับคู่</string>
+    <string name="pairing">กำลังจับคู่…</string>
+    <string name="paired">จับคู่แล้ว</string>
+    <string name="bad_link">ลิงก์ไม่ถูกต้องหรือหมดอายุ สร้างลิงก์ใหม่บนคอมพิวเตอร์</string>
+    <string name="pair_error">จับคู่ไม่สำเร็จ ตรวจสอบเซิร์ฟเวอร์และเครือข่ายแล้วใช้ลิงก์ใหม่</string>
+    <string name="replace_pair">จับคู่กับ %1$s แล้ว การจับคู่ใหม่จะแทนที่การจับคู่เดิมในโทรศัพท์นี้</string>
+</resources>

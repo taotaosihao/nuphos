@@ -1,6 +1,4 @@
-// Pre-prompt assembly for a Claude Code runtime turn: memory provider, the
-// composed system prompt, the history preamble for a fresh inner session, and
-// any messages queued while no turn was running (they ride the first prompt).
+// Pre-prompt assembly includes memory, system instructions, history and queued messages.
 
 import { wakeAfterTurn } from '@/lib/agent/channel-chat'
 import {
@@ -13,6 +11,7 @@ import {
 } from '@/lib/agent/db'
 import { turnLanguage } from '@/lib/agent/db/ancestor-user-texts'
 import { isBot } from '@/lib/agent/db/read-state'
+import { withPhoneContext } from '@/lib/agent/devices/phone'
 import {
   attributionHeader,
   parseMessageMetadata,
@@ -146,6 +145,8 @@ export async function persistPreviewTurnContext(
     await setConversationPreviewContext(args.sessionId, args.teamId, {
       activeTurnKey: requestId,
       activeTurnOrigin: args.origin,
+      ...(args.activePhoneRule ? { activePhoneRule: args.activePhoneRule } : {}),
+      ...(args.humanTurn ? { activeHumanUserId: args.actorUserId ?? args.userId } : {}),
       ...(args.localToolsEnabled ? { localTools: true } : {}),
       ...(args.secretCardEnabled ? { secretCard: true } : {}),
       ...(args.diagramId ? { diagramId: args.diagramId } : {}),
@@ -223,7 +224,6 @@ export async function preparePreviewTurn(
         teamId,
         sessionId,
       }),
-      // Only names the thread's parent on the token; never fail the turn after the queue was taken.
       getConversationBySessionId(sessionId).catch(() => null),
       turnLanguage(sessionId, userTexts, args.locale),
     ])
@@ -241,10 +241,10 @@ export async function preparePreviewTurn(
   const { lead, text } = turnPrompt({
     resume: resumeMessage(args.resume),
     inputs,
-    turnContext: await withPageContext(args.turnContext, {
-      ...args,
-      provider: args.endpoint.provider,
-    }),
+    turnContext: await withPageContext(
+      withPhoneContext(args.turnContext, args.humanTurn ? conversation : null, actorUserId),
+      { ...args, provider: args.endpoint.provider },
+    ),
     carried: carried.length > 0 ? renderInjectedUserMessages(carried) : '',
     language,
   })

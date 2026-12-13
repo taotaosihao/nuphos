@@ -1,0 +1,7 @@
+<resources>
+    <string name="phone_choose">Elegir teléfono</string>
+    <string name="phone_stop_control">Detener control</string>
+    <string name="phone_locked">Teléfono bloqueado</string>
+    <string name="phone_accessibility_off">Accesibilidad desactivada</string>
+    <string name="phone_selection_failed">No se pudo actualizar el control del teléfono. Inténtalo de nuevo.</string>
+</resources>

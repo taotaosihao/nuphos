@@ -48,6 +48,7 @@ export type AgentDevice = DeviceAgentRecords & {
   platform: string
   /** The machine's model as the OS names it, e.g. "MacBook Pro"; absent for a Box. */
   model?: string
+  kind?: 'phone'
   allowLocalExec: boolean
   box?: AgentDeviceBox
   /** Who besides its owner may use or manage it, one grant per team; see box-access. */
@@ -55,10 +56,7 @@ export type AgentDevice = DeviceAgentRecords & {
   /** sha256 of the credential a join token issued; absent for devices signed in as their owner. */
   credentialHash?: string
   credentialIssuedAt?: Date
-  /**
-   * When its host reported in: set on its first report of each connection and when its agent
-   * list changes. Absent means it has never joined; a Box is still starting until then.
-   */
+  /** First report per connection or agent list change. Absent until the first report. */
   lastSeenAt?: Date
   lastSeen?: RequestOrigin
   createdAt: Date
@@ -126,7 +124,7 @@ export async function renameAgentDevice(
 /** A joined device is always new, so a join token can never take over an existing one. */
 export async function insertJoinedAgentDevice(
   userId: string,
-  device: AgentDeviceRegistration,
+  device: AgentDeviceRegistration & Pick<AgentDevice, 'kind'>,
   credentialHash: string,
 ): Promise<void> {
   const now = new Date()

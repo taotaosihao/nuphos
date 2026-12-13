@@ -1,0 +1,5 @@
+<resources>
+    <string name="notification_access">通知存取權</string>
+    <string name="notification_reply_confirm">確認回覆通知？</string>
+    <string name="notification_reply_details">應用程式　%1$s\n收件人　%2$s\n\n回覆內容\n%3$s</string>
+</resources>

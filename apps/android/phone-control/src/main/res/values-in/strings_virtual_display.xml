@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">Gunakan layar virtual (Shizuku)</string>
+    <string name="virtual_display_starting">Membuat layar virtual…</string>
+    <string name="virtual_display_ready">Layar virtual siap. Buka aplikasi dari percakapan.</string>
+    <string name="virtual_display_in_use">Layar virtual sedang digunakan</string>
+    <string name="virtual_display_takeover">Ambil alih di layar utama</string>
+    <string name="virtual_display_give_back">Kembalikan ke layar virtual</string>
+    <string name="virtual_display_moving">Memindahkan aplikasi. Kontrol jarak jauh dijeda.</string>
+    <string name="virtual_display_manual">Anda mengontrol aplikasi di layar utama.</string>
+    <string name="virtual_display_manual_lost">Layar virtual terputus. Kontrol jarak jauh dijeda.</string>
+    <string name="virtual_display_move_failed">Pemindahan aplikasi tidak dapat dikonfirmasi. Kontrol jarak jauh dijeda.</string>
+    <string name="virtual_display_isolation">Saya telah memastikan sentuhan, fokus, tombol Kembali, dan audio terisolasi. Izinkan kontrol layar tanpa pengawasan.</string>
+    <string name="virtual_shizuku_unavailable">Mulai Shizuku, lalu mulai ulang kontrol.</string>
+    <string name="virtual_shizuku_permission">Izinkan Nuphos Phone Control di Shizuku, lalu mulai kontrol.</string>
+    <string name="virtual_display_unsupported">Ponsel ini tidak dapat membuat layar virtual terisolasi.</string>
+    <string name="virtual_display_lost">Layar virtual terputus. Hentikan dan mulai ulang kontrol.</string>
+    <string name="virtual_display_target_changed">Aplikasi meninggalkan layar virtual. Kontrol layar dihentikan.</string>
+    <string name="virtual_display_audio_restore_failed">Audio aplikasi tidak dapat dipulihkan. Mulai Shizuku dan mulai ulang kontrol untuk mencoba lagi.</string>
+    <string name="virtual_display_failed">Layar virtual tidak dapat dibuat. Kontrol layar dihentikan.</string>
+</resources>

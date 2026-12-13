@@ -2,8 +2,10 @@ import { z } from 'zod'
 
 import { boxMetricsSchema } from '../metrics-schema'
 
+import { droppedFrame, phoneEvent, phoneStatus } from './control-frames'
 import { localUsageSchema } from './usage-schema'
 
+import type { PhoneSubscriptions } from './control-frames'
 import type { TunnelPurpose } from './tunnel-purpose'
 
 export type { TunnelPurpose }
@@ -144,6 +146,7 @@ export const localRuntimeStatusSchema = z.object({
   localAttachments: z.boolean().optional(),
   fileImport: z.boolean().optional(),
   secureFileRead: z.boolean().optional(),
+  ...phoneStatus,
   localExec: z.boolean().optional(),
   localUpload: z.boolean().optional(),
   localDownload: z.boolean().optional(),
@@ -210,6 +213,7 @@ const payload = z.string().max(8 * 1024 * 1024)
 
 /** Desktop → backend over the tunnel WebSocket. */
 export const desktopFrameSchema = z.discriminatedUnion('t', [
+  z.object({ t: z.literal('phone_event'), event: phoneEvent }).strict(),
   z.object({ t: z.literal('status'), status: localRuntimeStatusSchema }),
   z.object({ t: z.literal('metrics'), metrics: boxMetricsSchema }),
   z.object({ t: z.literal('opened'), s: streamIdSchema }),
@@ -221,19 +225,14 @@ export const desktopFrameSchema = z.discriminatedUnion('t', [
     reason: z.string().max(500).optional(),
   }),
   z.object({ t: z.literal('pong') }),
-  // Why the computer gave up its previous tunnel, sent once the new one is open.
-  z.object({
-    t: z.literal('dropped'),
-    reason: z.enum(['idle', 'error', 'closed', 'reconnect']),
-    code: z.number().int().optional(),
-    silentMs: z.number().int().nonnegative(),
-  }),
+  droppedFrame,
 ])
 
 export type DesktopFrame = z.infer<typeof desktopFrameSchema>
 
 /** Backend → desktop over the tunnel WebSocket. */
 export type BackendFrame =
+  | { t: 'phone_rules'; rules: PhoneSubscriptions }
   | {
       t: 'open'
       s: string
@@ -249,10 +248,12 @@ export type BackendFrame =
 
 /** Any replica → the replica holding the device's tunnel. */
 export type HolderMessage =
+  | { t: 'phone_rules_changed' }
   | {
       t: 'open'
       s: string
       conn: string
+      phoneSession?: string
       teamId: string
       /** Who opened the stream; the tunnel's owner only routes it. */
       actorId: string
@@ -266,7 +267,7 @@ export type HolderMessage =
   | { t: 'supersede'; conn: string; previous?: string }
   | { t: 'revoke' }
   /** Close what one person opened, of every team or only `teamId`'s; the tunnel and everyone else's streams stay. */
-  | { t: 'revoke-actor'; actorId: string; teamId?: string }
+  | { t: 'revoke-actor'; actorId: string; teamId?: string; phoneSession?: string }
   /** The holder's own echo, proving its subscription still delivers. */
   | { t: 'ping'; conn: string }
   | { t: 'metrics'; conn: string; leaseMs: number }

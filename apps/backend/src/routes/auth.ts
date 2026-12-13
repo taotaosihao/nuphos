@@ -159,6 +159,7 @@ auth.post('/native/session/redeem', async (c) => {
 // `nuphos agent --join`: a one-time token from the device's owner becomes a
 // credential for this device alone. No session is involved, so this stays public.
 const deviceJoinSchema = z.object({
+  kind: z.literal('phone').optional(),
   token: z.string().min(1).max(200),
   label: z.string().trim().min(1).max(200),
   platform: z.string().trim().min(1).max(64),

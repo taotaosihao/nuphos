@@ -190,6 +190,7 @@ export type DeviceMetricsStatus = 'offline' | 'unsupported' | 'waiting' | 'stale
 export type AgentDeviceListOptions = { metrics?: boolean; teamId?: string }
 
 export type AgentDevice = {
+  kind?: 'phone'
   metricsStatus?: DeviceMetricsStatus
   metricsReceivedAt?: string | null
   metrics?: DeviceMetrics | null

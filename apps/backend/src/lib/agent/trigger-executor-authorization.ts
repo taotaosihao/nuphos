@@ -2,8 +2,15 @@ import { AppError } from '@/lib/errors'
 import { getTeamMembership } from '@/lib/identity'
 
 import { getConversationBySessionId } from './db'
+import { pairedPhone } from './devices/phone'
+import { getAgentDevice } from './devices/store'
+import {
+  isPhoneRuleTask,
+  refreshPhoneEventSubscriptions,
+  revokePhoneRuleCalls,
+} from './phone-rule-state'
 import { executionAuthorizationIsCurrent } from './trigger-access'
-import { agentTriggers } from './trigger-db'
+import { agentTriggers, triggerConfigRevisionFilter } from './trigger-db'
 import { writeTrigger } from './trigger-history'
 import { releaseComposioInstance } from './trigger-service/composio-instance'
 
@@ -32,7 +39,11 @@ export async function pauseTrigger(
     async (session) =>
       (
         await triggers.updateOne(
-          { _id: trigger._id, enabled: true },
+          {
+            _id: trigger._id,
+            enabled: true,
+            ...(trigger.phone ? triggerConfigRevisionFilter(trigger.configRevision ?? 0) : {}),
+          },
           {
             $set: {
               enabled: false,
@@ -51,6 +62,10 @@ export async function pauseTrigger(
 
   // A paused email or calendar Trigger stops holding its Composio instance.
   if (paused && trigger.composio) await releaseComposioInstance(trigger.composio, trigger._id)
+  if (paused && trigger.phone) {
+    await revokePhoneRuleCalls(trigger)
+    await refreshPhoneEventSubscriptions(trigger)
+  }
 
   return paused
 }
@@ -106,6 +121,20 @@ export async function resolveExecutionAuthorization(trigger: AgentTrigger) {
 
     await pauseTrigger(trigger, error, now)
     throw new AppError(409, 'trigger_execution_principal_invalid', error)
+  }
+  if (trigger.phone) {
+    const { deviceId } = trigger.phone
+
+    if (
+      !isPhoneRuleTask(target, trigger) ||
+      target.phoneDeviceId !== deviceId ||
+      !pairedPhone(await getAgentDevice(trigger.userId, deviceId), trigger.userId)
+    ) {
+      const error = 'The phone rule needs its paired phone and private Task. The rule was paused.'
+
+      await pauseTrigger(trigger, error, now)
+      throw new AppError(409, 'trigger_target_session_invalid', error)
+    }
   }
   await markExecutionAuthorizationValid(trigger, now)
 

@@ -5,6 +5,7 @@ import { logEvent } from '@/lib/observability'
 import { reportedAgentsKey } from '../agent-registry'
 
 import { heldTunnels } from './held-tunnels'
+import { phoneEvents } from './phone-events'
 import { RUNTIME_PRESENCE_HEARTBEAT_MS, modelCatalogRecovered } from './presence'
 import { desktopFrameSchema, holderChannel, parseJson } from './protocol'
 import { streamRelay } from './stream-relay'
@@ -23,12 +24,6 @@ export const TUNNEL_CLOSE_SUPERSEDED = 4000
 export const TUNNEL_CLOSE_IDLE = 4001
 export const TUNNEL_CLOSE_REVOKED = 4003
 
-/**
- * Holds one desktop's reverse tunnel on this replica. Streams opened from any
- * replica arrive on the device's holder channel; frames for a stream go back on
- * that stream's own channel, so the replica running the conversation never
- * needs to reach the computer.
- */
 export async function attachRuntimeTunnel(
   userId: string,
   deviceId: string,
@@ -38,7 +33,7 @@ export async function attachRuntimeTunnel(
   client?: string,
 ): Promise<RuntimeTunnel> {
   const conn = randomUUID()
-  const streams = new Map<string, { actorId: string; teamId: string; purpose: string }>() // who opened it, in which team, for what
+  const streams = new Map<string, Extract<HolderMessage, { t: 'open' }>>()
   const channel = holderChannel(userId, deviceId)
   const ids = { user_id: userId, device_id: deviceId }
   let status: LocalRuntimeStatus | undefined
@@ -54,7 +49,8 @@ export async function attachRuntimeTunnel(
   let heartbeat: ReturnType<typeof setInterval> | undefined
   let unsubscribe = () => {}
 
-  const { toStream, toComputer, usedAt } = streamRelay(deps.bus, streams, connection)
+  const relay = streamRelay(deps.bus, streams, connection)
+  const { toStream, toComputer, usedAt, openStreamOnDevice, revoke } = relay
   const current = () => ({
     conn,
     // Fixed for the life of this tunnel: what opened it, not what it reports.
@@ -96,6 +92,26 @@ export async function attachRuntimeTunnel(
     void refreshPresence()
   }
 
+  const noteReport = (reported: LocalRuntimeStatus) => {
+    const recoveredModels = modelCatalogRecovered(status, reported)
+
+    status = reported
+    // Publish a recovered catalog before the picker reads it back.
+    const agents = reportedAgentsKey(reported)
+
+    if (deps.recordAgents && agents !== recorded) {
+      const record = deps.recordAgents
+
+      recorded = agents
+      // Present first, then noted as seen: a Box never reads offline before it joined.
+      void refreshPresence()
+        .then(() => record(userId, deviceId, reported))
+        .catch(() => {
+          recorded = undefined
+        })
+    } else if (recoveredModels) void refreshPresence()
+  }
+
   const end = () => {
     if (ended) return
     ended = true
@@ -124,29 +140,24 @@ export async function attachRuntimeTunnel(
   }
 
   const openStream = async (message: Extract<HolderMessage, { t: 'open' }>) => {
-    // The person acting must still be in the team; the owner's membership is irrelevant.
+    // A session stop must also reach phone streams waiting on the membership check.
+    if (message.phoneSession) streams.set(message.s, message)
     const allowed = await deps.isMember(message.actorId, message.teamId).catch(() => false)
 
-    if (ended) return
-    if (!allowed) {
-      await toStream(message.s, { t: 'close', reason: 'You are not in this team' })
-
-      return
-    }
-    streams.set(message.s, message)
-    connection.send({
-      t: 'open',
-      s: message.s,
-      purpose: message.purpose,
-      provider: message.provider,
-      ...(message.instanceId ? { instanceId: message.instanceId } : {}),
-    })
+    if (ended || (message.phoneSession && !streams.delete(message.s))) return
+    openStreamOnDevice(message, allowed, deps.kind, userId, status)
   }
+
+  const phone = phoneEvents(userId, deviceId, deps, (rules) => {
+    if (!ended && rules) connection.send({ t: 'phone_rules', rules })
+    if (!rules) shut(TUNNEL_CLOSE_IDLE, 'Phone subscriptions unavailable')
+  })
 
   const onHolderMessage = (raw: string) => {
     const message = parseJson<HolderMessage>(raw)
 
     if (!message || ended) return
+    if (message.t === 'phone_rules_changed') return void phone.refresh()
     switch (message.t) {
       case 'supersede':
         if (message.previous ? message.previous !== conn : message.conn === conn) return
@@ -158,16 +169,7 @@ export async function attachRuntimeTunnel(
 
         return
       case 'revoke-actor':
-        for (const [s, { actorId, teamId }] of streams)
-          if (actorId === message.actorId && (message.teamId ?? teamId) === teamId) {
-            streams.delete(s)
-            connection.send({ t: 'close', s })
-            void toStream(s, {
-              t: 'close',
-              code: 4003,
-              reason: 'Your access to this computer was removed',
-            })
-          }
+        revoke(message)
 
         return
       case 'ping':
@@ -197,8 +199,7 @@ export async function attachRuntimeTunnel(
   }
 
   unsubscribe = await deps.bus.subscribe(channel, onHolderMessage)
-  // The computer is pinged directly, so a slow Redis never reads as a dead computer. The bus
-  // ping only checks this replica's subscription, which carries every stream, with a long window.
+  // Ping the device directly so a slow Redis never reads as a dead device.
   heartbeat = setInterval(() => {
     if (Date.now() - lastFrameAt > (deps.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS))
       return shut(TUNNEL_CLOSE_IDLE, 'No frames from the computer')
@@ -240,6 +241,9 @@ export async function attachRuntimeTunnel(
       const frame = parsed.data
 
       switch (frame.t) {
+        case 'phone_event':
+          if (status?.localPhone) phone.receive(frame.event)
+          break
         case 'metrics':
           metrics = frame.metrics
           metricsReceivedAt = Date.now()
@@ -249,25 +253,19 @@ export async function attachRuntimeTunnel(
           deps.recordMetrics?.(userId, deviceId, frame.metrics)
           break
         case 'status': {
+          if (deps.kind === 'phone') {
+            if (!frame.status.localPhone) return
+            if (!status) void phone.refresh()
+            status = phone.status(frame.status)
+            presenceAt = Date.now()
+            void refreshPresence()
+            break
+          }
           const reported = frame.status
 
-          const recoveredModels = modelCatalogRecovered(status, reported)
+          if (reported.localPhone) return
 
-          status = reported
-          // Publish a recovered catalog before the picker reads it back.
-          const agents = reportedAgentsKey(reported)
-
-          if (deps.recordAgents && agents !== recorded) {
-            const record = deps.recordAgents
-
-            recorded = agents
-            // Present first, then noted as seen: a Box never reads offline before it joined.
-            void refreshPresence()
-              .then(() => record(userId, deviceId, reported))
-              .catch(() => {
-                recorded = undefined
-              })
-          } else if (recoveredModels) void refreshPresence()
+          noteReport(reported)
           break
         }
         case 'pong': // Answers the heartbeat; it counts as liveness like every other frame.

@@ -1,0 +1,7 @@
+<resources>
+    <string name="phone_choose">Choose phone</string>
+    <string name="phone_stop_control">Stop phone control</string>
+    <string name="phone_locked">Phone locked</string>
+    <string name="phone_accessibility_off">Accessibility service off</string>
+    <string name="phone_selection_failed">Could not update phone control. Try again.</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">가상 화면 사용(Shizuku)</string>
+    <string name="virtual_display_starting">가상 화면을 만드는 중…</string>
+    <string name="virtual_display_ready">가상 화면이 준비되었습니다. 대화에서 앱을 여세요.</string>
+    <string name="virtual_display_in_use">가상 화면 사용 중</string>
+    <string name="virtual_display_takeover">기본 화면에서 이어서 제어</string>
+    <string name="virtual_display_give_back">가상 화면으로 돌려보내기</string>
+    <string name="virtual_display_moving">앱을 이동하는 중입니다. 원격 제어가 일시중지되었습니다.</string>
+    <string name="virtual_display_manual">기본 화면에서 앱을 제어하고 있습니다.</string>
+    <string name="virtual_display_manual_lost">가상 화면 연결이 끊겼습니다. 원격 제어가 일시중지되었습니다.</string>
+    <string name="virtual_display_move_failed">앱 이동 여부를 확인하지 못했습니다. 원격 제어가 일시중지되었습니다.</string>
+    <string name="virtual_display_isolation">터치, 포커스, 뒤로 버튼, 오디오가 분리되는 것을 확인했습니다. 무인 화면 제어를 허용합니다.</string>
+    <string name="virtual_shizuku_unavailable">Shizuku를 시작한 후 제어를 다시 시작하세요.</string>
+    <string name="virtual_shizuku_permission">Shizuku에서 Nuphos Phone Control을 허용한 다음 제어를 시작하세요.</string>
+    <string name="virtual_display_unsupported">이 휴대전화에서는 분리된 가상 화면을 만들 수 없습니다.</string>
+    <string name="virtual_display_lost">가상 화면 연결이 끊겼습니다. 제어를 중지한 후 다시 시작하세요.</string>
+    <string name="virtual_display_target_changed">앱이 가상 화면에서 벗어났습니다. 화면 제어를 중지했습니다.</string>
+    <string name="virtual_display_audio_restore_failed">앱의 오디오를 복원하지 못했습니다. Shizuku를 시작하고 제어를 다시 시작하여 재시도하세요.</string>
+    <string name="virtual_display_failed">가상 화면을 만들지 못했습니다. 화면 제어를 중지했습니다.</string>
+</resources>

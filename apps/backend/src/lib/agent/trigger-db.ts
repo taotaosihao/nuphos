@@ -6,7 +6,7 @@ import { logError } from '@/lib/observability'
 import { TRIGGER_TYPES } from './trigger-db-types'
 
 import type { AgentTrigger } from './trigger-db-types'
-import type { Collection } from 'mongodb'
+import type { Collection, ObjectId } from 'mongodb'
 
 export type {
   AgentTrigger,
@@ -23,6 +23,9 @@ const COLLECTION = 'agent_triggers'
 export const agentTriggers = (): Collection<AgentTrigger> =>
   db().collection<AgentTrigger>(COLLECTION)
 
+export const phoneEventDeliveries = () =>
+  db().collection<{ _id: string; triggerId: ObjectId }>('agent_phone_event_deliveries')
+
 /** Excludes rows left by the removed database-alert feature, which must never be listed or run. */
 export const liveTriggerShapeFilter = {
   triggerType: { $in: [...TRIGGER_TYPES] },
@@ -30,7 +33,12 @@ export const liveTriggerShapeFilter = {
 }
 
 export function isRetiredTriggerShape(trigger: AgentTrigger): boolean {
-  return !TRIGGER_TYPES.includes(trigger.triggerType) || 'databaseAlert' in trigger
+  const supported =
+    trigger.triggerType === 'phone'
+      ? Boolean(trigger.phone?.event)
+      : TRIGGER_TYPES.includes(trigger.triggerType)
+
+  return !supported || 'databaseAlert' in trigger
 }
 
 /** Mongo selector that treats legacy triggers without a revision as zero. */
@@ -60,6 +68,14 @@ export async function setupTriggerIndexes(): Promise<void> {
       { background: true, name: 'trigger_team_createdAt' },
     )
     await c.createIndex({ triggerType: 1, enabled: 1 }, { background: true })
+    await c.createIndex(
+      { userId: 1, 'phone.deviceId': 1, enabled: 1 },
+      {
+        partialFilterExpression: { 'phone.deviceId': { $exists: true } },
+        name: 'trigger_phone_device',
+      },
+    )
+    await phoneEventDeliveries().createIndex({ triggerId: 1 })
     // Idempotent automation: one trigger per dedupeKey. Partial so the vast
     // majority of rows (no key) stay out of the index.
     await c.createIndex(

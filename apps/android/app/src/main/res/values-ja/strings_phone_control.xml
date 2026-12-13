@@ -1,0 +1,32 @@
+<resources>
+    <string name="phone_control_nav_title">スマートフォンの操作</string>
+    <string name="phone_control_not_bound">未連携</string>
+    <string name="phone_control_bind_title">この端末を接続</string>
+    <string name="phone_control_bind_body">Nuphos の非公開の会話からこの Android 端末を操作できるようにします。通知からいつでも操作を停止できます。</string>
+    <string name="phone_control_bind_action">この端末を連携</string>
+    <string name="phone_control_binding">連携中…</string>
+    <string name="phone_control_bind_failed">端末を連携できませんでした。ネットワークを確認して再試行してください。</string>
+    <string name="phone_control_use_link">ペア設定リンクを使用</string>
+    <string name="phone_control_section_status">状態</string>
+    <string name="phone_control_section_permissions">権限</string>
+    <string name="phone_control_section_virtual">仮想ディスプレイ</string>
+    <string name="phone_control_section_data">データと端末</string>
+    <string name="phone_control_perm_notifications">通知</string>
+    <string name="phone_control_perm_accessibility">ユーザー補助サービス</string>
+    <string name="phone_control_perm_notification_listener">通知へのアクセス</string>
+    <string name="phone_control_perm_shizuku">Shizuku</string>
+    <string name="phone_control_perm_ready">有効</string>
+    <string name="phone_control_perm_enable">有効にする</string>
+    <string name="phone_control_perm_settings">設定</string>
+    <string name="phone_control_perm_unavailable">利用不可</string>
+    <string name="phone_control_virtual_footer">メイン画面に影響を与えず、独立した仮想画面でアプリを実行します。設定を変更するには操作を停止してください。</string>
+    <string name="phone_control_file_label">許可したテキストファイル</string>
+    <string name="phone_control_file_none">ファイル未選択</string>
+    <string name="phone_control_unbind">端末の連携を解除</string>
+    <string name="phone_control_unbind_title">この端末の連携を解除しますか？</string>
+    <string name="phone_control_unbind_body">操作は直ちに停止します。再連携後に会話でこの端末を再度許可する必要があります。</string>
+    <string name="phone_control_settings_entry">端末の操作設定</string>
+    <string name="phone_control_pending_banner">この端末で確認待ちの操作があります</string>
+    <string name="phone_control_pending_review">確認</string>
+    <string name="phone_control_this_phone_title">この端末（操作）</string>
+</resources>

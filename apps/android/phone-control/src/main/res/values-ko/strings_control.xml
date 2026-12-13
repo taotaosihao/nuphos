@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">제어 시작</string>
+    <string name="stop_control">제어 중지</string>
+    <string name="offline">제어가 중지되었습니다. 직접 시작하세요.</string>
+    <string name="unlock_required">계속하려면 잠금을 해제하세요.</string>
+    <string name="accessibility_required">접근성 설정에서 Nuphos Phone Control을 켜세요.</string>
+    <string name="connecting">연결 중…</string>
+    <string name="online">온라인</string>
+    <string name="reconnecting">다시 연결 중…</string>
+    <string name="notify_required">언제든지 중지할 수 있도록 알림을 허용하세요.</string>
+    <string name="pair_again">새 링크로 다시 페어링하세요.</string>
+</resources>

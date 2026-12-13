@@ -446,6 +446,11 @@ struct ConversationView: View {
                     onRemove: { id in Task { _ = await takeBack(id) } }
                 )
             }
+            if session.isOwner, !session.isNew, !session.isBot, !session.readOnly {
+                ConversationPhoneControl(
+                    token: store.token, teamId: session.teamId, sessionId: session.sessionId, streaming: session.isStreaming
+                ).id(session.sessionId)
+            }
             ChatComposerBar(
                 text: $draft,
                 isStreaming: session.isStreaming,

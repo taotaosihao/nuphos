@@ -21,30 +21,10 @@ import { turnRunner } from './turn-runner'
 import { keepUndelivered, LOST_TURN, runtimeRestarted, requeuedAfter } from './undelivered-send'
 import { failureLine, keepAnswersThatWait } from './waiting-answers'
 
-import type { ConversationTriggerRun } from './conversation-trigger-run'
+import type { ConversationTurn, TurnArgs } from './conversation-turn-types'
 import type { AgentConversation } from './db'
-import type { MessageMetadata } from './message-metadata'
 import type { PendingUserMessage } from './pending-messages'
 import type { UIMessage } from 'ai'
-
-type ConversationTurn = {
-  userId: string
-  teamId: string
-  targetSessionId: string
-  messageId: string
-  locale: string
-  /** The Trigger fire this turn answers, when it came from one. */
-  trigger?: ConversationTriggerRun
-  // `answers`: the question this message answers, when it carries a person's answer to one.
-} & Pick<PendingUserMessage, 'answers' | 'speaksIn'>
-
-type TurnArgs = [
-  data: ConversationTurn,
-  target: AgentConversation,
-  renderedText: string,
-  source: 'agent.thread' | 'agent.resource',
-  metadata: MessageMetadata,
-]
 
 /** Shared durable delivery path for agent messages and authenticated resource events. */
 export async function executeConversationTurn(...args: TurnArgs): Promise<void> {
@@ -78,6 +58,7 @@ export async function startConversationTurn(
     id: data.messageId,
     ...(data.answers ? { answers: data.answers } : {}),
     ...(data.speaksIn ? { speaksIn: data.speaksIn } : {}),
+    ...(data.phoneRule ? { phoneRule: data.phoneRule } : {}),
   }
   const claim = await turnRunner.claimAgentRunOrEnqueue({
     userId: data.userId,
@@ -140,6 +121,8 @@ export async function runTurn(
       .filter((message) => !fresh.some((entry) => entry.id === message.messageId))
       .map(persistedMessageToUiMessage)
       .filter((message): message is UIMessage => message !== null)
+    const phoneRule = fresh.length === 1 ? head.phoneRule : undefined
+    const trigger = phoneRule?.trigger ?? data.trigger
 
     started = true
     const outcome = await turnRunner
@@ -168,7 +151,10 @@ export async function runTurn(
         clientResendsRefusal: true,
         // An answer keeps its own wait, with its question (#3055).
         ...(fresh.some((message) => message.answers) ? {} : { waitsOutUsage: true }),
-        ...(data.trigger ? { trigger: data.trigger } : {}),
+        ...(trigger ? { trigger } : {}),
+        ...(phoneRule
+          ? { activePhoneRule: { ruleId: phoneRule.ruleId, revision: phoneRule.revision } }
+          : {}),
       })
       .catch(async (error: unknown) => {
         // Requeue transient refusals after a delay. Another replica handles draining.

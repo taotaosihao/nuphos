@@ -7,6 +7,7 @@ import { AttachmentChips } from './composerAttachments'
 import { ComposerEditor, ComposerSendControls, ComposerTools } from './composerControls'
 import { ComposerOverlays } from './ComposerOverlays'
 import { BypassControlMenu, ComposerAttachmentMenu } from './composerMenus'
+import { ConversationPhoneControl } from './ConversationPhoneControl'
 import { CredentialSelectorButton } from './CredentialSelectorButton'
 import { ModelSelector } from './ModelSelector'
 import { runtimeSendRefusal } from './queuedAutoSend'
@@ -194,6 +195,9 @@ export function Composer({
                 ),
           )}
         >
+          {!readOnly && mentionScope?.sessionId && !mentionScope.only && (
+            <ConversationPhoneControl {...mentionScope} sessionId={mentionScope.sessionId} />
+          )}
           {mentions.ui}
           {slash.ui}
           {filePaths.length > 0 && (

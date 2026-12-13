@@ -11,6 +11,16 @@ export const agentReadChannels = {
     atlas.getAgentStats(teamId, query),
   'atlas:queryTeamUsage': (_e: unknown, teamId: string, query: Record<string, string>) =>
     atlas.queryTeamUsage(teamId, query),
+  'agent:conversationPhone': (
+    _e: unknown,
+    sessionId: string,
+    teamId: string,
+    deviceId?: string | null,
+  ) => agent.conversationPhone(sessionId, teamId, deviceId),
+  'agent:conversationPhonePreview': (
+    _e: unknown,
+    ...args: Parameters<typeof agent.conversationPhonePreview>
+  ) => agent.conversationPhonePreview(...args),
   'agent:getSessionResources': (_e: unknown, sessionId: string, teamId: string) =>
     agent.getSessionResources(sessionId, teamId),
   'agent:unlinkSessionResource': (

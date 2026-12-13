@@ -166,7 +166,9 @@ export type WindowDeviceApi = {
   boxUsageHistory(teamId: string, range: '1d' | '7d' | '30d'): Promise<BoxUsageHistory>
   boxBillingPage(teamId: string, vcpus?: number): Promise<{ url: string }>
   boxBillingSummary(teamId: string): Promise<BillingSummary>
-  boxJoinToken(): Promise<{ token: string; expiresAt: string; apiUrl: string | null }>
+  boxJoinToken(
+    kind?: 'phone',
+  ): Promise<{ kind?: 'phone'; token: string; expiresAt: string; apiUrl: string | null }>
   sshHosts(): Promise<SshHost[]>
   sshJoin(id: string, target: string): Promise<SshJoinResult>
   sshJoinCancel(id: string): Promise<void>

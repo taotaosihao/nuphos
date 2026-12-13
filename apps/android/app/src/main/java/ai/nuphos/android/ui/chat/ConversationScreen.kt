@@ -562,6 +562,13 @@ fun ConversationScreen(
                         session.agentRuntime == null && session.runtimeDeviceLabel == null -> stringResource(R.string.agent_choose_runtime)
                         else -> ai.nuphos.android.model.RuntimeIdentity.detail(session.agentRuntime, session.runtimeDeviceLabel)
                     }
+                    if (resourcesAllowed && !session.isNew && !session.readOnly && !session.isArchived && conversation?.isBot != true) {
+                        draftAuth.token?.let { token ->
+                            Box(Modifier.fillMaxWidth().background(chatCanvas)) {
+                                ConversationPhonePicker(token, session.teamId, sessionId, session.isStreaming || session.runtimeTurnActive)
+                            }
+                        }
+                    }
                     ChatComposer(
                         promptSuggestion = { session.promptSuggestion },
                         modelSettings = session.modelSettings,

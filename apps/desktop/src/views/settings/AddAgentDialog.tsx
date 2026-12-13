@@ -74,6 +74,24 @@ export function AddAgentDialog({
     onClose()
   }
 
+  async function requestJoin(kind?: 'phone') {
+    try {
+      const result = await api.boxJoinToken(kind)
+
+      if (!kind) return setJoin(result)
+      const apiUrl = result.apiUrl ?? window.api.apiUrlSync()
+
+      if (result.kind !== 'phone' || !apiUrl) {
+        toast.error(t('This server does not support phone pairing.'))
+
+        return
+      }
+      setJoin({ ...result, apiUrl })
+    } catch (error) {
+      toast.apiError(t('Could not make a join command'), error)
+    }
+  }
+
   if (join) return <JoinDialog join={join} onClose={onClose} />
   if (signingIn)
     return (
@@ -121,13 +139,8 @@ export function AddAgentDialog({
                       boxAvailable={boxAvailable}
                       footer={footer}
                       onCloud={() => go('box')}
-                      onJoin={() =>
-                        void api
-                          .boxJoinToken()
-                          .then(setJoin, (error: unknown) =>
-                            toast.apiError(t('Could not make a join command'), error),
-                          )
-                      }
+                      onPhone={() => void requestJoin('phone')}
+                      onJoin={() => void requestJoin()}
                       onCancel={() => presence.onOpenChange(false)}
                     />
                   )}

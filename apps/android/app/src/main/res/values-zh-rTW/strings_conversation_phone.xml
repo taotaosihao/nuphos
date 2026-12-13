@@ -1,0 +1,7 @@
+<resources>
+    <string name="phone_choose">選擇手機</string>
+    <string name="phone_stop_control">停止控制手機</string>
+    <string name="phone_locked">手機已鎖定</string>
+    <string name="phone_accessibility_off">無障礙服務未開啟</string>
+    <string name="phone_selection_failed">無法更新手機控制設定，請重試。</string>
+</resources>

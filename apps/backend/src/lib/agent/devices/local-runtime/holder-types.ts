@@ -1,5 +1,6 @@
 import type { BoxMetrics } from '../metrics-schema'
 import type { TunnelBus } from './bus'
+import type { PhoneEvent, PhoneSubscriptions } from './control-frames'
 import type { LocalRuntimePresenceStore } from './presence'
 import type { BackendFrame, LocalRuntimeStatus } from './protocol'
 import type { RequestOrigin } from '@/lib/request-origin'
@@ -12,6 +13,9 @@ export type TunnelConnection = {
 }
 
 export type TunnelHolderDeps = {
+  kind?: 'phone'
+  phoneEventSubscriptions?: (userId: string, deviceId: string) => Promise<PhoneSubscriptions>
+  dispatchPhoneEvent?: (userId: string, deviceId: string, event: PhoneEvent) => Promise<unknown>
   bus: TunnelBus
   presence: LocalRuntimePresenceStore
   isMember: (userId: string, teamId: string) => Promise<boolean>

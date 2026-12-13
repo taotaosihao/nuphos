@@ -26,6 +26,7 @@ export type ConversationTranscriptSync = {
   preserveTitle?: boolean
   credentialAccess?: AgentCredentialAccess
   agentRuntime?: NonNullable<AgentConversation['agentRuntime']>
+  initialPhoneDeviceId?: string
   runtimeId?: string
   runtimeLabel?: string
   /** A new conversation's parent: the Bot a Task opened over MCP starts under. */

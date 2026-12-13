@@ -1,0 +1,7 @@
+<resources>
+    <string name="phone_choose">Choisir un téléphone</string>
+    <string name="phone_stop_control">Arrêter le contrôle</string>
+    <string name="phone_locked">Téléphone verrouillé</string>
+    <string name="phone_accessibility_off">Accessibilité désactivée</string>
+    <string name="phone_selection_failed">Impossible de modifier le contrôle du téléphone. Réessayez.</string>
+</resources>

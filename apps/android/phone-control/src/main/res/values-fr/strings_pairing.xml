@@ -1,0 +1,11 @@
+<resources>
+    <string name="pair_title">Associer ce téléphone</string>
+    <string name="pair_help">Dans Nuphos, choisissez Ajouter un ordinateur → Téléphone Android. Scannez le code QR ou collez le lien et vérifiez le serveur.</string>
+    <string name="pair_link">Lien d’association</string>
+    <string name="pair_action">Associer</string>
+    <string name="pairing">Association…</string>
+    <string name="paired">Téléphone associé</string>
+    <string name="bad_link">Lien non valide ou expiré. Créez un nouveau lien sur votre ordinateur.</string>
+    <string name="pair_error">Échec de l’association. Vérifiez le serveur et le réseau, puis utilisez un nouveau lien.</string>
+    <string name="replace_pair">Déjà associé à %1$s. Une nouvelle association remplacera celle de ce téléphone.</string>
+</resources>

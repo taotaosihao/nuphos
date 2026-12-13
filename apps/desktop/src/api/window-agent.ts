@@ -28,6 +28,12 @@ import type {
   AgentSlackThread,
 } from './agent-types.ts'
 import type { LocalSessionImportResult, LocalSessionSource } from './app-types.ts'
+import type {
+  CreatePhoneRuleInput,
+  PhoneRule,
+  PhoneRuleList,
+  UpdatePhoneRuleInput,
+} from './phone-rule-types.ts'
 import type { Plan, PlansPage } from './plan-types.ts'
 import type { SessionConfigSelection, SessionConfigState } from './session-config-types'
 import type { CloudCliProvider, CloudCliProbe } from '../lib/cloudCli.ts'
@@ -260,6 +266,14 @@ export type WindowAgentApi = AgentDecisionApi & {
     limit?: number
   }): Promise<PlansPage>
   agentGetPlan(planId: string, teamId?: string): Promise<Plan>
+  agentListPhoneRules(teamId: string): Promise<PhoneRuleList>
+  agentCreatePhoneRule(teamId: string, input: CreatePhoneRuleInput): Promise<PhoneRule>
+  agentUpdatePhoneRule(
+    teamId: string,
+    ruleId: string,
+    input: UpdatePhoneRuleInput,
+  ): Promise<PhoneRule>
+  agentDeletePhoneRule(teamId: string, ruleId: string): Promise<{ ok: true }>
   agentListTriggers(teamId?: string, targetSessionId?: string): Promise<AgentTrigger[]>
   agentGetTrigger(triggerId: string, teamId?: string): Promise<AgentTrigger>
   agentUpdateTrigger(

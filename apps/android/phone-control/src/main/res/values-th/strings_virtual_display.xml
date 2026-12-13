@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">ใช้หน้าจอเสมือน (Shizuku)</string>
+    <string name="virtual_display_starting">กำลังสร้างหน้าจอเสมือน…</string>
+    <string name="virtual_display_ready">หน้าจอเสมือนพร้อมแล้ว เปิดแอปจากการสนทนา</string>
+    <string name="virtual_display_in_use">กำลังใช้หน้าจอเสมือน</string>
+    <string name="virtual_display_takeover">ควบคุมต่อบนหน้าจอหลัก</string>
+    <string name="virtual_display_give_back">ส่งกลับไปที่หน้าจอเสมือน</string>
+    <string name="virtual_display_moving">กำลังย้ายแอป หยุดการควบคุมระยะไกลชั่วคราวแล้ว</string>
+    <string name="virtual_display_manual">คุณกำลังควบคุมแอปบนหน้าจอหลัก</string>
+    <string name="virtual_display_manual_lost">การเชื่อมต่อหน้าจอเสมือนขาดหาย การควบคุมระยะไกลหยุดชั่วคราว</string>
+    <string name="virtual_display_move_failed">ยืนยันการย้ายแอปไม่ได้ การควบคุมระยะไกลยังหยุดชั่วคราว</string>
+    <string name="virtual_display_isolation">ฉันตรวจสอบแล้วว่าการสัมผัส โฟกัส ปุ่มย้อนกลับ และเสียงแยกกัน อนุญาตการควบคุมหน้าจอโดยไม่มีผู้ดูแล</string>
+    <string name="virtual_shizuku_unavailable">เริ่ม Shizuku แล้วเริ่มการควบคุมอีกครั้ง</string>
+    <string name="virtual_shizuku_permission">อนุญาต Nuphos Phone Control ใน Shizuku แล้วเริ่มการควบคุม</string>
+    <string name="virtual_display_unsupported">โทรศัพท์เครื่องนี้สร้างหน้าจอเสมือนแบบแยกไม่ได้</string>
+    <string name="virtual_display_lost">การเชื่อมต่อหน้าจอเสมือนขาดหาย หยุดและเริ่มการควบคุมอีกครั้ง</string>
+    <string name="virtual_display_target_changed">แอปออกจากหน้าจอเสมือนแล้ว จึงหยุดการควบคุมหน้าจอ</string>
+    <string name="virtual_display_audio_restore_failed">คืนค่าเสียงของแอปไม่ได้ เริ่ม Shizuku และเริ่มการควบคุมอีกครั้งเพื่อลองใหม่</string>
+    <string name="virtual_display_failed">สร้างหน้าจอเสมือนไม่ได้ จึงหยุดการควบคุมหน้าจอ</string>
+</resources>

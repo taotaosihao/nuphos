@@ -1,0 +1,5 @@
+<resources>
+    <string name="notification_access">การเข้าถึงการแจ้งเตือน</string>
+    <string name="notification_reply_confirm">ส่งข้อความตอบกลับหรือไม่</string>
+    <string name="notification_reply_details">แอป　%1$s\nผู้รับ　%2$s\n\nข้อความ\n%3$s</string>
+</resources>

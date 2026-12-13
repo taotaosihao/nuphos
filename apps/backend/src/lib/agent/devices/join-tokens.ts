@@ -21,6 +21,7 @@ type DeviceJoinToken = {
   _id: string // sha256 of the token
   userId: string
   label?: string
+  kind?: 'phone'
   createdAt: Date
   expiresAt: Date
   usedAt?: Date
@@ -51,7 +52,7 @@ const secret = (prefix: string) => `${prefix}${randomBytes(32).toString('base64u
 
 export async function issueDeviceJoinToken(
   userId: string,
-  options: { label?: string; expiresInSec?: number; deviceId?: string },
+  options: { kind?: 'phone'; label?: string; expiresInSec?: number; deviceId?: string },
 ): Promise<{ token: string; expiresAt: Date }> {
   const token = secret(DEVICE_JOIN_TOKEN_PREFIX)
   const now = new Date()
@@ -62,6 +63,7 @@ export async function issueDeviceJoinToken(
   await joinTokens().insertOne({
     _id: hashDeviceSecret(token),
     userId,
+    ...(options.kind ? { kind: options.kind } : {}),
     ...(options.label ? { label: options.label } : {}),
     ...(options.deviceId ? { deviceId: options.deviceId } : {}),
     createdAt: now,
@@ -78,12 +80,24 @@ export async function issueDeviceJoinToken(
  */
 export async function redeemDeviceJoinToken(
   token: string,
-  device: Pick<AgentDeviceRegistration, 'label' | 'platform' | 'model'>,
-): Promise<{ userId: string; deviceId: string; credential: string; box?: true } | null> {
+  device: Pick<AgentDeviceRegistration, 'label' | 'platform' | 'model'> & { kind?: 'phone' },
+): Promise<{
+  userId: string
+  deviceId: string
+  credential: string
+  kind?: 'phone'
+  box?: true
+} | null> {
   if (!token.startsWith(DEVICE_JOIN_TOKEN_PREFIX)) return null
+  if (device.kind === 'phone' && device.platform !== 'android') return null
   const now = new Date()
   const used = await joinTokens().findOneAndUpdate(
-    { _id: hashDeviceSecret(token), usedAt: { $exists: false }, expiresAt: { $gt: now } },
+    {
+      _id: hashDeviceSecret(token),
+      kind: device.kind ?? { $exists: false },
+      usedAt: { $exists: false },
+      expiresAt: { $gt: now },
+    },
     { $set: { usedAt: now } },
   )
 
@@ -112,10 +126,11 @@ export async function redeemDeviceJoinToken(
       label: used.label ?? device.label,
       platform: device.platform,
       ...(device.model ? { model: device.model } : {}),
-      allowLocalExec: true,
+      ...(used.kind ? { kind: used.kind } : {}),
+      allowLocalExec: used.kind !== 'phone',
     },
     credentialHash,
   )
 
-  return { userId: used.userId, deviceId, credential }
+  return { userId: used.userId, deviceId, credential, ...(used.kind ? { kind: used.kind } : {}) }
 }

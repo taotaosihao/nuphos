@@ -67,6 +67,7 @@ fun RuntimesPage(connecting: Boolean = false, onConnectDone: () -> Unit = {}) {
         var managing by remember { mutableStateOf(false) }
         var runtimeId by remember { mutableStateOf<String?>(null) }
         var desktopRuntimeId by remember { mutableStateOf<String?>(null) }
+        var showPhoneControl by remember { mutableStateOf(false) }
         DisposableEffect(observations, setup) { onDispose { observations.close(); setup.close() } }
         LaunchedEffect(observations, lifecycle) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -76,6 +77,7 @@ fun RuntimesPage(connecting: Boolean = false, onConnectDone: () -> Unit = {}) {
         val thisPhone = rememberThisPhone(observations::refresh)
         if (current()) {
         RuntimeInventory(observations, thisPhone = thisPhone,
+            onPhoneControl = { showPhoneControl = true },
             onRuntime = { setup.clearSignInFocus(); runtimeId = it; managing = true }, onAdd = { adding = it }, onConnect = { guide = true }, resume = { BoxResumeButton(it, observations::refresh) },
             onDesktop = { desktopRuntimeId = it },
             deleteBox = { device ->
@@ -92,6 +94,7 @@ fun RuntimesPage(connecting: Boolean = false, onConnectDone: () -> Unit = {}) {
                 current() && observations.devices.any { it.online && it.desktopRuntimeId == id }
             }) { desktopRuntimeId = null }
         }
+        if (showPhoneControl) ai.nuphos.android.ui.profile.PhoneControlPage(onDismiss = { showPhoneControl = false })
         if (guide || connecting) ConnectComputerFlow { guide = false; onConnectDone(); observations.refresh() }
         adding?.let { target ->
             val device = observations.devices.firstOrNull { it.id == target.device?.id }
@@ -139,6 +142,7 @@ fun RuntimeInventory(store: RuntimesStore, onRuntime: (String) -> Unit, onAdd: (
     deleteBox: (suspend (RuntimeDevice) -> Unit)? = null,
     onDesktop: ((String) -> Unit)? = null,
     thisPhone: ThisPhone? = null,
+    onPhoneControl: (() -> Unit)? = null,
 ) {
     val deleteScope = rememberCoroutineScope()
     var confirmingBox by remember { mutableStateOf<RuntimeDevice?>(null) }
@@ -201,6 +205,9 @@ fun RuntimeInventory(store: RuntimesStore, onRuntime: (String) -> Unit, onAdd: (
             }
         } else LazyColumn(Modifier.fillMaxSize().testTag("runtime-inventory"), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            if (onPhoneControl != null) item(key = "phone-control-quick") {
+                ai.nuphos.android.ui.profile.PhoneControlQuickCard(onOpenSettings = onPhoneControl)
+            }
             if (onConnect != null) item { TextButton(onClick = onConnect, modifier = Modifier.testTag("connect-computer")) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.box_connect)) } }
             if (store.errors.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

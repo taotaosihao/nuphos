@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "nuphos-android"
 include(":app")
+include(":phone-control")
 // Performance measurement only; neither ships. See README.md, "Performance benchmarks".
 include(":benchmark")
 include(":baselineprofile")

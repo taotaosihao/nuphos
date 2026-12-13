@@ -7,6 +7,10 @@ export const sessionAccessApi = {
     ipcRenderer.invoke('agent:getSessionResources', sessionId, teamId),
   agentUnlinkSessionResource: (sessionId: string, teamId: string, resourceId: string) =>
     ipcRenderer.invoke('agent:unlinkSessionResource', sessionId, teamId, resourceId),
+  agentConversationPhone: (sessionId: string, teamId: string, deviceId?: string | null) =>
+    ipcRenderer.invoke('agent:conversationPhone', sessionId, teamId, deviceId),
+  agentConversationPhonePreview: (sessionId: string, teamId: string, deviceId: string) =>
+    ipcRenderer.invoke('agent:conversationPhonePreview', sessionId, teamId, deviceId),
   agentGetConversationParticipants: (sessionId: string, teamId?: string) =>
     ipcRenderer.invoke('agent:getConversationParticipants', sessionId, teamId),
   agentInviteConversationParticipants: (

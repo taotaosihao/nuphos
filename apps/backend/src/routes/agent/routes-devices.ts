@@ -25,11 +25,7 @@ import {
 } from '@/lib/agent/devices/box-instabox'
 import { readBoxMetrics } from '@/lib/agent/devices/box-metrics'
 import { setTeamUse } from '@/lib/agent/devices/device-grants'
-import {
-  DEVICE_JOIN_TOKEN_DEFAULT_TTL_SEC,
-  DEVICE_JOIN_TOKEN_MAX_TTL_SEC,
-  issueDeviceJoinToken,
-} from '@/lib/agent/devices/join-tokens'
+import { issueDeviceJoinToken } from '@/lib/agent/devices/join-tokens'
 import { tunnelBus } from '@/lib/agent/devices/local-runtime/bus'
 import { holderChannel } from '@/lib/agent/devices/local-runtime/protocol'
 import { forgetDeviceShares } from '@/lib/agent/devices/local-share-revoke'
@@ -48,6 +44,7 @@ import { getTeamMembers } from '@/lib/identity'
 import { logError } from '@/lib/observability'
 import { zv } from '@/lib/validate'
 
+import { deviceRegistrationSchema, joinTokenSchema } from './device-registration'
 import { agent } from './router'
 import { createDeviceAgentRoutes } from './routes-device-agents'
 import { createDeviceSignInRoutes } from './routes-device-sign-in'
@@ -59,24 +56,6 @@ import type { BoxProvider } from '@/lib/agent/devices/box-instabox'
 import type { HolderMessage } from '@/lib/agent/devices/local-runtime/protocol'
 import type { AgentDevice, AgentDeviceRegistration } from '@/lib/agent/devices/store'
 import type { AuthVariables } from '@/middleware/auth'
-
-const deviceRegistrationSchema = z.object({
-  deviceId: z.string().trim().min(1).max(128),
-  label: z.string().trim().min(1).max(200),
-  platform: z.string().trim().min(1).max(64),
-  model: z.string().trim().min(1).max(64).optional(),
-  allowLocalExec: z.boolean(),
-})
-
-const joinTokenSchema = z.object({
-  label: z.string().trim().min(1).max(200).optional(),
-  expiresInSec: z
-    .number()
-    .int()
-    .min(60)
-    .max(DEVICE_JOIN_TOKEN_MAX_TTL_SEC)
-    .default(DEVICE_JOIN_TOKEN_DEFAULT_TTL_SEC),
-})
 
 const auditQuerySchema = z.object({
   includeUnfinished: z.enum(['true', 'false']).optional(),
@@ -167,25 +146,33 @@ export function createAgentDeviceRoutes(deps: AgentDeviceRouteDependencies = def
   routes.put('/devices', zv('json', deviceRegistrationSchema), async (c) => {
     const registration = c.req.valid('json')
 
-    if ((await deps.getAgentDevice(c.get('userId'), registration.deviceId))?.box)
+    const existing = await deps.getAgentDevice(c.get('userId'), registration.deviceId)
+
+    if (existing?.kind === 'phone')
+      throw new AppError(409, 'device_is_phone', 'A paired phone cannot register as a computer')
+    if (existing?.box)
       throw new AppError(409, 'device_is_box', 'A computer from Nuphos is not registered this way')
     await deps.upsertAgentDevice(c.get('userId'), registration)
 
     return c.json({ ok: true })
   })
 
-  // One-time token for `nuphos agent --join`: the machine that uses it becomes
-  // this user's device, as if they had signed in there.
   routes.post('/devices/join-tokens', zv('json', joinTokenSchema), async (c) => {
-    const { label, expiresInSec } = c.req.valid('json')
+    const { label, expiresInSec, kind } = c.req.valid('json')
     const { token, expiresAt } = await deps.issueJoinToken(c.get('userId'), {
+      ...(kind ? { kind } : {}),
       ...(label ? { label } : {}),
       expiresInSec,
     })
 
     // Where the joining machine dials: this deployment's public URL.
     return c.json(
-      { token, expiresAt: expiresAt.toISOString(), apiUrl: deps.publicUrl() ?? null },
+      {
+        token,
+        expiresAt: expiresAt.toISOString(),
+        apiUrl: deps.publicUrl() ?? null,
+        ...(kind ? { kind } : {}),
+      },
       201,
     )
   })

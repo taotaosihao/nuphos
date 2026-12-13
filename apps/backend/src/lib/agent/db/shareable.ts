@@ -11,6 +11,8 @@ import type { AgentConversation } from './shared'
  * its chat, or what an agent, a trigger or a chat channel opened.
  */
 export function isShareable(conversation: AgentConversation): boolean {
+  if (conversation.phoneRuleId) return false
+
   return conversation.kind === 'channel'
     ? !isBotChat(conversation)
     : !isBot(conversation) &&

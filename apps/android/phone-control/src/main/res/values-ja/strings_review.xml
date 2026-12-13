@@ -1,0 +1,6 @@
+<resources>
+    <string name="review_request">リクエストを確認</string>
+    <string name="confirm_action">実行を許可</string>
+    <string name="clear_file">ファイルの許可を解除</string>
+    <string name="data_access_help">選択したファイルと通知の内容はモデルと会話履歴に含まれる場合があります。操作を停止して権限を変更できます。</string>
+</resources>

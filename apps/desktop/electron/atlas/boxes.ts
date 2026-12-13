@@ -164,12 +164,15 @@ export function openSessionDesktop(
     { retry: false },
   )
 }
-export function boxJoinToken(): Promise<{
+export function boxJoinToken(kind?: 'phone'): Promise<{
+  kind?: 'phone'
   token: string
   expiresAt: string
   apiUrl: string | null
 }> {
-  return call('POST', '/agent/devices/join-tokens', { expiresInSec: 3600 }, { retry: false })
+  return call('POST', '/agent/devices/join-tokens', kind ? { kind } : { expiresInSec: 3600 }, {
+    retry: false,
+  })
 }
 /** Deletes a Box; `machineLeft` when instabox could not stop its machine, which may still run. */
 export function deleteBox(

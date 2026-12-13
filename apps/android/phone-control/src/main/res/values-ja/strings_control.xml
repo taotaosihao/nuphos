@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">操作を開始</string>
+    <string name="stop_control">操作を停止</string>
+    <string name="offline">操作は停止中です。手動で開始してください。</string>
+    <string name="unlock_required">続けるにはロックを解除してください。</string>
+    <string name="accessibility_required">ユーザー補助で Nuphos Phone Control を有効にしてください。</string>
+    <string name="connecting">接続中…</string>
+    <string name="online">オンライン</string>
+    <string name="reconnecting">再接続中…</string>
+    <string name="notify_required">いつでも停止できるよう通知を許可してください。</string>
+    <string name="pair_again">新しいリンクで再ペアリングしてください。</string>
+</resources>

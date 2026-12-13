@@ -23,8 +23,10 @@ export type ConversationShellInput = {
   client?: AgentClientMeta
   credentialAccess?: AgentCredentialAccess
   agentRuntime?: NonNullable<AgentConversation['agentRuntime']>
+  initialPhoneDeviceId?: string
   runtimeId?: string
   runtimeLabel?: string
+  phoneRule?: { id: string; deviceId: string }
   parentSessionId?: string
   webhookId?: string
   delegation?: { requestId: string; promptHash: string }
@@ -42,4 +44,23 @@ export type ConversationShellInput = {
     change: ConversationTimelineEvent
   }
   workspace?: NonNullable<AgentConversation['workspace']>
+}
+
+export function initialPhoneFields({ phoneRule, initialPhoneDeviceId }: ConversationShellInput) {
+  if (phoneRule)
+    return { phoneRuleId: phoneRule.id, phoneDeviceId: phoneRule.deviceId, titleManuallySet: true }
+
+  return initialPhoneDeviceId ? { phoneDeviceId: initialPhoneDeviceId } : {}
+}
+
+export function initialBotFields(bot: ConversationShellInput['bot']) {
+  if (!bot) return {}
+
+  return {
+    avatar: bot.avatar,
+    ...(bot.background ? { avatarBackground: bot.background } : {}),
+    ...(bot.public ? { public: true } : {}),
+    titleManuallySet: true,
+    timelineEvents: [bot.change],
+  }
 }

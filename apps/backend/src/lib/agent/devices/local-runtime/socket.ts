@@ -34,6 +34,7 @@ export type DeviceStreamTarget = {
   actorId: string
   deviceId: string
   teamId: string
+  phoneSession?: string
   purpose: TunnelPurpose
   provider?: LocalAgentProvider
   instanceId?: string
@@ -53,6 +54,9 @@ const OFFLINE_REASON = 'The computer running this agent is offline'
 export const UNSUPPORTED_CLOSE_CODE = 4400
 const CAPABILITY: Partial<Record<TunnelPurpose, keyof LocalRuntimeStatus>> = {
   attachments: 'localAttachments',
+  phone: 'localPhone',
+  phonePreview: 'virtualPreview',
+  phoneAutomation: 'localPhone',
   exec: 'localExec',
   upload: 'localUpload',
   download: 'localDownload',
@@ -222,6 +226,7 @@ export class DeviceRuntimeSocket {
         conn,
         teamId,
         actorId,
+        phoneSession: this.target.phoneSession,
         purpose,
         provider,
         ...(instanceId ? { instanceId } : {}),

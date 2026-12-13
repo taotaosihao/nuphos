@@ -1,0 +1,6 @@
+<resources>
+    <string name="review_request">요청 검토</string>
+    <string name="confirm_action">실행 확인</string>
+    <string name="clear_file">파일 권한 취소</string>
+    <string name="data_access_help">선택한 파일과 알림 내용이 모델과 대화 기록에 포함될 수 있습니다. 제어를 중지한 후 권한을 변경하세요.</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">Démarrer le contrôle</string>
+    <string name="stop_control">Arrêter le contrôle</string>
+    <string name="offline">Contrôle arrêté. Relancez-le manuellement.</string>
+    <string name="unlock_required">Déverrouillez le téléphone pour continuer.</string>
+    <string name="accessibility_required">Activez Nuphos Phone Control dans Accessibilité.</string>
+    <string name="connecting">Connexion…</string>
+    <string name="online">En ligne</string>
+    <string name="reconnecting">Reconnexion…</string>
+    <string name="notify_required">Autorisez les notifications pour pouvoir arrêter le contrôle.</string>
+    <string name="pair_again">Associez à nouveau avec un nouveau lien.</string>
+</resources>

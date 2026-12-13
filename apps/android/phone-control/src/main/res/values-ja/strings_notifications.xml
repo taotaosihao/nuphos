@@ -1,0 +1,5 @@
+<resources>
+    <string name="notification_access">通知へのアクセス</string>
+    <string name="notification_reply_confirm">通知に返信しますか？</string>
+    <string name="notification_reply_details">アプリ　%1$s\n宛先　%2$s\n\n返信内容\n%3$s</string>
+</resources>

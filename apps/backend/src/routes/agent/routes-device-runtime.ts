@@ -18,6 +18,7 @@ import { recordDeviceAgents } from '@/lib/agent/devices/agent-registry-store'
 import { settlePendingRemovals } from '@/lib/agent/devices/pending-removals'
 import { settlePendingResets } from '@/lib/agent/devices/pending-resets'
 import { presenceChanged } from '@/lib/agent/devices/presence-alerts'
+import { dispatchPhoneEvent, phoneEventSubscriptions } from '@/lib/agent/phone-rules'
 import { wakeMissedPosts } from '@/lib/agent/channel-missed-posts'
 import { deliverWaitingAnswersOn, onDevice } from '@/lib/agent/deliver-waiting-answers'
 import { getAgentDevice, isActiveTeamMember } from '@/lib/agent/devices/store'
@@ -76,6 +77,8 @@ function defaultDependencies(): DeviceRuntimeRouteDependencies {
   return {
     getAgentDevice,
     holder: {
+      dispatchPhoneEvent,
+      phoneEventSubscriptions,
       bus: tunnelBus(),
       presence: runtimePresenceStore(),
       isMember: isActiveTeamMember,
@@ -174,11 +177,17 @@ export function createDeviceRuntimeRoutes(
     authorization: string | undefined,
     userId: string,
     deviceId: string,
-  ): Promise<void> {
+  ) {
     const device = await deps.getAgentDevice(userId, deviceId)
 
-    if (!device || (device.box && !authorization?.startsWith(`Bearer ${DEVICE_CREDENTIAL_PREFIX}`)))
+    if (
+      !device ||
+      ((device.box || device.kind === 'phone') &&
+        !authorization?.startsWith(`Bearer ${DEVICE_CREDENTIAL_PREFIX}`))
+    )
       throw new AppError(404, 'device_not_found', 'Device is not registered')
+
+    return device
   }
 
   // Connecting only makes the computer reachable; only its owner can open streams on it.
@@ -186,7 +195,8 @@ export function createDeviceRuntimeRoutes(
     const userId = c.get('userId')
     const { deviceId } = c.req.valid('param')
 
-    await requireOwnDevice(c.req.header('Authorization'), userId, deviceId)
+    const device = await requireOwnDevice(c.req.header('Authorization'), userId, deviceId)
+
     if (c.req.header('upgrade')?.toLowerCase() !== 'websocket')
       throw new AppError(426, 'upgrade_required', 'Connect with a WebSocket')
     // An app that was taken over asks back with ?reclaim=1; it gets the computer
@@ -206,6 +216,7 @@ export function createDeviceRuntimeRoutes(
         deviceId,
         {
           ...deps.holder,
+          ...(device.kind ? { kind: device.kind } : {}),
           // Seen from where this connection came from.
           ...(recordAgents
             ? { recordAgents: (owner, id, status) => recordAgents(owner, id, status, from) }

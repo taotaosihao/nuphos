@@ -1,0 +1,32 @@
+<resources>
+    <string name="phone_control_nav_title">ควบคุมโทรศัพท์</string>
+    <string name="phone_control_not_bound">ยังไม่ได้เชื่อมโยง</string>
+    <string name="phone_control_bind_title">เชื่อมต่อโทรศัพท์เครื่องนี้</string>
+    <string name="phone_control_bind_body">อนุญาตให้ควบคุมโทรศัพท์ Android เครื่องนี้จากการสนทนาส่วนตัวใน Nuphos คุณหยุดการควบคุมจากการแจ้งเตือนได้ทุกเมื่อ</string>
+    <string name="phone_control_bind_action">เชื่อมโยงโทรศัพท์เครื่องนี้</string>
+    <string name="phone_control_binding">กำลังเชื่อมโยง…</string>
+    <string name="phone_control_bind_failed">เชื่อมโยงโทรศัพท์ไม่สำเร็จ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง</string>
+    <string name="phone_control_use_link">ใช้ลิงก์จับคู่แทน</string>
+    <string name="phone_control_section_status">สถานะ</string>
+    <string name="phone_control_section_permissions">สิทธิ์</string>
+    <string name="phone_control_section_virtual">จอแสดงผลเสมือน</string>
+    <string name="phone_control_section_data">ข้อมูลและอุปกรณ์</string>
+    <string name="phone_control_perm_notifications">การแจ้งเตือน</string>
+    <string name="phone_control_perm_accessibility">บริการการช่วยเหลือพิเศษ</string>
+    <string name="phone_control_perm_notification_listener">การเข้าถึงการแจ้งเตือน</string>
+    <string name="phone_control_perm_shizuku">Shizuku</string>
+    <string name="phone_control_perm_ready">เปิดอยู่</string>
+    <string name="phone_control_perm_enable">เปิดใช้</string>
+    <string name="phone_control_perm_settings">การตั้งค่า</string>
+    <string name="phone_control_perm_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="phone_control_virtual_footer">เรียกใช้แอปบนจอเสมือนแยกต่างหากโดยไม่รบกวนหน้าจอหลัก หยุดการควบคุมก่อนเปลี่ยนการตั้งค่านี้</string>
+    <string name="phone_control_file_label">ไฟล์ข้อความที่อนุญาต</string>
+    <string name="phone_control_file_none">ยังไม่ได้เลือกไฟล์</string>
+    <string name="phone_control_unbind">ยกเลิกการเชื่อมโยงโทรศัพท์</string>
+    <string name="phone_control_unbind_title">ยกเลิกการเชื่อมโยงโทรศัพท์เครื่องนี้ไหม</string>
+    <string name="phone_control_unbind_body">การควบคุมจะหยุดทันที หลังเชื่อมโยงใหม่คุณต้องอนุญาตโทรศัพท์เครื่องนี้ในการสนทนาอีกครั้ง</string>
+    <string name="phone_control_settings_entry">การตั้งค่าการควบคุมโทรศัพท์</string>
+    <string name="phone_control_pending_banner">มีการดำเนินการที่รอการยืนยันบนโทรศัพท์เครื่องนี้</string>
+    <string name="phone_control_pending_review">ตรวจสอบ</string>
+    <string name="phone_control_this_phone_title">โทรศัพท์เครื่องนี้ (ควบคุม)</string>
+</resources>

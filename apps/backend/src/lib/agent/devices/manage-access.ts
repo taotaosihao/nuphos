@@ -21,6 +21,8 @@ export async function requireShellAccess(
 ): Promise<AgentDevice> {
   const device = await requireDeviceAccess(actorId, teamId, deviceId, 'use', deps)
 
+  if (device.kind === 'phone')
+    throw new AppError(403, 'device_shell_unavailable', 'A paired phone has no shell access')
   if (!allows(deviceAccess(device, actorId, teamId), 'manage'))
     throw new AppError(
       403,

@@ -29,6 +29,7 @@ import { kubeconfigToolModule } from './kubeconfig'
 import { localBrowserToolModule } from './local-browser'
 import { localCuaToolModule } from './local-cua'
 import { localExecToolModule } from './local-exec'
+import { localPhoneToolModule } from './local-phone'
 import { slackPreviewToolModule } from './slack'
 import { sessionResourceToolModule } from './session-resources'
 import { threadToolModule } from './threads'
@@ -186,6 +187,7 @@ const EXTRA_MODULES: ModuleFactory[] = [
   () => Promise.resolve(kubeconfigToolModule()),
   slackPreviewToolModule,
   localExecToolModule,
+  () => Promise.resolve(localPhoneToolModule),
   () => Promise.resolve(localCuaToolModule),
   () => Promise.resolve(localBrowserToolModule),
 ]

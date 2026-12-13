@@ -101,7 +101,7 @@ export const deviceApi = {
     teamId: string,
     prefs: { enabled: boolean; stopDocker: boolean },
   ) => ipcRenderer.invoke('box:memoryProtection', deviceId, teamId, prefs),
-  boxJoinToken: () => ipcRenderer.invoke('box:join-token'),
+  boxJoinToken: (kind?: 'phone') => ipcRenderer.invoke('box:join-token', kind),
   sshHosts: () => ipcRenderer.invoke('ssh:hosts'),
   sshJoin: (id: string, target: string) => ipcRenderer.invoke('ssh:join', id, target),
   sshJoinCancel: (id: string) => ipcRenderer.invoke('ssh:cancel', id),

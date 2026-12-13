@@ -1,0 +1,12 @@
+<resources>
+    <string name="start_control">เริ่มควบคุม</string>
+    <string name="stop_control">หยุดควบคุม</string>
+    <string name="offline">หยุดควบคุมแล้ว โปรดเริ่มอีกครั้งด้วยตนเอง</string>
+    <string name="unlock_required">ปลดล็อกโทรศัพท์เพื่อดำเนินการต่อ</string>
+    <string name="accessibility_required">เปิด Nuphos Phone Control ในการตั้งค่าการช่วยเหลือพิเศษ</string>
+    <string name="connecting">กำลังเชื่อมต่อ…</string>
+    <string name="online">ออนไลน์</string>
+    <string name="reconnecting">กำลังเชื่อมต่ออีกครั้ง…</string>
+    <string name="notify_required">อนุญาตการแจ้งเตือนเพื่อหยุดการควบคุมได้ทุกเมื่อ</string>
+    <string name="pair_again">จับคู่อีกครั้งด้วยลิงก์ใหม่</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="review_request">查看待确认操作</string>
+    <string name="confirm_action">确认执行</string>
+    <string name="clear_file">取消文件授权</string>
+    <string name="data_access_help">可选授权。选定文件和按需读取的通知内容可能进入模型和会话历史。请在停止控制后调整授权。</string>
+</resources>

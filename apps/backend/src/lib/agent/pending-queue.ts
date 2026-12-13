@@ -82,11 +82,11 @@ export function queueHead(
       isTranscriptMessage(message) &&
       (message.chat !== undefined || (message.actorUserId ?? ownerUserId) === ownerUserId),
   )
-  const chat = waiting.findIndex((message) => message.chat)
+  const separate = waiting.findIndex((message) => message.chat || message.phoneRule)
 
-  if (chat === 0) return waiting.slice(0, 1)
+  if (separate === 0) return waiting.slice(0, 1)
 
-  return chat === -1 ? waiting : waiting.slice(0, chat)
+  return separate === -1 ? waiting : waiting.slice(0, separate)
 }
 
 /** Whether a turn waits to start; a new message must queue behind it, not overtake it. */

@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">使用虛擬螢幕（Shizuku）</string>
+    <string name="virtual_display_starting">正在建立虛擬螢幕…</string>
+    <string name="virtual_display_ready">虛擬螢幕已就緒。請從對話開啟要操作的應用程式。</string>
+    <string name="virtual_display_in_use">正在使用虛擬螢幕</string>
+    <string name="virtual_display_takeover">在主螢幕接管</string>
+    <string name="virtual_display_give_back">交還至虛擬螢幕</string>
+    <string name="virtual_display_moving">正在移動應用程式，遠端控制已暫停。</string>
+    <string name="virtual_display_manual">你正在主螢幕控制應用程式。</string>
+    <string name="virtual_display_manual_lost">虛擬螢幕已中斷連線，遠端控制仍暫停。</string>
+    <string name="virtual_display_move_failed">無法確認應用程式是否已移動，遠端控制仍暫停。</string>
+    <string name="virtual_display_isolation">我已驗證觸控、焦點、返回鍵和音訊隔離，允許無人值守螢幕操作。</string>
+    <string name="virtual_shizuku_unavailable">請啟動 Shizuku，再重新開啟控制。</string>
+    <string name="virtual_shizuku_permission">請在 Shizuku 中允許 Nuphos Phone Control，再開啟控制。</string>
+    <string name="virtual_display_unsupported">這部手機無法建立隔離的虛擬螢幕。</string>
+    <string name="virtual_display_lost">虛擬螢幕已中斷連線，請停止並重新開啟控制。</string>
+    <string name="virtual_display_target_changed">應用程式已離開虛擬螢幕，螢幕控制已停止。</string>
+    <string name="virtual_display_audio_restore_failed">無法恢復應用程式音訊。請啟動 Shizuku 並重新開啟控制以重試。</string>
+    <string name="virtual_display_failed">無法建立虛擬螢幕，螢幕控制已停止。</string>
+</resources>

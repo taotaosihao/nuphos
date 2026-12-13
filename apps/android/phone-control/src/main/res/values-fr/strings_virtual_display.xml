@@ -1,0 +1,20 @@
+<resources>
+    <string name="virtual_display_preference">Utiliser un écran virtuel (Shizuku)</string>
+    <string name="virtual_display_starting">Création de l’écran virtuel…</string>
+    <string name="virtual_display_ready">Écran virtuel prêt. Ouvrez une application depuis la conversation.</string>
+    <string name="virtual_display_in_use">Écran virtuel utilisé</string>
+    <string name="virtual_display_takeover">Prendre la main sur l’écran principal</string>
+    <string name="virtual_display_give_back">Renvoyer vers l’écran virtuel</string>
+    <string name="virtual_display_moving">Déplacement de l’application. Le contrôle à distance est en pause.</string>
+    <string name="virtual_display_manual">Vous contrôlez l’application sur l’écran principal.</string>
+    <string name="virtual_display_manual_lost">Écran virtuel déconnecté. Le contrôle à distance est en pause.</string>
+    <string name="virtual_display_move_failed">Impossible de confirmer le déplacement de l’application. Le contrôle à distance est en pause.</string>
+    <string name="virtual_display_isolation">J’ai vérifié l’isolation du toucher, du focus, du bouton Retour et du son. Autoriser le contrôle sans surveillance.</string>
+    <string name="virtual_shizuku_unavailable">Démarrez Shizuku, puis relancez le contrôle.</string>
+    <string name="virtual_shizuku_permission">Autorisez Nuphos Phone Control dans Shizuku, puis démarrez le contrôle.</string>
+    <string name="virtual_display_unsupported">Ce téléphone ne peut pas créer d’écran virtuel isolé.</string>
+    <string name="virtual_display_lost">Écran virtuel déconnecté. Arrêtez et relancez le contrôle.</string>
+    <string name="virtual_display_target_changed">L’application a quitté l’écran virtuel. Le contrôle de l’écran a été arrêté.</string>
+    <string name="virtual_display_audio_restore_failed">Impossible de rétablir le son de l’application. Démarrez Shizuku et relancez le contrôle pour réessayer.</string>
+    <string name="virtual_display_failed">Impossible de créer l’écran virtuel. Le contrôle de l’écran a été arrêté.</string>
+</resources>

@@ -1,6 +1,7 @@
 import type { InputRequest } from './db/pending-decision'
 import type { AgentCredentialAccess } from './db/shared'
 import type { MessageMetadata } from './message-metadata'
+import type { PhoneRuleRun } from './trigger-db-types'
 import type { UIMessage } from 'ai'
 
 /** An app send the backend queued. It runs later as its sender's own chat turn,
@@ -32,6 +33,8 @@ export type PendingUserMessage = {
   receivedAt: string
   /** Set for an app send: the turn it starts is a chat turn, never folded into another. */
   chat?: QueuedChatTurn
+  /** Server-stamped phone rule delivery, with its original configuration revision. */
+  phoneRule?: PhoneRuleRun & { trigger: ConversationTriggerRun }
   /** Times a turn took this message and could not run it. */
   attempts?: number
   /** A runtime that kept refusing it: no replica tries again before this time. */
@@ -53,6 +56,7 @@ export type PendingUserMessage = {
 // events keep one each, and the parked one keeps its acknowledged id. An app
 // message keeps its client id, so a resent copy of one already waiting is the same.
 export function wakeUpKey(message: PendingUserMessage): string {
+  if (message.phoneRule) return `phone-rule ${message.id}`
   if (message.source === 'app') return `app ${message.id}`
   const url = message.source === 'agent.resource' ? message.metadata?.resourceUrl : undefined
 
@@ -83,3 +87,4 @@ export function parkedFor(userId: string, actorUserId: string, sources?: readonl
     (message.actorUserId === actorUserId || (!message.actorUserId && actorUserId === userId)) &&
     (!sources || sources.includes(message.source))
 }
+import type { ConversationTriggerRun } from './conversation-trigger-run'

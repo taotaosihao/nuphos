@@ -8,16 +8,13 @@ import { t } from '../../i18n'
 import { SSH_TARGET } from '../../lib/sshTarget'
 
 import { LiveDot } from './BoxParts'
-import { joinCommand } from './joinCommand'
+import { joinCommand, phonePairingLink } from './joinCommand'
+import { QrCode } from './QrCode'
 import { SshHostField } from './SshHostField'
 import { useSshJoin } from './useSshJoin'
 
 import type { BoxJoin } from './joinCommand'
 
-/**
- * Makes a Linux or macOS machine one of your computers: Desktop connects to it with your own ssh,
- * or you run the command on it yourself.
- */
 export function JoinDialog({ join, onClose }: { join: BoxJoin; onClose: () => void }) {
   const [host, setHost] = useState('')
   const ssh = useSshJoin()
@@ -25,6 +22,44 @@ export function JoinDialog({ join, onClose }: { join: BoxJoin; onClose: () => vo
   const target = host.trim()
   const connect = () => {
     if (!busy && SSH_TARGET.test(target)) void ssh.connect(target)
+  }
+
+  if (join.kind === 'phone' && join.apiUrl) {
+    const link = phonePairingLink(join.apiUrl, join.token)
+
+    return (
+      <Modal
+        open
+        onClose={onClose}
+        title={t('Android phone')}
+        description={t('Scan with your phone or paste the link in Nuphos Phone Control.')}
+        width={440}
+      >
+        <div className="flex flex-col items-center gap-4 p-5">
+          <QrCode text={link} label={t('Android phone')} />
+          <p className="break-all text-sm text-secondary">{join.apiUrl}</p>
+          <p className="text-xs text-tertiary">
+            {t('Single use. Expires at {time}.', {
+              time: new Date(join.expiresAt).toLocaleTimeString(),
+            })}
+          </p>
+          <div className="flex gap-2 self-end">
+            <Button
+              variant="secondary"
+              onClick={() =>
+                void navigator.clipboard.writeText(link).then(
+                  () => toast.success(t('Copied')),
+                  () => toast.error(t('Could not copy link')),
+                )
+              }
+            >
+              {t('Copy link')}
+            </Button>
+            <Button onClick={onClose}>{t('Done')}</Button>
+          </div>
+        </div>
+      </Modal>
+    )
   }
   const command = joinCommand(join)
 

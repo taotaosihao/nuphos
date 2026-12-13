@@ -1,0 +1,5 @@
+<resources>
+    <string name="notification_access">Akses notifikasi</string>
+    <string name="notification_reply_confirm">Kirim balasan?</string>
+    <string name="notification_reply_details">Aplikasi　%1$s\nPenerima　%2$s\n\nPesan\n%3$s</string>
+</resources>

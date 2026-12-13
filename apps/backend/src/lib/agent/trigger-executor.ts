@@ -72,11 +72,29 @@ export async function fireTrigger(
   const { run } = await deliverToTargetSession(
     trigger,
     target,
-    resolveMessageTemplate(trigger.messageTemplate, context),
+    trigger.phone
+      ? phoneRulePrompt(trigger)
+      : resolveMessageTemplate(trigger.messageTemplate, context),
     { fireId: options.fireId, trigger: runStamp },
   )
 
   return { sessionId: target.sessionId, run }
+}
+
+function phoneRulePrompt(trigger: AgentTrigger): string {
+  const condition = trigger.phone?.event
+  let reason = 'This phone rule ran on its schedule.'
+
+  if (condition?.type === 'notification')
+    reason = `Android reported a new notification from ${condition.packageName}.`
+  if (condition?.type === 'charging')
+    reason = condition.charging ? 'The phone started charging.' : 'The phone stopped charging.'
+
+  return [
+    reason,
+    'Use local_phone on this Task’s configured phone. Use a verified virtual screen for unattended UI actions, and wait for on-phone confirmation when a tool requires it.',
+    trigger.messageTemplate,
+  ].join('\n\n')
 }
 
 /** A fire is the Trigger speaking, never the owner: shown and attributed as such. */
@@ -86,7 +104,9 @@ function triggerMetadata(trigger: AgentTrigger): MessageMetadata {
   return systemSender(
     `${TRIGGER_SENDER_PREFIX}${triggerId}`,
     trigger.name,
-    `/teams/${trigger.teamId}/triggers/${triggerId}`,
+    trigger.phone
+      ? `/teams/${trigger.teamId}/agent/${trigger.targetSessionId}`
+      : `/teams/${trigger.teamId}/triggers/${triggerId}`,
   )
 }
 
@@ -126,6 +146,15 @@ async function deliverToTargetSession(
         messageId,
         locale: target.metadata?.locale ?? 'en-US',
         trigger: delivery.trigger,
+        ...(trigger.phone && trigger.configRevision !== undefined
+          ? {
+              phoneRule: {
+                ruleId: triggerId,
+                revision: trigger.configRevision,
+                trigger: delivery.trigger,
+              },
+            }
+          : {}),
       },
       target,
       text,

@@ -1,0 +1,6 @@
+<resources>
+    <string name="review_request">Tinjau permintaan</string>
+    <string name="confirm_action">Konfirmasi</string>
+    <string name="clear_file">Lupakan file</string>
+    <string name="data_access_help">Isi file dan notifikasi dapat masuk ke model dan riwayat percakapan. Hentikan kontrol untuk mengubah izin.</string>
+</resources>

@@ -104,6 +104,28 @@ describe('device join tokens', () => {
     expect(await redeemDeviceJoinToken(token, MACHINE)).toBeNull()
   })
 
+  test('only a phone can redeem a phone token, once, without computer privileges', async () => {
+    const { token } = await issueDeviceJoinToken('u1', { kind: 'phone' })
+    const phone = { kind: 'phone', platform: 'android', label: 'Android' } as const
+
+    expect(await redeemDeviceJoinToken(token, MACHINE)).toBeNull()
+    expect(await redeemDeviceJoinToken(token, { ...phone, platform: 'linux' })).toBeNull()
+    const joined = await redeemDeviceJoinToken(token, phone)
+
+    expect(joined?.kind).toBe('phone')
+    expect(collection('agent_devices').docs[0]).toMatchObject({
+      kind: 'phone',
+      deviceId: joined?.deviceId,
+      allowLocalExec: false,
+      platform: 'android',
+    })
+    expect(await redeemDeviceJoinToken(token, phone)).toBeNull()
+    const ordinary = await issueDeviceJoinToken('u1', {})
+
+    expect(await redeemDeviceJoinToken(ordinary.token, phone)).toBeNull()
+    expect(await redeemDeviceJoinToken(ordinary.token, MACHINE)).not.toBeNull()
+  })
+
   test('a joining Mac keeps the model it names, so it is drawn as that machine', async () => {
     const { token } = await issueDeviceJoinToken('u1', {})
 

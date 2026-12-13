@@ -42,7 +42,12 @@ export async function rollbackTriggerUpdate(input: {
   if (rolledBack && reconcileCron) {
     try {
       if (trigger.enabled && trigger.cronExpression) {
-        await scheduleCronTrigger(triggerId, trigger.cronExpression, trigger.timeZone)
+        await scheduleCronTrigger(
+          triggerId,
+          trigger.cronExpression,
+          trigger.timeZone,
+          trigger.phone ? trigger.configRevision : undefined,
+        )
       } else {
         await unscheduleCronTrigger(triggerId)
       }

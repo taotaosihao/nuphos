@@ -65,6 +65,8 @@ fun ProfileSheet(user: NuphosUser, workspaceName: String? = null, onWorkspace: (
     var edit by remember(user.id) { mutableStateOf(false) }
     var deletion by remember(user.id) { mutableStateOf(false) }
     var devices by remember(user.id) { mutableStateOf(false) }
+    var phoneControl by remember(user.id) { mutableStateOf(false) }
+    val phoneSubtitle = phoneControlStatusSubtitle()
     var twoFactor by remember(user.id) { mutableStateOf(TwoFactorResume.take(context)) }
     var vault by remember(user.id) { mutableStateOf(false) }
     var withdraw by remember(user.id) { mutableStateOf(false) }
@@ -75,6 +77,8 @@ fun ProfileSheet(user: NuphosUser, workspaceName: String? = null, onWorkspace: (
             consentBusy = auth.consentBusy,
             consentError = auth.consentError,
             onDevices = { devices = true },
+            onPhoneControl = { phoneControl = true },
+            phoneControlSubtitle = phoneSubtitle,
             onTwoFactor = { twoFactor = true },
             onVault = { vault = true },
             onPrivacy = { uri.openUri("https://nuphos.ai/privacy") },
@@ -132,6 +136,7 @@ fun ProfileSheet(user: NuphosUser, workspaceName: String? = null, onWorkspace: (
     }
     if (edit) EditProfileSheet(user = auth.user ?: user, onDismiss = { edit = false })
     if (devices) SignedInDevicesSheet(onDismiss = { devices = false })
+    if (phoneControl) PhoneControlPage(onDismiss = { phoneControl = false })
     if (twoFactor) TwoFactorSheet(onDismiss = { twoFactor = false })
     if (vault) ai.nuphos.android.ui.vault.VaultPage(onDismiss = { vault = false })
     if (deletion) AccountDeletionSheet(onDismiss = { deletion = false })
@@ -157,6 +162,8 @@ internal fun ProfileContent(
     consentBusy: Boolean,
     consentError: String?,
     onDevices: () -> Unit,
+    onPhoneControl: (() -> Unit)? = null,
+    phoneControlSubtitle: String? = null,
     onTwoFactor: () -> Unit,
     onVault: (() -> Unit)? = null,
     onPrivacy: () -> Unit,
@@ -188,6 +195,15 @@ internal fun ProfileContent(
             ProfileGroup(stringResource(R.string.account)) {
                 ProfileAction(stringResource(R.string.profile_devices_title), disclosure = true, onClick = onDevices)
                 ProfileDivider(Modifier.testTag("profile-account-line-devices"))
+                if (onPhoneControl != null) {
+                    ProfileAction(
+                        stringResource(R.string.phone_control_nav_title),
+                        subtitle = phoneControlSubtitle,
+                        disclosure = true,
+                        onClick = onPhoneControl,
+                    )
+                    ProfileDivider(Modifier.testTag("profile-account-line-phone-control"))
+                }
                 if (onVault != null) {
                     ProfileAction(stringResource(R.string.vault_title), disclosure = true, onClick = onVault)
                     ProfileDivider(Modifier.testTag("profile-account-line-vault"))

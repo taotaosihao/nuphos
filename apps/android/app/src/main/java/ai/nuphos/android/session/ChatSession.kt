@@ -54,6 +54,7 @@ class ChatSession(
     private val readBypass: suspend (String, String) -> Boolean = AgentChatApi::bypass,
     private val readEvents: (okhttp3.Request) -> kotlinx.coroutines.flow.Flow<ai.nuphos.android.data.SseEvent> = { SseClient.events(it) },
     private val kept: LaunchChats? = null,
+    private val initialPhone: () -> String? = { null },
     private val writeTranscript: suspend (String, String, String, String, List<ChatMessage>, Int?) -> String? = AgentChatApi::putTranscript,
 ) {
     private val localSenders = ai.nuphos.android.model.LocalMessageSenders()
@@ -1397,6 +1398,9 @@ class ChatSession(
                 clientCapabilities = mapOf("localTools" to false, "serverQueue" to true, "secretCard" to true),
                 runtimeId = if (shouldResume == true) null else outgoingCreationBinding?.runtimeId,
                 agentRuntime = if (shouldResume == true) null else outgoingCreationBinding?.agentRuntime,
+                initialPhoneDeviceId = if (firstPost && !shouldResume && !serverMetadataObserved) {
+                    runCatching { initialPhone() }.getOrNull()
+                } else null,
                 initialSessionConfig = if (firstPost && !shouldResume) options.initialSessionConfig else null,
             )
             var needsFreshRetry = false
@@ -1858,8 +1862,8 @@ class ChatSession(
         private val GATEWAY = setOf(502, 503, 504, 520, 521, 522, 523, 524)
 
         /** A chat that does not exist yet. It keeps what it holds where every chat does (#5636). */
-        fun fresh(token: String, teamId: String, binding: ai.nuphos.android.data.RuntimeBinding? = null, kept: LaunchChats? = null) =
-            ChatSession(token, teamId, creationRuntimeBinding = binding, kept = kept).also { it.loaded = true }
+        fun fresh(token: String, teamId: String, binding: ai.nuphos.android.data.RuntimeBinding? = null, kept: LaunchChats? = null, initialPhone: () -> String? = { null }) =
+            ChatSession(token, teamId, creationRuntimeBinding = binding, kept = kept, initialPhone = initialPhone).also { it.loaded = true }
 
         fun phaseLabel(phase: String?): String? = when (phase) {
             "request-accepted" -> Words(R.string.convtext_phase_starting)

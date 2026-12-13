@@ -14,6 +14,7 @@ export function triggerListFilter(
       userId: scope.userId,
       teamId: { $exists: false },
       ...liveTriggerShapeFilter,
+      phone: { $exists: false },
       ...(targetSessionId ? { targetSessionId } : {}),
     }
   }
@@ -22,6 +23,7 @@ export function triggerListFilter(
     teamId: scope.teamId,
     ...(targetSessionId ? {} : { userId: scope.userId }),
     ...liveTriggerShapeFilter,
+    phone: { $exists: false },
     ...(targetSessionId ? { targetSessionId } : {}),
   }
 }

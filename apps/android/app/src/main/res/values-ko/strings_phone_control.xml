@@ -1,0 +1,32 @@
+<resources>
+    <string name="phone_control_nav_title">휴대전화 제어</string>
+    <string name="phone_control_not_bound">연결되지 않음</string>
+    <string name="phone_control_bind_title">이 휴대전화 연결</string>
+    <string name="phone_control_bind_body">Nuphos 비공개 대화에서 이 Android 휴대전화를 제어하도록 허용합니다. 알림에서 언제든지 제어를 중지할 수 있습니다.</string>
+    <string name="phone_control_bind_action">이 휴대전화 연결하기</string>
+    <string name="phone_control_binding">연결 중…</string>
+    <string name="phone_control_bind_failed">휴대전화를 연결하지 못했습니다. 네트워크를 확인하고 다시 시도하세요.</string>
+    <string name="phone_control_use_link">페어링 링크 사용</string>
+    <string name="phone_control_section_status">상태</string>
+    <string name="phone_control_section_permissions">권한</string>
+    <string name="phone_control_section_virtual">가상 디스플레이</string>
+    <string name="phone_control_section_data">데이터 및 기기</string>
+    <string name="phone_control_perm_notifications">알림</string>
+    <string name="phone_control_perm_accessibility">접근성 서비스</string>
+    <string name="phone_control_perm_notification_listener">알림 접근 권한</string>
+    <string name="phone_control_perm_shizuku">Shizuku</string>
+    <string name="phone_control_perm_ready">사용 중</string>
+    <string name="phone_control_perm_enable">사용 설정</string>
+    <string name="phone_control_perm_settings">설정</string>
+    <string name="phone_control_perm_unavailable">사용할 수 없음</string>
+    <string name="phone_control_virtual_footer">기본 화면을 방해하지 않고 별도의 가상 화면에서 앱을 실행합니다. 설정을 변경하려면 제어를 중지하세요.</string>
+    <string name="phone_control_file_label">허용된 텍스트 파일</string>
+    <string name="phone_control_file_none">선택한 파일 없음</string>
+    <string name="phone_control_unbind">휴대전화 연결 해제</string>
+    <string name="phone_control_unbind_title">이 휴대전화의 연결을 해제할까요?</string>
+    <string name="phone_control_unbind_body">제어가 즉시 중지됩니다. 다시 연결한 후 대화에서 이 휴대전화를 다시 승인해야 합니다.</string>
+    <string name="phone_control_settings_entry">휴대전화 제어 설정</string>
+    <string name="phone_control_pending_banner">이 휴대전화에서 확인을 기다리는 작업이 있습니다</string>
+    <string name="phone_control_pending_review">검토</string>
+    <string name="phone_control_this_phone_title">이 휴대전화(제어)</string>
+</resources>

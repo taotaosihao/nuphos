@@ -1,0 +1,11 @@
+<resources>
+    <string name="pair_title">Pair this phone</string>
+    <string name="pair_help">On your computer, choose Add computer → Android phone in Nuphos. Scan the QR code or paste the link below. Check the server before pairing.</string>
+    <string name="pair_link">Pairing link</string>
+    <string name="pair_action">Pair phone</string>
+    <string name="pairing">Pairing…</string>
+    <string name="paired">Phone paired</string>
+    <string name="bad_link">Invalid or expired link. Create a new link on your computer.</string>
+    <string name="pair_error">Pairing failed. Check the server and network, then use a new link.</string>
+    <string name="replace_pair">Already paired with %1$s. Pairing again will replace the binding on this phone.</string>
+</resources>

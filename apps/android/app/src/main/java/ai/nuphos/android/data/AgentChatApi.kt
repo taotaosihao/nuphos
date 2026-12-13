@@ -30,6 +30,7 @@ object AgentChatApi {
         val clientCapabilities: Map<String, Boolean>? = null,
         val runtimeId: String? = null,
         val agentRuntime: String? = null,
+        val initialPhoneDeviceId: String? = null,
         val initialSessionConfig: Map<String, String>? = null,
     )
 
@@ -76,6 +77,7 @@ object AgentChatApi {
         val clientCapabilities: Map<String, Boolean>? = null,
         val runtimeId: String? = null,
         val agentRuntime: String? = null,
+        val initialPhoneDeviceId: String? = null,
         val initialSessionConfig: Map<String, String>? = null,
     ) {
         companion object {
@@ -94,6 +96,7 @@ object AgentChatApi {
                 clientCapabilities = body.clientCapabilities,
                 runtimeId = body.runtimeId,
                 agentRuntime = body.agentRuntime,
+                initialPhoneDeviceId = body.initialPhoneDeviceId,
                 initialSessionConfig = body.initialSessionConfig,
             )
         }

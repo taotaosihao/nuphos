@@ -1,0 +1,5 @@
+<resources>
+    <string name="paste_only" translatable="false">Paste only</string>
+    <string name="limit_input" translatable="false">Limit input</string>
+    <string name="fixture_row" translatable="false">Row %1$d</string>
+</resources>

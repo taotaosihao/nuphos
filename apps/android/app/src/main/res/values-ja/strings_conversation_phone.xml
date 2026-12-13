@@ -1,0 +1,7 @@
+<resources>
+    <string name="phone_choose">スマートフォンを選択</string>
+    <string name="phone_stop_control">操作を停止</string>
+    <string name="phone_locked">端末がロックされています</string>
+    <string name="phone_accessibility_off">ユーザー補助サービスがオフです</string>
+    <string name="phone_selection_failed">スマートフォンの操作設定を更新できませんでした。もう一度お試しください。</string>
+</resources>

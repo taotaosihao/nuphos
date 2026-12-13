@@ -1,9 +1,35 @@
 import { callJson, teamQuery } from './http'
 
 import type { GeneralAccess } from '../../src/api/agent-types'
-import type { ConversationAccessState } from '../../src/api/window-session-access'
+import type {
+  ConversationAccessState,
+  ConversationPhoneSelection,
+  PhonePreviewFrame,
+} from '../../src/api/window-session-access'
 
 type ParticipantsResponse = ConversationAccessState
+
+export function conversationPhone(
+  sessionId: string,
+  teamId: string,
+  deviceId?: string | null,
+): Promise<ConversationPhoneSelection> {
+  const path = `/agent/conversations/${encodeURIComponent(sessionId)}/phone${teamQuery(teamId)}`
+
+  return deviceId === undefined
+    ? callJson('GET', path, undefined, 12000)
+    : callJson('PATCH', path, { deviceId }, 12000)
+}
+
+export function conversationPhonePreview(
+  sessionId: string,
+  teamId: string,
+  deviceId: string,
+): Promise<PhonePreviewFrame> {
+  const path = `/agent/conversations/${encodeURIComponent(sessionId)}/phone/preview${teamQuery(teamId)}`
+
+  return callJson('POST', path, { deviceId }, 8_000)
+}
 
 function participantsPath(sessionId: string, teamId?: string): string {
   return `/agent/conversations/${encodeURIComponent(sessionId)}/participants${teamQuery(teamId)}`

@@ -1,7 +1,3 @@
-// A device tool sends one call frame down the owner's device tunnel and waits
-// for its result frame, answering any approval prompt the device raises on the
-// way. `local_cua` and `local_browser` are the two; each only names its stream
-// and frame.
 import { randomUUID } from 'node:crypto'
 
 import { recordDeviceExecAudit } from '@/lib/agent/devices/audit'
@@ -21,6 +17,7 @@ import { approveAppForComputerUse } from './local-cua-approval'
 import { resolveAvailableLocalExecDevices } from './local-exec'
 
 import type { PreviewToolContext } from '../preview-tool-context'
+import type { AgentConversation } from '@/lib/agent/db'
 import type { DeviceExecOutcome as DeviceOutcome } from '@/lib/agent/devices/audit'
 import type { ToolResult } from '@/lib/mcp/protocol'
 
@@ -34,6 +31,7 @@ type DeviceMessage =
 export type DeviceToolDeps = {
   devices: (
     ctx: PreviewToolContext,
+    conversation: AgentConversation,
   ) => Promise<{ deviceId: string; label: string; box?: boolean }[]>
   isMember: (userId: string, teamId: string) => Promise<boolean>
   /** The device's transport owner when the actor may run commands on it now, else null. */
@@ -42,7 +40,7 @@ export type DeviceToolDeps = {
     ctx: PreviewToolContext,
     deviceId: string,
     ownerUserId: string,
-    purpose: DeviceTool['purpose'],
+    purpose: DeviceTool['purpose'] | 'phoneAutomation',
   ) => Pick<DeviceRuntimeSocket, 'addEventListener' | 'send' | 'close' | 'connect'>
   approve: (
     ctx: PreviewToolContext,
@@ -58,13 +56,15 @@ export type DeviceTool = {
   name: string
   /** How errors name the tool to the model. */
   label: string
-  purpose: 'cua' | 'browser'
+  purpose: 'cua' | 'browser' | 'phone'
+  decode?: (payload: unknown) => ToolResult
   /** Why the arguments cannot make a call, if they cannot. */
   invalid: (args: Record<string, unknown>) => string | undefined
   /** The call frame's fields beyond session and turn. */
   frame: (
     args: Record<string, unknown>,
     ctx: PreviewToolContext,
+    callId: string,
   ) => Record<string, unknown> | Promise<Record<string, unknown>>
   /** What the device audit log records as the command. */
   audit: (args: Record<string, unknown>) => string
@@ -74,7 +74,7 @@ export type DeviceTool = {
 }
 
 export const defaultDeviceToolDeps: DeviceToolDeps = {
-  devices: resolveAvailableLocalExecDevices,
+  devices: (ctx) => resolveAvailableLocalExecDevices(ctx),
   isMember: isActiveTeamMember,
   owner: (ctx, deviceId) =>
     // Driving its screen or browser reaches what a shell does.
@@ -87,11 +87,15 @@ export const defaultDeviceToolDeps: DeviceToolDeps = {
       (device) => device.userId,
       () => null,
     ),
-  connect: (ctx, deviceId, ownerUserId, purpose) =>
-    new DeviceRuntimeSocket(
-      { userId: ownerUserId, actorId: ctx.userId, deviceId, teamId: ctx.teamId, purpose },
+  connect: ({ userId: actorId, teamId, sessionId }, deviceId, userId, purpose) => {
+    const phoneSession =
+      purpose === 'phone' || purpose === 'phoneAutomation' ? sessionId : undefined
+
+    return new DeviceRuntimeSocket(
+      { userId, actorId, deviceId, teamId, purpose, phoneSession },
       { bus: tunnelBus(), presence: runtimePresenceStore() },
-    ),
+    )
+  },
   approve: approveAppForComputerUse,
   publish: publishPreviewFrame,
   audit: recordDeviceExecAudit,
@@ -109,40 +113,48 @@ function dispatch(
   ctx: PreviewToolContext,
   socket: ReturnType<DeviceToolDeps['connect']>,
   call: Record<string, unknown>,
+  tool: DeviceTool,
   deps: DeviceToolDeps,
 ): Promise<{ status: DeviceOutcome; result?: ToolResult }> {
   return new Promise((resolve) => {
     let settled = false
+    let sent = false
     const finish = (status: DeviceOutcome, result?: ToolResult) => {
       if (settled) return
       settled = true
       clearTimeout(timer)
       socket.close()
+      if (sent && !result && tool.purpose === 'phone') {
+        const error = toolError(
+          'result_unknown: read the screen before proceeding. Do not retry automatically.',
+        )
+
+        return resolve({ status: 'unknown', result: error })
+      }
       resolve({ status, ...(result ? { result } : {}) })
     }
-    const timer = setTimeout(() => {
-      finish('timeout')
-    }, deps.timeoutMs)
+    const timer = setTimeout(() => finish('timeout'), deps.timeoutMs)
 
     socket.addEventListener('open', () => {
-      socket.send(
-        JSON.stringify({
-          t: 'call',
-          session: ctx.sessionId,
-          // Background turns have no key; the App only needs it stable within one.
-          turn: ctx.turnKey ?? ctx.sessionId,
-          ...call,
-        }),
-      )
+      if (settled) return
+      sent = true
+      const turn = ctx.turnKey ?? ctx.sessionId
+
+      socket.send(JSON.stringify({ t: 'call', session: ctx.sessionId, turn, ...call }))
     })
-    socket.addEventListener('close', () => {
+    socket.addEventListener('close', (event) => {
+      if (!sent && tool.purpose === 'phone' && event.reason === 'Unsupported or busy')
+        return finish('rejected', toolError('Phone is busy.'))
       finish('device_offline')
     })
     socket.addEventListener('message', (event) => {
       let message: DeviceMessage
 
       try {
-        message = JSON.parse(String(event.data)) as DeviceMessage
+        const payload: unknown = JSON.parse(String(event.data))
+
+        if (tool.decode) return finish('ok', tool.decode(payload))
+        message = payload as DeviceMessage
       } catch {
         finish('error')
 
@@ -175,9 +187,10 @@ export async function resolveDevice(
   requested: string | undefined,
   deps: DeviceToolDeps,
 ): Promise<string | ToolResult> {
-  if (!(await assertConversationSendable(ctx.sessionId, ctx.userId, ctx.teamId)))
-    return toolError('This conversation is no longer available.')
-  const devices = await deps.devices(ctx)
+  const conversation = await assertConversationSendable(ctx.sessionId, ctx.userId, ctx.teamId)
+
+  if (!conversation) return toolError('This conversation is no longer available.')
+  const devices = await deps.devices(ctx, conversation)
 
   if (devices.length === 0) return toolError(tool.noDevice)
   // A page is opened for the user to see, so it defaults to their one screen, never a Box's.
@@ -247,7 +260,8 @@ export function createDeviceToolHandler(
 
     await deps.audit({ ...intent, outcome: 'unknown', finishedAt: null })
     const socket = deps.connect(ctx, deviceId, ownerUserId, tool.purpose)
-    const { status, result } = await dispatch(ctx, socket, await tool.frame(args, ctx), deps)
+    const call = await tool.frame(args, ctx, toolCallId)
+    const { status, result } = await dispatch(ctx, socket, call, tool, deps)
 
     await deps.audit({
       ...intent,

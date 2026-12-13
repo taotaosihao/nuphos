@@ -91,7 +91,10 @@ export async function initTriggerScheduler(): Promise<boolean> {
 
           return
         }
-        const { triggerId } = job.data as { triggerId: string }
+        const { triggerId, phoneRuleRevision } = job.data as {
+          triggerId: string
+          phoneRuleRevision?: number
+        }
         const trigger = await agentTriggers().findOne({ _id: new ObjectId(triggerId) })
 
         if (!trigger?.enabled) return
@@ -99,6 +102,7 @@ export async function initTriggerScheduler(): Promise<boolean> {
         // fire that races it must not execute an already-expired trigger.
         if (trigger.expiresAt && trigger.expiresAt.getTime() <= Date.now()) return
         if (trigger.triggerType !== 'cron') return
+        if (trigger.phone && phoneRuleRevision !== trigger.configRevision) return
         // Recorded before the turn so a long or failing turn still counts as fired.
         // A missed run is over only once a turn has run (recordTriggerRan).
         await agentTriggers().updateOne({ _id: trigger._id }, { $set: { lastFiredAt: new Date() } })
@@ -151,7 +155,12 @@ export async function initTriggerScheduler(): Promise<boolean> {
 
   for (const trigger of cronTriggers) {
     if (trigger._id && trigger.cronExpression) {
-      await _upsertJobScheduler(trigger._id.toString(), trigger.cronExpression, trigger.timeZone)
+      await _upsertJobScheduler(
+        trigger._id.toString(),
+        trigger.cronExpression,
+        trigger.timeZone,
+        trigger.phone ? trigger.configRevision : undefined,
+      )
     }
   }
   const removedOrphanCount = await removeOrphanJobSchedulers()
@@ -194,6 +203,7 @@ async function _upsertJobScheduler(
   triggerId: string,
   cronExpression: string,
   timeZone = CRON_TIME_ZONE,
+  phoneRuleRevision?: number,
 ): Promise<void> {
   await _queue!.upsertJobScheduler(
     `trigger:${triggerId}`,
@@ -201,7 +211,7 @@ async function _upsertJobScheduler(
     { pattern: spreadWithinMinute(triggerId, cronExpression), tz: timeZone },
     {
       name: 'run-trigger',
-      data: { triggerId },
+      data: { triggerId, ...(phoneRuleRevision === undefined ? {} : { phoneRuleRevision }) },
       opts: { attempts: 1, removeOnComplete: 100, removeOnFail: 50 },
     },
   )
@@ -234,9 +244,10 @@ export async function scheduleCronTrigger(
   triggerId: string,
   cronExpression: string,
   timeZone?: string,
+  phoneRuleRevision?: number,
 ): Promise<void> {
   if (!_queue) return
-  await _upsertJobScheduler(triggerId, cronExpression, timeZone)
+  await _upsertJobScheduler(triggerId, cronExpression, timeZone, phoneRuleRevision)
 }
 
 /** A delayed flush for a Trigger's held deliveries; the caller keeps one pending per batch. */

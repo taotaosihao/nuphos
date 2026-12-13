@@ -44,7 +44,8 @@ vaultRoutes.get('/computer/items/:name', (c) => readComputerItem(c))
 async function computerOf(c: Context, live: typeof liveDevice) {
   const found = await live(c.req.header('Authorization'))
 
-  if (!found) throw new AppError(401, 'unauthorized', 'Invalid device credential')
+  if (!found || found.device.kind === 'phone')
+    throw new AppError(401, 'unauthorized', 'Invalid device credential')
 
   return found.device
 }

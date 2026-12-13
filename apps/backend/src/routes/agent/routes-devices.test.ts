@@ -23,7 +23,10 @@ let auditQueries: {
   cursor?: string
   includeUnfinished?: boolean
 }[]
-let issued: { userId: string; options: { label?: string; expiresInSec?: number } }[]
+let issued: {
+  userId: string
+  options: Parameters<AgentDeviceRouteDependencies['issueJoinToken']>[1]
+}[]
 let credentials: Set<string>
 let disconnected: string[]
 let role: NuphosTeamRole | null
@@ -465,6 +468,33 @@ describe('agent device routes', () => {
     expect(issued).toEqual([
       { userId: 'user-1', options: { label: 'build box', expiresInSec: 900 } },
     ])
+  })
+
+  test('issues a phone token and prevents re-registering a paired phone as a computer', async () => {
+    const app = buildApp()
+    const headers = { 'content-type': 'application/json' }
+    const response = await app.request('/agent/devices/join-tokens', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ kind: 'phone' }),
+    })
+
+    expect(response.status).toBe(201)
+    expect(await response.json()).toMatchObject({ kind: 'phone' })
+    expect(issued).toEqual([{ userId: 'user-1', options: { kind: 'phone', expiresInSec: 900 } }])
+    registerDevice('user-1', 'phone')
+    const phone = devices[key('user-1', 'phone')]!
+
+    phone.kind = 'phone'
+    phone.allowLocalExec = false
+    const update = await app.request('/agent/devices', {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ ...phone, allowLocalExec: true }),
+    })
+
+    expect(update.status).toBe(409)
+    expect(upserted).toHaveLength(0)
   })
 
   test('POST /devices/join-tokens caps the lifetime at a day', async () => {

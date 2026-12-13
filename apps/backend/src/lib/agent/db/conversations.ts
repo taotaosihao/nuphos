@@ -8,6 +8,7 @@ import { canReplyIn } from '../devices/conversation-computer'
 import { fallbackTitle } from '../title-fallback'
 
 import { initialReadGrants, readableConversationScope } from './access'
+import { initialBotFields, initialPhoneFields } from './conversation-shell-input'
 import { recordAgentEvent } from './events'
 import { agentConversations, agentMessages, withTeamScope } from './shared'
 import { initialWatcherIds } from './watch'
@@ -16,13 +17,11 @@ import type { ConversationShellInput } from './conversation-shell-input'
 import type {
   AgentConversation,
   AgentCredentialAccess,
-  ConversationPreviewAttachment,
   ConversationPreviewContext,
   AgentMessage,
 } from './shared'
-import type { ConversationTimelineEvent } from './timeline-events'
+import type { ClientSession } from 'mongodb'
 
-// Model-fallback helpers live in a sibling file; re-exported so import paths hold.
 export {
   buildModelFallbackMark,
   getConversationModelFallbackModelId,
@@ -32,6 +31,7 @@ export {
 
 export async function upsertConversationShell(
   data: ConversationShellInput,
+  session?: ClientSession,
 ): Promise<{ isNew: boolean }> {
   const now = new Date()
   // MongoDB rejects one field in both $setOnInsert and $set (error code 40): a
@@ -49,20 +49,13 @@ export async function upsertConversationShell(
     ...initialReadGrants(data.source, data.parentGrants),
     ...(data.agentRuntime ? { agentRuntime: data.agentRuntime } : {}),
     ...(data.runtimeId ? { runtimeId: data.runtimeId, runtimeLabel: data.runtimeLabel } : {}),
+    ...initialPhoneFields(data),
     ...(data.parentSessionId ? { parentSessionId: data.parentSessionId } : {}),
     ...(data.webhookId ? { webhookId: data.webhookId } : {}),
     ...(data.delegation ? { delegation: data.delegation } : {}),
     ...(data.originChannelIds?.length ? { originChannelIds: data.originChannelIds } : {}),
     ...(data.kind ? { kind: data.kind } : {}),
-    ...(data.bot
-      ? {
-          avatar: data.bot.avatar,
-          ...(data.bot.background ? { avatarBackground: data.bot.background } : {}),
-          ...(data.bot.public ? { public: true } : {}),
-          titleManuallySet: true,
-          timelineEvents: [data.bot.change],
-        }
-      : {}),
+    ...initialBotFields(data.bot),
     ...(data.instructions ? { instructions: data.instructions } : {}),
     ...(data.botOnboarding ? { botOnboarding: data.botOnboarding } : {}),
     ...(data.workspace ? { workspace: data.workspace } : {}),
@@ -98,7 +91,10 @@ export async function upsertConversationShell(
           },
         },
     // Only a group chat is stored without a runtime; anything else updates an existing one.
-    { upsert: Boolean(data.agentRuntime) || data.kind === 'channel' },
+    {
+      upsert: Boolean(data.agentRuntime) || data.kind === 'channel',
+      ...(session ? { session } : {}),
+    },
   )
 
   if (result.matchedCount === 0 && result.upsertedCount === 0)

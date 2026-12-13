@@ -1,0 +1,5 @@
+<resources>
+    <string name="notification_access">Acceso a notificaciones</string>
+    <string name="notification_reply_confirm">¿Enviar respuesta?</string>
+    <string name="notification_reply_details">Aplicación　%1$s\nDestinatario　%2$s\n\nMensaje\n%3$s</string>
+</resources>

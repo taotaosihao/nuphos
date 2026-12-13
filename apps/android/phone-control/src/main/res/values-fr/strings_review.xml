@@ -1,0 +1,6 @@
+<resources>
+    <string name="review_request">Examiner la demande</string>
+    <string name="confirm_action">Confirmer</string>
+    <string name="clear_file">Oublier le fichier</string>
+    <string name="data_access_help">Le fichier et les notifications peuvent être transmis au modèle et à la conversation. Arrêtez le contrôle pour modifier les autorisations.</string>
+</resources>

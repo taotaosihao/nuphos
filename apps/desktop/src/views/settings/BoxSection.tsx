@@ -20,6 +20,8 @@ import {
 import { boxRestartEnded } from './boxRestartPresentation'
 import { boxRestarts } from './boxRestartStore'
 import { BoxRow } from './BoxRow'
+import { PairedPhoneRow } from './PairedPhoneRow'
+import { PhoneRulesSection } from './PhoneRulesSection'
 import { PanelHeading } from './RuntimePanel'
 import { useAdminName } from './useAdminName'
 import { useAgentDevices } from './useAgentDevices'
@@ -94,7 +96,8 @@ export function BoxSection({
   }, [list, teamId])
 
   // Everything ever registered stays listed; only its status follows presence.
-  const owned = list?.devices ?? []
+  const owned = list?.devices.filter((device) => device.kind !== 'phone') ?? []
+  const phones = list?.devices.filter((device) => device.kind === 'phone') ?? []
   // Members cannot create a Box: say who can, where the button would be.
   const admin = useAdminName(teamId, !canCreate && Boolean(list?.boxAvailable))
 
@@ -138,6 +141,26 @@ export function BoxSection({
           </div>
         )}
         <div className="t-skel-content">
+          {phones.length > 0 && (
+            <ul className="mb-4 divide-y divide-line-control" aria-label={t('Android phone')}>
+              {phones.map((device) => (
+                <PairedPhoneRow
+                  key={device.deviceId}
+                  device={device}
+                  teamId={teamId}
+                  onChanged={reload}
+                />
+              ))}
+            </ul>
+          )}
+          {list && (
+            <PhoneRulesSection
+              key={teamId}
+              teamId={teamId}
+              phones={phones.filter((phone) => phone.access === 'owner')}
+              active={isActive}
+            />
+          )}
           {owned.length > 0 && (
             <DeskShelf>
               {owned.map((device) => (

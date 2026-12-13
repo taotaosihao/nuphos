@@ -62,6 +62,7 @@ export async function assertBindableSession(
     !teamId ||
     !target ||
     target.archivedAt ||
+    target.phoneRuleId ||
     target.teamId !== teamId ||
     target.userId !== ownerUserId
   ) {
@@ -150,14 +151,16 @@ export function serializeTrigger(trigger: AgentTrigger, exposeSecret = false) {
 }
 
 /** Loads a trigger by id for management; retired database-alert rows read as missing. */
-export async function findManagedTrigger(_id: ObjectId): Promise<AgentTrigger> {
-  const trigger = await agentTriggers().findOne({ _id })
+export async function findManagedTrigger(
+  _id: ObjectId,
+): Promise<AgentTrigger & { triggerType: TriggerType }> {
+  const trigger = await agentTriggers().findOne({ _id, phone: { $exists: false } })
 
-  if (!trigger || isRetiredTriggerShape(trigger)) {
+  if (!trigger || trigger.triggerType === 'phone' || isRetiredTriggerShape(trigger)) {
     throw new AppError(404, 'not_found', 'Trigger not found')
   }
 
-  return trigger
+  return { ...trigger, triggerType: trigger.triggerType }
 }
 
 export function parseTriggerId(triggerId: string): ObjectId {

@@ -32,6 +32,7 @@ export async function deviceView(
     deviceId: device.deviceId,
     label: device.label,
     platform: device.platform,
+    ...(device.kind ? { kind: device.kind } : {}),
     ...(device.model ? { model: device.model } : {}),
     allowLocalExec: device.allowLocalExec,
     online,

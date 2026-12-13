@@ -1,0 +1,11 @@
+<resources>
+    <string name="pair_title">このスマートフォンをペア設定</string>
+    <string name="pair_help">パソコンの Nuphos で「コンピュータを追加 → Android スマートフォン」を選択します。QR コードを読み取るかリンクを貼り付け、サーバーを確認してください。</string>
+    <string name="pair_link">ペア設定リンク</string>
+    <string name="pair_action">ペア設定する</string>
+    <string name="pairing">ペア設定中…</string>
+    <string name="paired">ペア設定完了</string>
+    <string name="bad_link">リンクが無効か期限切れです。パソコンで再発行してください。</string>
+    <string name="pair_error">ペア設定できません。サーバーと接続を確認し、新しいリンクを使ってください。</string>
+    <string name="replace_pair">%1$s とペア設定済みです。再設定するとこの端末の設定が置き換わります。</string>
+</resources>

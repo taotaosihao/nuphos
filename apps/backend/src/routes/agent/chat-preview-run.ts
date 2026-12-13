@@ -23,6 +23,7 @@ import { createAgentRun, registerAgentRun } from './run-registry'
 import type { AgentChatBody, AgentRun } from './types'
 import type { AgentSessionOrigin } from '@/lib/agent/message-origin'
 import type { PendingUserMessage } from '@/lib/agent/pending-messages'
+import type { PhoneRuleRun } from '@/lib/agent/trigger-db-types'
 import type { PreviewDecision, PreviewWait } from '@/lib/claude-code-preview/decision-waiter'
 import type { TurnUsageReport } from '@/lib/claude-code-preview/preview-agent-update'
 import type { PreviewFrameConsumer } from '@/lib/claude-code-preview/run-frame-bridge'
@@ -36,6 +37,7 @@ export type PreviewChatTurnArgs = {
   userId: string
   actorUserId?: string
   origin: AgentSessionOrigin
+  activePhoneRule?: PhoneRuleRun
   /** The actor sent this turn's message themselves, so their Personal Credentials apply. */
   humanTurn?: boolean
   /** The open question this turn's message answers. */

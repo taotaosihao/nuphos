@@ -1,0 +1,6 @@
+<resources>
+    <string name="choose_file">Choose text file</string>
+    <string name="file_unavailable">Cannot open this file. Choose another text file.</string>
+    <string name="file_replace_title">Replace the entire file?</string>
+    <string name="file_replace_details">%1$s\n\nReplace the entire file (%2$d B → %3$d B) with the following text.\n\n%4$s</string>
+</resources>

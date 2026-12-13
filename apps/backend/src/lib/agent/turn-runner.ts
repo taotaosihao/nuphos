@@ -3,6 +3,7 @@ import type { AgentClientMeta, AgentConversation, AgentCredentialAccess } from '
 import type { AgentSessionOrigin } from '@/lib/agent/message-origin'
 import type { PendingUserMessage, QueuedChatTurn } from '@/lib/agent/pending-message-types'
 import type { LarkReplyToolContext, SlackReplyToolContext } from '@/lib/agent/tools-skilled/types'
+import type { PhoneRuleRun } from '@/lib/agent/trigger-db-types'
 import type { RuntimeDefaults } from '@/lib/claude-code-preview/openab-acp-session'
 import type { UIMessage } from 'ai'
 
@@ -29,6 +30,7 @@ export type TriggerRunParams = {
   source?: string
   /** Trigger-created conversations list under their Trigger; channel bridges remain chats. */
   trigger?: ConversationTriggerRun
+  activePhoneRule?: PhoneRuleRun
   // 'trigger' (Trigger-fired: no trigger tools, Full Access); interactive
   // channels omit it and default to 'user'.
   origin?: AgentSessionOrigin
