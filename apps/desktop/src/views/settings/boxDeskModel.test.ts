@@ -53,3 +53,7 @@ test('every machine on the page opens at the same moment, then the page opens af
 test('the slowest part of an opening ends 1.25 s in, so the whole thing takes 1.5 s', () => {
   assert.equal(DESK_OPEN_AFTER_MS + DESK_OPENING_MS, 1500)
 })
+
+test('Android runtime hosts appear as phones', () => {
+  assert.deepEqual(machine('android'), { form: 'phone', brand: 'other' })
+})

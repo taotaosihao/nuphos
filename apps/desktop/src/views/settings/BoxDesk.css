@@ -543,3 +543,38 @@
     transition: none !important;
   }
 }
+
+/* The phone stands next to the same runtime panel as a desktop host. */
+.desk-phone .desk-rig {
+  width: 106px;
+  height: 220px;
+  left: 24px;
+  top: 20px;
+}
+.desk-phone.is-off .desk-rig {
+  left: 97px;
+}
+.desk-handset {
+  height: 100%;
+  padding: 5px;
+  border-radius: 21px;
+  background: linear-gradient(110deg, #777b80, #191b20 24%, #373941 82%, #96989a);
+  box-shadow: inset 0 0 0 1px #64676b, 0 9px 14px -8px rgb(0 0 0 / 40%);
+}
+.desk-handset .desk-screen {
+  border-radius: 16px;
+}
+.desk-handset .desk-wallpaper {
+  background: radial-gradient(ellipse at 100% 85%, #87aaab 0%, #476574 40%, transparent 41%),
+    radial-gradient(ellipse at 0% 80%, #344259 30%, #889eb3 65%, #ded0b7 66%);
+}
+.desk-handset .desk-screen::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #08090a;
+}

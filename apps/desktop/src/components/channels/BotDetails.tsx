@@ -241,7 +241,12 @@ export function BotDetailsPanel({
         requestsLoaded={inputQueue.loaded}
         requestsFailed={inputQueue.failed}
         access={
-          <BotAccessSection credentials={credentials} bypassControl={bypassControl} owned={owned} />
+          <BotAccessSection
+            phoneScope={{ teamId, sessionId: bot }}
+            credentials={credentials}
+            bypassControl={bypassControl}
+            owned={owned}
+          />
         }
         lead={
           <>

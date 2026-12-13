@@ -32,7 +32,7 @@ export function JoinDialog({ join, onClose }: { join: BoxJoin; onClose: () => vo
         open
         onClose={onClose}
         title={t('Android phone')}
-        description={t('Scan with your phone or paste the link in Nuphos Phone Control.')}
+        description={t('In Phone control on Android, choose Use pairing link and paste this link.')}
         width={440}
       >
         <div className="flex flex-col items-center gap-4 p-5">

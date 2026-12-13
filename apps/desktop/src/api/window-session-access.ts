@@ -18,6 +18,7 @@ export type ConversationPhone = {
 }
 
 export type ConversationPhoneSelection = {
+  automaticDeviceId?: string
   phones: ConversationPhone[]
   phone: ConversationPhone | null
 }

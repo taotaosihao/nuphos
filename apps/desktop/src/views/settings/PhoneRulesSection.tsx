@@ -36,6 +36,35 @@ function describeCondition(condition: PhoneRuleCondition): string {
       })
     case 'charging':
       return condition.charging ? t('When charging starts') : t('When charging stops')
+    case 'wifi': {
+      const state = condition.connected ? t('Wi-Fi connects') : t('Wi-Fi disconnects')
+
+      return condition.ssid ? `${state} · ${condition.ssid}` : state
+    }
+    case 'bluetooth': {
+      const state = condition.connected ? t('Bluetooth device connects') : t('Bluetooth device disconnects')
+
+      return condition.deviceName ? `${state} · ${condition.deviceName}` : state
+    }
+    case 'headset':
+      return condition.plugged ? t('Headset plugged in') : t('Headset unplugged')
+    case 'battery':
+      return condition.direction === 'below'
+        ? t('Battery falls to {percent}%', { percent: condition.percent })
+        : t('Battery rises to {percent}%', { percent: condition.percent })
+    case 'display':
+      if (condition.state === 'on') return t('Screen turns on')
+      if (condition.state === 'off') return t('Screen turns off')
+
+      return t('Phone unlocks')
+    case 'app_open':
+      return t('{app} opens', { app: condition.packageName })
+    case 'geofence': {
+      const state = condition.entering ? t('Enters the area') : t('Leaves the area')
+      const radius = t('{meters} m radius', { meters: condition.radiusMeters })
+
+      return `${state} · ${String(condition.latitude)}, ${String(condition.longitude)} · ${radius}`
+    }
   }
 }
 

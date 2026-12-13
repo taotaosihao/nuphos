@@ -3,7 +3,7 @@ import type { AgentDevice } from '../../api/device-types'
 export type DeskModel = {
   /** A laptop opens its lid; a box (a Mac mini, a Linux machine, a Box) turns to show its front,
    * its readings card over its side. */
-  form: 'laptop' | 'box'
+  form: 'laptop' | 'box' | 'phone'
   /** The finish it is drawn in. `other` is a plain graphite box for a machine whose maker Nuphos cannot
    * tell; `nuphos` is a Box, black with Nuphos's mark. */
   brand: 'apple' | 'windows' | 'other' | 'nuphos'
@@ -19,6 +19,7 @@ export function deskModel(device: AgentDevice): DeskModel {
   if (device.platform === 'darwin')
     return { form: DESKTOP_MAC.test(device.model ?? '') ? 'box' : 'laptop', brand: 'apple' }
   // Windows hosts report no model; most are laptops.
+  if (device.platform === 'android') return { form: 'phone', brand: 'other' }
   if (device.platform === 'win32') return { form: 'laptop', brand: 'windows' }
 
   // Linux and the rest are mostly servers and VMs, not laptops.

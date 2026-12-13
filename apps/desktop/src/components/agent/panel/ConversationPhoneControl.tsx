@@ -1,54 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Smartphone } from 'lucide-react'
-import { useContext } from 'react'
 
-import { api } from '../../../api'
-import { WorkspaceTabContext } from '../../../hooks/useWorkspaceTab'
 import { t } from '../../../i18n'
 import { Button } from '../../ui/button'
 import { AppSelect } from '../../ui/select'
 import { Switch } from '../../ui/Switch'
-import { toast } from '../../ui/toast'
 
 import { PhonePreviewControl } from './PhonePreviewControl'
+import { useConversationPhone } from './useConversationPhone'
 
-export function ConversationPhoneControl({
-  sessionId,
-  teamId,
-}: {
-  sessionId: string
-  teamId: string
-}) {
-  const client = useQueryClient()
-  const activeTab = useContext(WorkspaceTabContext)?.isActive ?? true
-  const queryKey = ['conversation-phone', teamId, sessionId]
-  const query = useQuery({
-    queryKey,
-    queryFn: () => api.agentConversationPhone(sessionId, teamId),
-    retry: false,
-    refetchInterval: (q) => (q.state.data?.phones.length ? 5000 : false),
-  })
-  const save = useMutation({
-    mutationFn: (deviceId: string | null) =>
-      api.agentConversationPhone(sessionId, teamId, deviceId),
-    onMutate: () => client.cancelQueries({ queryKey }),
-    onSuccess: (result) => {
-      client.setQueryData(queryKey, result)
-    },
-    onError: (error) => toast.apiError(t('Could not update the device'), error),
-  })
-  const phone = query.data?.phone
-  const phones = query.data?.phones ?? []
+import type { PhoneScope } from './useConversationPhone'
+
+export function ConversationPhoneControl({ sessionId, teamId }: PhoneScope) {
+  const { query, save, phones, state, selected, automatic, current, activeTab } =
+    useConversationPhone({ sessionId, teamId })
 
   if (!phones.length) return null
-  const state = {
-    online: t('Online'),
-    busy: t('Busy'),
-    offline: t('Offline'),
-    locked: t('Phone locked'),
-    accessibility_off: t('Accessibility service off'),
-  }
-  const selected = phone?.enabled ? phone : null
   const canPreview =
     selected?.virtualPreview &&
     (selected.state === 'online' || selected.state === 'busy') &&
@@ -59,14 +25,14 @@ export function ConversationPhoneControl({
   return (
     <div
       title={t('Allow phone control in this conversation')}
-      className="mx-1 mb-1 flex min-w-0 items-center gap-2 rounded-lg bg-surface px-2.5 py-2 text-xs"
+      className="mx-1 mb-1 flex min-w-0 flex-wrap items-center gap-1.5 border-b border-line-control pb-1.5 text-xs"
     >
       <Smartphone className="h-4 w-4 shrink-0 text-secondary" />
       {phones.length > 1 ? (
         <AppSelect
           size="sm"
-          className="min-w-0 flex-1"
-          value={selected?.deviceId ?? ''}
+          className="min-w-0 flex-1 basis-32"
+          value={current?.deviceId ?? ''}
           placeholder={t('Choose a phone to control')}
           ariaLabel={t('Choose a phone to control')}
           disabled={save.isPending || query.isError}
@@ -83,9 +49,12 @@ export function ConversationPhoneControl({
       ) : (
         <span className="min-w-0 flex-1 truncate font-medium text-main">{phones[0]?.label}</span>
       )}
-      {(phone ?? query.isError) && (
+      {automatic && !query.isError && (
+        <span className="rounded bg-state-selected px-1.5 py-0.5 text-tertiary">{t('Auto')}</span>
+      )}
+      {(current ?? query.isError) && (
         <span className="text-secondary">
-          {query.isError || !phone ? t('Unavailable') : state[phone.state]}
+          {query.isError || !current ? t('Unavailable') : state[current.state]}
         </span>
       )}
       {canPreview && (
@@ -96,7 +65,17 @@ export function ConversationPhoneControl({
           teamId={teamId}
         />
       )}
-      {selected ? (
+      {automatic && !query.isError && (
+        <Button
+          size="xs"
+          variant="secondary"
+          disabled={save.isPending}
+          onClick={() => save.mutate(automatic.deviceId)}
+        >
+          {t('Pin phone')}
+        </Button>
+      )}
+      {selected || automatic ? (
         <Button
           size="xs"
           variant="secondary"
@@ -107,12 +86,12 @@ export function ConversationPhoneControl({
         </Button>
       ) : (
         phones.length === 1 &&
-        phone && (
+        current && (
           <Switch
             checked={false}
             label={t('Allow phone control in this conversation')}
-            disabled={save.isPending || query.isError || phone.state !== 'online'}
-            onChange={() => save.mutate(phone.deviceId)}
+            disabled={save.isPending || query.isError || current.state !== 'online'}
+            onChange={() => save.mutate(current.deviceId)}
           />
         )
       )}

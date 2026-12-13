@@ -169,7 +169,11 @@ export function DeskArt({
       )}
     >
       <div className="desk-rig" aria-hidden={laptop ? !on : true}>
-        {laptop ? (
+        {model.form === 'phone' ? (
+          <div className="desk-handset">
+            <div className="desk-screen">{on && <i className="desk-wallpaper" />}</div>
+          </div>
+        ) : laptop ? (
           <Laptop brand={model.brand} screen={screen} />
         ) : (
           <MiniBox brand={model.brand} solid={solid} />

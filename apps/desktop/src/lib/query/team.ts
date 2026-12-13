@@ -61,3 +61,11 @@ export const botGuestChatQuery = (teamId: string, botId: string, chatId: string)
     queryFn: async () => (await api.agentReadBotGuestChat(botId, chatId, teamId)).messages,
     staleTime: 30_000,
   })
+
+export const conversationPhoneQuery = (teamId: string, sessionId: string) =>
+  queryOptions({
+    queryKey: queryKeys.conversationPhone(teamId, sessionId),
+    queryFn: () => api.agentConversationPhone(sessionId, teamId),
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.phones.length ? 5000 : false),
+  })

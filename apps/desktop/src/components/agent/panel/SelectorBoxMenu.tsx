@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Box, Check, ChevronRight, Laptop, LogIn } from 'lucide-react'
+import { Box, Check, ChevronRight, Laptop, LogIn, Smartphone } from 'lucide-react'
 
 import { t } from '../../../i18n'
 import { quotaRows } from '../../../lib/runtimeQuota'
@@ -200,7 +200,8 @@ export function SelectorBoxMenu({
 }) {
   const current = group.agents.some((agent) => agent.id === selectedId)
   const metrics = metricsUnavailable ? null : selectorMetrics(group.device)
-  const BoxIcon = group.device?.box || !group.agents[0]?.local ? Box : Laptop
+  const HostIcon = group.device?.box || !group.agents[0]?.local ? Box : Laptop
+  const BoxIcon = group.device?.platform === 'android' ? Smartphone : HostIcon
   const sharedBy = sharedBoxOwner(group, fixes.viewer.members)
   const diskHint = diskMeterHint(group, fixes.viewer.members)
   const { listed, signIn } = signInChoices(group.agents, quotas, selectedId)

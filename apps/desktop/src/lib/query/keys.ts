@@ -21,6 +21,10 @@ export const queryKeys = {
   /** The people in one chat. */
   participants: (teamId: string, sessionId: string) =>
     [...queryKeys.team(teamId), 'participants', sessionId] as const,
+  conversationPhones: (teamId: string) =>
+    [...queryKeys.team(teamId), 'conversation-phone'] as const,
+  conversationPhone: (teamId: string, sessionId: string) =>
+    [...queryKeys.conversationPhones(teamId), sessionId] as const,
   inbox: (teamId: string) => [...queryKeys.team(teamId), 'inbox'] as const,
   shareApprovals: (teamId: string) => [...queryKeys.team(teamId), 'share-approvals'] as const,
   channelMentions: (teamId: string) => [...queryKeys.team(teamId), 'channel-mentions'] as const,

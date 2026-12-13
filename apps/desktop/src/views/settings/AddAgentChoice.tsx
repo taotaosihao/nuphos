@@ -82,7 +82,7 @@ export function AddAgentChoices({
       <Choice
         icon={<Smartphone className="h-4 w-4" />}
         title={t('Android phone')}
-        description={t('Pair your phone with Nuphos Phone Control.')}
+        description={t('Sign in to Nuphos on Android with the same account.')}
         onClick={onPhone}
       />
       <StepActions footer={footer} className="flex items-center justify-end gap-2">

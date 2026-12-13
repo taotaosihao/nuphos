@@ -1,19 +1,23 @@
 import { Dialog } from '@base-ui/react/dialog'
+import { useQueryClient } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { api } from '../../api'
+import { Button } from '../../components/ui/button'
 import { toast } from '../../components/ui/toast'
 import { useAutoHeight } from '../../hooks/useAutoHeight'
 import { useDialogPresence } from '../../hooks/useDialogPresence'
 import { RUNTIME_INSTANCES_CHANGED } from '../../hooks/useRuntimeInstances'
 import { useTextSwap } from '../../hooks/useTextSwap'
 import { t } from '../../i18n'
+import { queryKeys } from '../../lib/query/keys'
 
 import { AddAgentChoices } from './AddAgentChoice'
 import { BoxAgentForm } from './BoxAgentStep'
 import { JoinDialog } from './JoinDialog'
 import { RuntimeLoginDialog } from './RuntimeLoginDialog'
+import { StepActions } from './StepActions'
 import { useAgentDevices } from './useAgentDevices'
 import { useInstaboxAccounts } from './useInstaboxAccounts'
 
@@ -21,10 +25,11 @@ import type { BoxJoin } from './joinCommand'
 import type { RuntimeInstance } from '../../types/runtime'
 import type { CSSProperties } from 'react'
 
-type Step = 'choose' | 'box'
+type Step = 'choose' | 'box' | 'phone'
 
 const TITLE: Record<Step, string> = {
   choose: t('Add computer'),
+  phone: t('Android phone'),
   box: t('Rent a computer from Nuphos'),
 }
 
@@ -59,10 +64,16 @@ export function AddAgentDialog({
   // the dialog's own transition.
   const [dir, setDir] = useState<number | null>(null)
   const go = (next: Step) => {
-    setDir(next === 'box' ? 1 : -1)
+    setDir(next === 'choose' ? -1 : 1)
     setStep(next)
   }
-  const presence = useDialogPresence(onClose)
+  const client = useQueryClient()
+  const close = () => {
+    if (step === 'phone')
+      void client.invalidateQueries({ queryKey: queryKeys.conversationPhones(teamId) })
+    onClose()
+  }
+  const presence = useDialogPresence(close)
   // The Box step's say on closing, so a Box being made or the plans over it keep the dialog open.
   const closeGuard = useRef<(() => boolean) | null>(null)
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
@@ -92,7 +103,7 @@ export function AddAgentDialog({
     }
   }
 
-  if (join) return <JoinDialog join={join} onClose={onClose} />
+  if (join) return <JoinDialog join={join} onClose={close} />
   if (signingIn)
     return (
       <RuntimeLoginDialog
@@ -139,10 +150,40 @@ export function AddAgentDialog({
                       boxAvailable={boxAvailable}
                       footer={footer}
                       onCloud={() => go('box')}
-                      onPhone={() => void requestJoin('phone')}
+                      onPhone={() => go('phone')}
                       onJoin={() => void requestJoin()}
                       onCancel={() => presence.onOpenChange(false)}
                     />
+                  )}
+                  {step === 'phone' && (
+                    <div className="space-y-4 text-[13px] leading-5 text-secondary">
+                      <p className="font-medium text-main">
+                        {t('Sign in to Nuphos on Android with the same account.')}
+                      </p>
+                      <p>
+                        {t(
+                          'Open Computers and runtimes on your phone. In Phone control, bind this phone and start control.',
+                        )}
+                      </p>
+                      <p>
+                        {t(
+                          'Choose the default Bot for the floating window in Quick chat on your phone.',
+                        )}
+                      </p>
+                      <StepActions footer={footer} className="flex items-center gap-2">
+                        <Button variant="ghost" onClick={() => go('choose')}>
+                          {t('Back')}
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          className="ml-auto"
+                          onClick={() => void requestJoin('phone')}
+                        >
+                          {t('Use a pairing link')}
+                        </Button>
+                        <Button onClick={() => presence.onOpenChange(false)}>{t('Done')}</Button>
+                      </StepActions>
+                    </div>
                   )}
                   {step === 'box' && (
                     <BoxAgentForm

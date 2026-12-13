@@ -7,6 +7,7 @@ import { AppSelect } from '../../components/ui/select'
 import { t } from '../../i18n'
 import { viewerTimeZone } from '../triggers/cronTime'
 
+import { PackageField, PhoneEventFields } from './PhoneEventFields'
 import { Field } from './shared'
 import { inputClasses } from './styles'
 
@@ -18,10 +19,27 @@ import type {
 } from '../../api/phone-rule-types'
 
 function initialCondition(type: string): PhoneRuleCondition {
-  if (type === 'notification') return { type, packageName: '', cooldownSeconds: 60 }
-  if (type === 'charging') return { type, charging: true }
-
-  return { type: 'cron', expression: '0 9 * * *', timeZone: viewerTimeZone() }
+  switch (type) {
+    case 'notification':
+      return { type, packageName: '', cooldownSeconds: 60 }
+    case 'charging':
+      return { type, charging: true }
+    case 'wifi':
+    case 'bluetooth':
+      return { type, connected: true }
+    case 'headset':
+      return { type, plugged: true }
+    case 'battery':
+      return { type, percent: 20, direction: 'below' }
+    case 'display':
+      return { type, state: 'on' }
+    case 'app_open':
+      return { type, packageName: '' }
+    case 'geofence':
+      return { type, latitude: NaN, longitude: NaN, radiusMeters: 150, entering: true }
+    default:
+      return { type: 'cron', expression: '0 9 * * *', timeZone: viewerTimeZone() }
+  }
 }
 
 function conditionForSave(condition: PhoneRuleCondition): PhoneRuleCondition {
@@ -34,8 +52,11 @@ function conditionForSave(condition: PhoneRuleCondition): PhoneRuleCondition {
       timeZone: timeZone === '' ? undefined : timeZone,
     }
   }
-  if (condition.type === 'notification')
+  if (condition.type === 'notification' || condition.type === 'app_open')
     return { ...condition, packageName: condition.packageName.trim() }
+  if (condition.type === 'wifi' && condition.ssid === '') return { ...condition, ssid: undefined }
+  if (condition.type === 'bluetooth' && condition.deviceName === '')
+    return { ...condition, deviceName: undefined }
 
   return condition
 }
@@ -77,16 +98,10 @@ function PhoneRuleConditionFields({
     case 'notification':
       return (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label={t('Android app package')}>
-            <input
-              className={inputClasses}
-              value={condition.packageName}
-              placeholder="com.example.app"
-              maxLength={255}
-              required
-              onChange={(event) => onChange({ ...condition, packageName: event.target.value })}
-            />
-          </Field>
+          <PackageField
+            value={condition.packageName}
+            onChange={(packageName) => onChange({ ...condition, packageName })}
+          />
           <Field label={t('Cooldown (seconds)')}>
             <input
               className={inputClasses}
@@ -120,6 +135,14 @@ function PhoneRuleConditionFields({
           />
         </Field>
       )
+    case 'wifi':
+    case 'bluetooth':
+    case 'headset':
+    case 'battery':
+    case 'display':
+    case 'app_open':
+    case 'geofence':
+      return <PhoneEventFields condition={condition} onChange={onChange} />
   }
 }
 
@@ -234,6 +257,13 @@ export function PhoneRuleEditor({
                   { value: 'cron', label: t('Schedule') },
                   { value: 'notification', label: t('App notification') },
                   { value: 'charging', label: t('Charging') },
+                  { value: 'wifi', label: t('Wi-Fi') },
+                  { value: 'bluetooth', label: t('Bluetooth') },
+                  { value: 'headset', label: t('Wired headset') },
+                  { value: 'battery', label: t('Battery threshold') },
+                  { value: 'display', label: t('Screen state') },
+                  { value: 'app_open', label: t('App opened') },
+                  { value: 'geofence', label: t('Geofence') },
                 ]}
                 disabled={choicesLocked}
                 onValueChange={(type) => setDraft({ ...draft, condition: initialCondition(type) })}

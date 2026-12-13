@@ -7,6 +7,7 @@ import { AgentAvatar } from '../agent/AgentAvatar'
 import { MessageResponse } from '../agent/MessageResponse'
 import { linkMentions } from '../agent/panel/messageMentionText'
 import { parseMessageMetadata } from '../agent/panel/messageMetadata'
+import { PhoneContext } from '../agent/panel/PhoneContext'
 import { ReplyQuote } from '../agent/panel/ReplyQuote'
 import { hasVisualizeFence } from '../agent/visualize/visualizeSandbox'
 import { Avatar } from '../Avatar'
@@ -90,10 +91,9 @@ export function ChannelMessage({
   const { sender } = metadata
   const agentId = sender.type === 'agent' ? sender.id : null
   const open = agentId ? () => onOpenBot(sender.id) : null
-  // A live visualization takes the column's full width, as wide as the longest
-  // text bubble, instead of shrinking the bubble to its words.
+  // A live visualization uses the full column width.
   const wide = Boolean(agentId) && hasVisualizeFence(text)
-  const body = (
+  const renderBody = (bodyText: string) => (
     <MessageResponse
       teamId={teamId}
       className="[&_p]:whitespace-pre-wrap"
@@ -103,13 +103,14 @@ export function ChannelMessage({
       onLinkClick={links.onLinkClick}
     >
       {/* People last, so a person keeps a name an agent shares. */}
-      {linkMentions(linkEntityRefs(text), [
+      {linkMentions(linkEntityRefs(bodyText), [
         ...(links.agentMentions ?? []),
         ...(metadata.mentions ?? []),
       ])}
     </MessageResponse>
   )
 
+  const body = agentId ? renderBody(text) : <PhoneContext text={text}>{renderBody}</PhoneContext>
   const mine = !agentId && sender.id === viewerId
   // A person's files show above their words and an agent's below, as in a conversation.
   const shown = (files: typeof posted) => (

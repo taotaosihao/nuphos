@@ -124,6 +124,7 @@ export function AgentSection({
             sections={{
               boxes: (
                 <BoxSection
+                  adding={adding}
                   teamId={teamId}
                   instances={catalog.instances}
                   onSelect={select}

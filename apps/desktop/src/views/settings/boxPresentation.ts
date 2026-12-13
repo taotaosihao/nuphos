@@ -101,7 +101,12 @@ export function boxPollMs(devices: AgentDevice[], signingIn: boolean): number {
   return states.has('hostOffline') ? BOX_OFFLINE_POLL_MS : 0
 }
 
-const OS_LABEL: Record<string, string> = { darwin: 'macOS', linux: 'Linux', win32: 'Windows' }
+const OS_LABEL: Record<string, string> = {
+  android: 'Android',
+  darwin: 'macOS',
+  linux: 'Linux',
+  win32: 'Windows',
+}
 
 /** "macOS · MacBook Pro", "Linux · instabox". */
 export function machineLine(device: AgentDevice): string {

@@ -3,6 +3,7 @@ import { memo, useCallback, useMemo, useState } from 'react'
 
 import { t } from '../../../i18n'
 import { parseAtlasLink } from '../../../lib/atlasLinkMention'
+import { splitPhoneContext } from '../../../lib/phoneContext'
 import { trustedAvatarURL } from '../../../lib/avatarUrl'
 import { pastedTextLabel, splitPastedText } from '../../../lib/pastedText'
 import { Avatar } from '../../Avatar'
@@ -19,6 +20,7 @@ import { renderAtlasMentionLink, renderMemberMentionLink } from './messageInline
 import { linkMentions } from './messageMentionText'
 import { senderLabel } from './messageMetadata'
 import { PastedTextDialog } from './PastedTextDialog'
+import { PhoneContext } from './PhoneContext'
 import { ReplyQuote } from './ReplyQuote'
 import { formatMessageTimestamp } from './streamText'
 import { UploadedFilesCard } from './uploadedFilesCard'
@@ -92,7 +94,9 @@ export const UserMessage = memo(
     )
     // Plans the user referenced in this message — render each as an inline card.
     const planMentions = useMemo(() => {
-      const all = textParts.flatMap((p) => extractPlanMentions(p.text))
+      const all = textParts.flatMap((p) =>
+        extractPlanMentions(splitPhoneContext(p.text)?.question ?? p.text),
+      )
       const seen = new Set<string>()
 
       return all.filter((p) => (seen.has(p.planId) ? false : (seen.add(p.planId), true)))
@@ -191,37 +195,41 @@ export const UserMessage = memo(
               <div className="user-message-bubble max-w-full rounded-2xl rounded-tr-md px-3.5 py-2 break-words">
                 {message.metadata?.replyTo && <ReplyQuote reply={message.metadata.replyTo} mine />}
                 <div className="space-y-2">
-                  {textParts.map((p, i) =>
-                    splitPastedText(p.text).map((segment, j) =>
-                      segment.pasted ? (
-                        // A long paste stays folded; the agent got all of it.
-                        <button
-                          key={`${String(i)}:${String(j)}`}
-                          type="button"
-                          className="atlas-mention"
-                          onClick={() => setViewingPaste(segment.text)}
-                        >
-                          <FileText size={12} className="atlas-mention-icon" aria-hidden />
-                          <span className="atlas-mention-label">
-                            {pastedTextLabel(segment.text)}
-                          </span>
-                        </button>
-                      ) : (
-                        segment.text.trim() && (
-                          <MessageResponse
-                            key={`${String(i)}:${String(j)}`}
-                            // Markdown collapses single newlines; pre-wrap keeps the user's
-                            // line breaks visible without turning them into paragraphs.
-                            className="[&_p]:whitespace-pre-wrap [&_li]:whitespace-pre-wrap"
-                            renderLink={renderLink}
-                            onLinkClick={onOpenNuphosLink}
-                          >
-                            {linkMentions(segment.text, message.metadata?.mentions)}
-                          </MessageResponse>
+                  {textParts.map((p, i) => (
+                    <PhoneContext key={i} text={p.text}>
+                      {(body) =>
+                        splitPastedText(body).map((segment, j) =>
+                          segment.pasted ? (
+                            // A long paste stays folded; the agent got all of it.
+                            <button
+                              key={`${String(i)}:${String(j)}`}
+                              type="button"
+                              className="atlas-mention"
+                              onClick={() => setViewingPaste(segment.text)}
+                            >
+                              <FileText size={12} className="atlas-mention-icon" aria-hidden />
+                              <span className="atlas-mention-label">
+                                {pastedTextLabel(segment.text)}
+                              </span>
+                            </button>
+                          ) : (
+                            segment.text.trim() && (
+                              <MessageResponse
+                                key={`${String(i)}:${String(j)}`}
+                                // Markdown collapses single newlines; pre-wrap keeps the user's
+                                // line breaks visible without turning them into paragraphs.
+                                className="[&_p]:whitespace-pre-wrap [&_li]:whitespace-pre-wrap"
+                                renderLink={renderLink}
+                                onLinkClick={onOpenNuphosLink}
+                              >
+                                {linkMentions(segment.text, message.metadata?.mentions)}
+                              </MessageResponse>
+                            )
+                          ),
                         )
-                      ),
-                    ),
-                  )}
+                      }
+                    </PhoneContext>
+                  ))}
                 </div>
               </div>
             )}

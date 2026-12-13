@@ -6,19 +6,23 @@ import { takeBotAccessAsk, useBotAccessAsks } from '../../lib/botDetailsPanel'
 import { BypassControlMenu } from '../agent/panel/composerMenus'
 import { CredentialSelectorButton } from '../agent/panel/CredentialSelectorButton'
 import { countSelectedCredentials } from '../agent/panel/credentialSelectorButtonCounts'
+import { useConversationPhone } from '../agent/panel/useConversationPhone'
 import { SummaryRow, SummarySection } from '../agent/summary/ChatSummaryRows'
 
 import type { CredentialSelectorControl } from '../agent/panel/credentialSections'
+import type { PhoneScope } from '../agent/panel/useConversationPhone'
 
 /**
  * What a Bot may use, in its details: the same pickers and mode menu its chat's composer had,
  * each opening under its row. Only the owner changes them; anyone else reads them.
  */
 export function BotAccessSection({
+  phoneScope,
   credentials,
   bypassControl,
   owned,
 }: {
+  phoneScope?: PhoneScope
   /** Undefined until the Bot's selection loads. */
   credentials: CredentialSelectorControl | undefined
   /** Undefined until the Bot's mode loads. */
@@ -39,7 +43,15 @@ export function BotAccessSection({
     <SummarySection ref={ref} title={t('Access')}>
       {owned ? (
         <>
-          <CredentialSelectorButton {...credentials} hero={false} personalIdentity asRow />
+          {phoneScope ? (
+            <BotDeviceAccess
+              key={phoneScope.sessionId}
+              scope={phoneScope}
+              credentials={credentials}
+            />
+          ) : (
+            <CredentialSelectorButton {...credentials} hero={false} personalIdentity asRow />
+          )}
           {bypassControl && <BypassControlMenu bypassControl={bypassControl} hero={false} asRow />}
         </>
       ) : (
@@ -73,5 +85,19 @@ export function BotAccessSection({
         </>
       )}
     </SummarySection>
+  )
+}
+
+function BotDeviceAccess({
+  scope,
+  credentials,
+}: {
+  scope: PhoneScope
+  credentials: CredentialSelectorControl
+}) {
+  const phone = useConversationPhone(scope)
+
+  return (
+    <CredentialSelectorButton {...credentials} hero={false} personalIdentity asRow phone={phone} />
   )
 }

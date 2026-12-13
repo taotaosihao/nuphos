@@ -116,3 +116,83 @@ test("the banner says only that the Bot has no computer, under an empty chat's i
   assert.equal([...(column?.children ?? [])].indexOf(banner as Element), intro + 1)
   await view.unmount()
 })
+
+test('the Bot computer picker counts phones and saves bulk choices without giving phones shell access', async () => {
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+  const client = new QueryClient()
+  const calls: unknown[][] = []
+  const grants: CredentialSelectorControl['value'][] = []
+
+  Object.assign(dom, {
+    api: {
+      agentConversationPhone: async (session: string, team: string, device?: string | null) => {
+        calls.push([session, team, device])
+        const phone = { deviceId: 'p', label: 'Pixel', state: 'online', enabled: device === 'p' }
+
+        return { phones: [phone], phone }
+      },
+    },
+  })
+  const view = await mount(
+    createElement(
+      QueryClientProvider,
+      { client },
+      createElement(BotAccessSection, {
+        credentials: {
+          ...credentials,
+          options: {
+            ...credentials.options,
+            devices: [{ deviceId: 'mac', label: 'Mac', platform: 'darwin' }],
+          },
+          onChange: (value) => grants.push(value),
+        },
+        owned: true,
+        phoneScope: { teamId: 'team', sessionId: 'bot' },
+      }),
+    ),
+  )
+
+  try {
+    const trigger = [...view.container.querySelectorAll('button')].find((button) =>
+      button.textContent.includes('Computers'),
+    )
+
+    assert.ok(trigger)
+    await act(() => trigger.click())
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)))
+    const rows = dom.document.querySelectorAll('[role="menuitemcheckbox"]')
+    const row = rows[1]
+    const button = (label: string) =>
+      [...dom.document.querySelectorAll('button')].find((node) => node.textContent === label)
+    const click = async (node: { click: () => void } | null | undefined) => {
+      assert.ok(node)
+      await act(() => node.click())
+      await act(() => new Promise<void>((resolve) => setTimeout(resolve, 30)))
+    }
+
+    assert.equal(rows.length, 2)
+    assert.ok(rows[0].textContent.includes('Mac'))
+    assert.ok(row.textContent.includes('Pixel'))
+    assert.ok(dom.document.body.textContent.includes('1 of 2 selected'))
+    await click(button('Select all'))
+    assert.equal(row.getAttribute('aria-checked'), 'true')
+    assert.ok(dom.document.body.textContent.includes('2 of 2 selected'))
+    assert.deepEqual(grants[0].deviceIds, ['mac'])
+    await click(button('Clear all'))
+    assert.equal(row.getAttribute('aria-checked'), 'false')
+    assert.deepEqual(grants[1].deviceIds, [])
+    await click(dom.document.querySelector('[role="switch"]'))
+    assert.equal(grants[2].allDevices, true)
+    assert.equal(row.getAttribute('aria-checked'), 'true')
+    assert.deepEqual(calls, [
+      ['bot', 'team', undefined],
+      ['bot', 'team', 'p'],
+      ['bot', 'team', null],
+      ['bot', 'team', 'p'],
+    ])
+  } finally {
+    await view.unmount()
+    client.clear()
+    Reflect.deleteProperty(dom, 'api')
+  }
+})

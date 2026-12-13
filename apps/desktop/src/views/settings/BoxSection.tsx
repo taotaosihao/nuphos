@@ -43,11 +43,13 @@ function deviceConfiguration({
 
 /** The signed-in user's own Boxes, above the team's agents. Hidden when the backend has no Box provider. */
 export function BoxSection({
+  adding = false,
   teamId,
   instances,
   onSelect,
   canCreate,
 }: {
+  adding?: boolean
   teamId: string
   /** Only the team's administrators add computers, from the page's Add computer; the backend enforces it. */
   canCreate: boolean
@@ -68,7 +70,8 @@ export function BoxSection({
     teamId,
     {
       metrics: true,
-      enabled: isActive,
+      // Re-read on dialog close even when no device was registered to poll before.
+      enabled: isActive && !adding,
       teamId,
     },
   )
@@ -141,26 +144,6 @@ export function BoxSection({
           </div>
         )}
         <div className="t-skel-content">
-          {phones.length > 0 && (
-            <ul className="mb-4 divide-y divide-line-control" aria-label={t('Android phone')}>
-              {phones.map((device) => (
-                <PairedPhoneRow
-                  key={device.deviceId}
-                  device={device}
-                  teamId={teamId}
-                  onChanged={reload}
-                />
-              ))}
-            </ul>
-          )}
-          {list && (
-            <PhoneRulesSection
-              key={teamId}
-              teamId={teamId}
-              phones={phones.filter((phone) => phone.access === 'owner')}
-              active={isActive}
-            />
-          )}
           {owned.length > 0 && (
             <DeskShelf>
               {owned.map((device) => (
@@ -179,6 +162,32 @@ export function BoxSection({
                 />
               ))}
             </DeskShelf>
+          )}
+          {phones.length > 0 && (
+            <section className="mt-5 min-w-0" aria-label={t('Phone control')}>
+              <PanelHeading title={t('Phone control')} />
+              <ul className="divide-y divide-line-control" aria-label={t('Android phone')}>
+                {phones.map((device) => (
+                  <PairedPhoneRow
+                    key={device.deviceId}
+                    device={device}
+                    teamId={teamId}
+                    onChanged={reload}
+                  />
+                ))}
+              </ul>
+              <p className="mb-4 text-xs leading-5 text-tertiary">
+                {t('Choose the default Bot for the floating window in Quick chat on your phone.')}
+              </p>
+            </section>
+          )}
+          {list && (
+            <PhoneRulesSection
+              key={teamId}
+              teamId={teamId}
+              phones={phones.filter((phone) => phone.access === 'owner')}
+              active={isActive}
+            />
           )}
         </div>
       </div>
