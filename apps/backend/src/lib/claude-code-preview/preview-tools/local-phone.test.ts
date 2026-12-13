@@ -14,7 +14,11 @@ const ctx = { userId: 'owner', teamId: 'team', sessionId: 's', turnKey: 'now', l
 let conversation: AgentConversation
 let phone: AgentDevice
 
-useAgentDb({ getConversationBySessionId: () => Promise.resolve(conversation) })
+let direct: AgentConversation | null = null
+
+useAgentDb({
+  getConversationBySessionId: (id) => Promise.resolve(id === 'direct' ? direct : conversation),
+})
 
 beforeEach(() => {
   conversation = {
@@ -283,4 +287,26 @@ test('only the selected phone in the owner’s private turn gets routing guidanc
   expect(
     withPhoneContext(undefined, { ...conversation, phoneDeviceId: undefined }, 'owner'),
   ).toBeUndefined()
+})
+
+test('a bound Bot uses the normal phone tunnel only while its owner chat stays private', async () => {
+  const { handler, calls } = fixture()
+
+  conversation.avatar = '07-ada'
+  conversation.claudeCodePreviewContext = {
+    activeTurnKey: 'now',
+    activeTurnOrigin: 'trigger',
+    ownerPhoneChatId: 'direct',
+  }
+  direct = { ...conversation, sessionId: 'direct', kind: 'channel', agentSessionIds: ['s'] }
+  const read = () => handler({ tool: 'screen_read' })
+
+  expect((await read()).isError).not.toBe(true)
+  expect(calls).toMatchObject([{ purpose: 'phone' }])
+  direct.participantIds = ['another']
+  expect((await read()).isError).toBe(true)
+  direct.participantIds = []
+  conversation.public = true
+  expect((await read()).isError).toBe(true)
+  expect(calls).toHaveLength(1)
 })

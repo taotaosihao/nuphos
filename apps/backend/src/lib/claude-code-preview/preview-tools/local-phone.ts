@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { getConversationBySessionId } from '@/lib/agent/db'
+import { isBotChat } from '@/lib/agent/db/archive'
 import { pairedPhone, phoneImage, privatePhoneSession } from '@/lib/agent/devices/phone'
 import { getAgentDevice } from '@/lib/agent/devices/store'
 import { activePhoneRule } from '@/lib/agent/phone-rule-state'
@@ -135,7 +137,22 @@ export function createLocalPhoneHandler(
         )
           return []
 
-        if (turn.activeTurnOrigin === 'trigger') {
+        if (turn.ownerPhoneChatId) {
+          const chat = await getConversationBySessionId(turn.ownerPhoneChatId)
+
+          if (
+            !conversation.avatar ||
+            !chat ||
+            !isBotChat(chat) ||
+            chat.agentSessionIds?.[0] !== context.sessionId ||
+            chat.teamId !== context.teamId ||
+            chat.userId !== context.userId ||
+            chat.generalAccess !== 'none' ||
+            chat.external ||
+            chat.archivedAt
+          )
+            return []
+        } else if (turn.activeTurnOrigin === 'trigger') {
           const rule = turn.activePhoneRule
 
           if (

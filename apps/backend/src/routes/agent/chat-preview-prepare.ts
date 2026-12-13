@@ -130,11 +130,7 @@ export function resumeMessage(resume: PreviewChatTurnArgs['resume']): string | n
   return (resume.reason ? RESUME_MESSAGE[resume.reason] : undefined) ?? RESUME_FALLBACK
 }
 
-/**
- * The desktop's per-turn context, which MCP handlers read back. Every field but
- * one is best-effort; `localTools` is not, because a stale `true` left by an
- * earlier Desktop turn would let this one publish a tool its client cannot run.
- */
+/** Revoke localTools on write failure so an earlier Desktop turn cannot grant it. */
 export async function persistPreviewTurnContext(
   args: PreviewChatTurnArgs,
   requestId: string,
@@ -145,6 +141,7 @@ export async function persistPreviewTurnContext(
     await setConversationPreviewContext(args.sessionId, args.teamId, {
       activeTurnKey: requestId,
       activeTurnOrigin: args.origin,
+      ...(args.ownerPhoneChatId ? { ownerPhoneChatId: args.ownerPhoneChatId } : {}),
       ...(args.activePhoneRule ? { activePhoneRule: args.activePhoneRule } : {}),
       ...(args.humanTurn ? { activeHumanUserId: args.actorUserId ?? args.userId } : {}),
       ...(args.localToolsEnabled ? { localTools: true } : {}),
@@ -238,11 +235,12 @@ export async function preparePreviewTurn(
         inputs.flatMap((m) => m.parts),
         { teamId, userId: actorUserId, sessionId },
       )
+  const phoneSession = args.humanTurn || args.ownerPhoneChatId ? conversation : null
   const { lead, text } = turnPrompt({
     resume: resumeMessage(args.resume),
     inputs,
     turnContext: await withPageContext(
-      withPhoneContext(args.turnContext, args.humanTurn ? conversation : null, actorUserId),
+      withPhoneContext(args.turnContext, phoneSession, actorUserId),
       { ...args, provider: args.endpoint.provider },
     ),
     carried: carried.length > 0 ? renderInjectedUserMessages(carried) : '',

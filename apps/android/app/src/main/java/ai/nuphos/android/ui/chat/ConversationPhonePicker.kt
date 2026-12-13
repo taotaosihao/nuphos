@@ -61,7 +61,6 @@ internal fun ConversationPhonePicker(token: String, teamId: String, sessionId: S
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
         var targets by remember { mutableStateOf(ConversationPhones(emptyList())) }
-        var expanded by remember { mutableStateOf(false) }
         var saving by remember { mutableStateOf(false) }
         var unavailable by remember { mutableStateOf(false) }
 
@@ -84,7 +83,6 @@ internal fun ConversationPhonePicker(token: String, teamId: String, sessionId: S
         }
 
         fun select(deviceId: String?) {
-            expanded = false
             if (saving || !allowed()) return
             saving = true
             scope.launch {
@@ -101,7 +99,6 @@ internal fun ConversationPhonePicker(token: String, teamId: String, sessionId: S
             }
         }
 
-        var showSettings by remember { mutableStateOf(false) }
         val pendingConfirmation by PhoneControlHost.hasPendingConfirmation.collectAsState(initial = false)
 
         Column(Modifier.fillMaxWidth()) {
@@ -133,53 +130,115 @@ internal fun ConversationPhonePicker(token: String, teamId: String, sessionId: S
             }
             if (targets.phones.isNotEmpty()) {
                 val selected = targets.selected
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.weight(1f)) {
-                        TextButton(onClick = { expanded = true }, enabled = !saving) {
-                            Icon(Icons.Outlined.PhoneAndroid, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            if (selected != null) {
-                                Box(Modifier.size(7.dp).clip(CircleShape).background(phoneDotColor(selected, unavailable)))
-                                Spacer(Modifier.width(6.dp))
-                            }
-                            val title = selected?.let { targets.title(it, unavailable) } ?: stringResource(R.string.phone_choose)
-                            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                            targets.phones.forEach { phone ->
-                                DropdownMenuItem(
-                                    text = { Text(targets.title(phone, unavailable)) },
-                                    leadingIcon = {
-                                        Box(Modifier.size(8.dp).clip(CircleShape).background(phoneDotColor(phone, unavailable)))
-                                    },
-                                    enabled = !saving && !unavailable && !executing && !phone.enabled && phone.state == "online",
-                                    onClick = { select(phone.deviceId) },
-                                )
-                            }
-                            HorizontalDivider()
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.phone_control_settings_entry)) },
-                                onClick = {
-                                    expanded = false
-                                    showSettings = true
-                                },
-                            )
-                        }
-                    }
-                    if (selected != null) {
-                        TextButton(enabled = !saving, onClick = { select(null) }) {
-                            Text(stringResource(R.string.phone_stop_control), color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
+                PhoneMenu(targets, selected, unavailable, saving, executing, onSelect = ::select)
             }
         }
-        if (showSettings) {
-            PhoneControlPage(onDismiss = { showSettings = false })
+    }
+}
+
+@Composable
+internal fun CreationPhonePicker(
+    token: String,
+    teamId: String,
+    choice: String?,
+    bot: Boolean,
+    enabled: Boolean = true,
+    onSelect: (String?) -> Unit,
+) {
+    val context = LocalContext.current
+    key(token, teamId, AiAccess.revision) {
+        var targets by remember { mutableStateOf(ConversationPhones(emptyList())) }
+        var unavailable by remember { mutableStateOf(false) }
+        var localId by remember { mutableStateOf<String?>(null) }
+        var refresh by remember { mutableStateOf(0) }
+        LaunchedEffect(refresh) {
+            val allowed = AiAccess.bind(token)
+            while (isActive && allowed()) {
+                try {
+                    val result = ai.nuphos.android.data.creationPhones(token, teamId)
+                    ensureActive()
+                    if (!allowed()) return@LaunchedEffect
+                    targets = result
+                    localId = if (bot) null else ai.nuphos.android.data.runningPhoneId(context, token)
+                    unavailable = false
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (_: Exception) {
+                    unavailable = true
+                }
+                delay(5000L)
+            }
         }
+        val selected = targets.phones.firstOrNull {
+            it.deviceId == (choice ?: localId) && (choice != null || it.state == "online")
+        }
+        PhoneMenu(targets, selected, unavailable, !enabled, false, creating = true, allowOffline = bot,
+            onRefresh = { refresh++ }, onSelect = onSelect)
+    }
+}
+
+@Composable
+private fun PhoneMenu(
+    targets: ConversationPhones,
+    selected: ConversationPhone?,
+    unavailable: Boolean,
+    saving: Boolean,
+    executing: Boolean,
+    creating: Boolean = false,
+    allowOffline: Boolean = false,
+    onRefresh: () -> Unit = {},
+    onSelect: (String?) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) {
+            TextButton(onClick = { expanded = true }, enabled = !saving) {
+                Icon(Icons.Outlined.PhoneAndroid, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                if (selected != null) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(phoneDotColor(selected, unavailable)))
+                    Spacer(Modifier.width(6.dp))
+                }
+                val title = selected?.let { targets.title(it, unavailable) } ?: stringResource(R.string.phone_choose)
+                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                targets.phones.forEach { phone ->
+                    DropdownMenuItem(
+                        text = { Text(targets.title(phone, unavailable)) },
+                        leadingIcon = {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(phoneDotColor(phone, unavailable)))
+                        },
+                        enabled = !saving && !unavailable && !executing && phone.deviceId != selected?.deviceId && (allowOffline || phone.state == "online"),
+                        onClick = { expanded = false; onSelect(phone.deviceId) },
+                    )
+                }
+                if (creating && unavailable) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.try_again)) },
+                        onClick = { expanded = false; onRefresh() })
+                }
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.phone_control_settings_entry)) },
+                    onClick = {
+                        expanded = false
+                        showSettings = true
+                    },
+                )
+            }
+        }
+        if (selected != null) {
+            TextButton(enabled = !saving, onClick = { onSelect(null) }) {
+                Text(stringResource(if (creating) R.string.phone_clear_selection else R.string.phone_stop_control), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+    if (showSettings) {
+        PhoneControlPage(onDismiss = { showSettings = false; onRefresh() })
     }
 }
 

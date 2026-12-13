@@ -15,6 +15,7 @@ export function isPhoneRuleTask(
   rule: Pick<AgentTrigger, '_id' | 'userId' | 'teamId' | 'targetSessionId'>,
 ): boolean {
   return (
+    !task.avatar &&
     privatePhoneSession(task, rule.userId) &&
     task.teamId === rule.teamId &&
     task.sessionId === rule.targetSessionId &&

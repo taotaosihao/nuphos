@@ -191,6 +191,7 @@ export async function executeAgentForTrigger(params: TriggerRunParams): Promise<
       userId: conversationOwnerUserId,
       actorUserId: userId,
       origin: params.origin ?? 'user',
+      ...(params.ownerPhoneChatId ? { ownerPhoneChatId: params.ownerPhoneChatId } : {}),
       ...(params.activePhoneRule ? { activePhoneRule: params.activePhoneRule } : {}),
       // Only bridges whose actor is the verified human sender act as that sender;
       // triggers, agent threads and resource events act as the session owner.

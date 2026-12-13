@@ -442,7 +442,7 @@ fun HomeScreen(
         }
     }
     val canCreate = auth.aiAllowed && store.selectedTeam != null &&
-        HomeCreation.canStart(store.creationRuntimes)
+        (HomeCreation.canStart(store.creationRuntimes) || ai.nuphos.android.phone.PhoneRuntime.controller != null)
     val setupScope = rememberCoroutineScope()
     val setupStrings = androidx.compose.ui.platform.LocalResources.current
     var setupEpoch by remember { mutableStateOf(0L) }

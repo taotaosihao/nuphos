@@ -4,4 +4,5 @@
     <string name="phone_locked">Phone locked</string>
     <string name="phone_accessibility_off">Accessibility service off</string>
     <string name="phone_selection_failed">Could not update phone control. Try again.</string>
+    <string name="phone_clear_selection">Clear</string>
 </resources>

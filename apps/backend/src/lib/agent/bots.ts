@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
 
 import { resolveNewConversationRuntime } from '@/lib/claude-code-preview/conversation-chat-route'
+import { logError } from '@/lib/observability'
 import { defaultCredentialAccess } from '@/routes/agent/credential-access'
 
 import { initializeSessionBypass } from './auto-mode/store'
 import { derivedAvatar } from './bot-avatars'
-import { botChange, upsertConversationShell } from './db'
 import { botStarterInstructions } from './bot-starters'
-import { logError } from '@/lib/observability'
+import { botChange, upsertConversationShell } from './db'
 
 import type { BotAvatar, BotAvatarBackground } from './bot-avatars'
 import type { AgentConversation, AgentCredentialAccess } from './db'
@@ -24,6 +24,7 @@ export type NewBot = {
   background?: BotAvatarBackground
   /** Any teammate may find it and bring it into a chat (#5683). Left out, it is private. */
   public?: boolean
+  phoneDeviceId?: string
   agentRuntime?: NonNullable<AgentConversation['agentRuntime']>
   runtimeId?: string
   runtimeLabel?: string
@@ -73,6 +74,7 @@ export async function createBot(
     teamId,
     title,
     firstMessage: '',
+    ...(bot.phoneDeviceId ? { initialPhoneDeviceId: bot.phoneDeviceId } : {}),
     ...(credentialAccess ? { credentialAccess } : {}),
     bot: {
       avatar,

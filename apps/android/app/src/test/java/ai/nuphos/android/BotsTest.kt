@@ -98,12 +98,13 @@ class BotsTest {
         }
         assertEquals("new", id)
         assertEquals(JsonValue.obj("title" to JsonValue.Str("Ada"), "avatar" to JsonValue.Str("07-ada")), seen)
-        BotActions.create("synthetic", "team", "Ada", "07-ada", "r1", "codex", "Mine") { _, _, _, _, body ->
+        BotActions.create("synthetic", "team", "Ada", "07-ada", "r1", "codex", "Mine", phoneDeviceId = "device") { _, _, _, _, body ->
             seen = body; """{"sessionId":"new"}"""
         }
         assertEquals(JsonValue.Str("r1"), seen!!["runtimeId"])
         assertEquals(JsonValue.Str("codex"), seen!!["agentRuntime"])
         assertEquals(JsonValue.Str("Mine"), seen!!["runtimeLabel"])
+        assertEquals(JsonValue.Str("device"), seen!!["phoneDeviceId"])
     }
     @Test fun aBadNameNeverReachesTheServer() {
         for (name in listOf("", "   ", "x".repeat(121))) {

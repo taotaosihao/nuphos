@@ -4,4 +4,5 @@
     <string name="phone_locked">โทรศัพท์ล็อกอยู่</string>
     <string name="phone_accessibility_off">บริการการช่วยเหลือพิเศษปิดอยู่</string>
     <string name="phone_selection_failed">อัปเดตการควบคุมโทรศัพท์ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="phone_clear_selection">ยกเลิกการเลือก</string>
 </resources>

@@ -12,7 +12,7 @@ export function privatePhoneSession(conversation: AgentConversation, userId: str
     conversation.generalAccess === 'none' &&
     !conversation.participantIds?.length &&
     !conversation.kind &&
-    !conversation.avatar &&
+    !conversation.public &&
     !conversation.external &&
     !conversation.archivedAt
   )

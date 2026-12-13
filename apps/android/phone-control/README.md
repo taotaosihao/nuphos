@@ -13,6 +13,14 @@
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## 手机运行和手机控制
+
+「选择运行环境」决定 Agent 在哪里执行。要在这台手机上运行 Codex，按 [运行组件构建说明](../runtime/README.md) 准备本地程序，并按 [手机运行包说明](../runtime/phone/README.md) 准备 bundle.zip。构建 Debug APK 时设置 `NUPHOS_RUNTIME_LOCAL_DIR` 和 `NUPHOS_PHONE_BUNDLE`，并加上 `-PnuphosRuntimeExecutables=true`。普通构建没有本机运行组件。
+
+新建任务或 Bot 时，在运行环境选择页点「使用这台手机」。上线后，在「电脑和运行环境」完成 Codex 登录，再选择这台手机的 Codex。手机本地运行仍需连接模型服务。
+
+「选择手机」决定要操作哪台 Android 设备，可以搭配其他电脑上的运行环境。新建任务时可取消自动选择或改选在线手机。新建私人 Bot 时可选已配对的手机，进入一对一聊天后可以更换或停止控制。只有主人在该私人聊天发送的消息能借用这项绑定，群聊和公开 Bot 不可用。
+
 ## 配对
 
 登录 Nuphos 后，从「账号 → 本机控制」绑定本机，无需使用 Desktop。也可在 Desktop 的「添加电脑」中选择 Android 手机。用手机扫描二维码，或打开 Nuphos Phone Control 粘贴完整配对链接。核对服务器地址，确认链接来自自己的账号后再点配对。链接只能用一次，默认 15 分钟有效。过期或兑换结果不确定时，请重新生成链接。

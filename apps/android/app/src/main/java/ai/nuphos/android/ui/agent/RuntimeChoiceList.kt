@@ -23,7 +23,7 @@ import ai.nuphos.android.ui.components.RuntimeMark
 @Composable
 internal fun RuntimeChoiceList(
     runtimes: List<AgentRuntime>, selectedId: String?, quotas: Map<String, RuntimeQuota>,
-    enabled: Boolean, devices: List<RuntimeDevice> = emptyList(), onDetail: ((AgentRuntime) -> Unit)? = null, onSelect: (AgentRuntime) -> Unit,
+    enabled: Boolean, devices: List<RuntimeDevice> = emptyList(), onDetail: ((AgentRuntime) -> Unit)? = null, phoneId: String? = null, onSelect: (AgentRuntime) -> Unit,
 ) {
     val groups = runtimeGroups(runtimes, devices)
     var expanded by remember(selectedId) { mutableStateOf<String?>(null) }
@@ -36,6 +36,7 @@ internal fun RuntimeChoiceList(
     }
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         groups.forEach { group ->
+            val phone = phoneId != null && isThisPhone(group, phoneId)
             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
                 Column {
                     val groupState = stringResource(if (expanded == group.key) R.string.agent_expanded else R.string.agent_collapsed)
@@ -44,9 +45,9 @@ internal fun RuntimeChoiceList(
                         modifier = Modifier.semantics { stateDescription = groupState }) {
                         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.Top,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Icon(if (group.key == "cloud") Icons.Outlined.Cloud else if (group.device?.box != null || group.key.startsWith("runtime:")) Icons.Outlined.Inventory2 else Icons.Outlined.Computer, null)
+                            Icon(if (phone) Icons.Outlined.PhoneAndroid else if (group.key == "cloud") Icons.Outlined.Cloud else if (group.device?.box != null || group.key.startsWith("runtime:")) Icons.Outlined.Inventory2 else Icons.Outlined.Computer, null)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(if (group.key == "cloud") stringResource(R.string.agent_cloud) else group.title, style = MaterialTheme.typography.titleMedium)
+                                Text(if (phone) stringResource(R.string.phone_runtime_this_phone) else if (group.key == "cloud") stringResource(R.string.agent_cloud) else group.title, style = MaterialTheme.typography.titleMedium)
                                 val count = pluralStringResource(R.plurals.agent_runtime_count, group.runtimes.size, group.runtimes.size)
                                 Text(if (group.runtimes.any { it.id == selectedId }) stringResource(R.string.agent_runtime_count_current, count) else count,
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

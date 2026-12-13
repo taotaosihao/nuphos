@@ -34,14 +34,16 @@ async function post(text: string, withFile = false) {
 }
 
 // One wake: the notice is built, its posts are shown, and the turn is handed over.
-async function wake() {
+async function wake(checkPhoneChat?: (id?: string) => void) {
   const channel = (await agentConversations().findOne({ sessionId: channelId }))!
   const notice = {
     source: 'agent.resource',
     metadata: channelNoticeSender('team', channel, 'chan'),
     renderedText: channelNotice(channel),
   }
-  const { messages, markRead } = await withChannelPosts(bot, owner, [notice])
+  const { messages, markRead, ownerPhoneChatId } = await withChannelPosts(bot, owner, [notice])
+
+  checkPhoneChat?.(ownerPhoneChatId)
 
   await markRead()
 
@@ -106,6 +108,21 @@ describe.skipIf(!process.env.TEST_MONGODB_URI)(
       expect(
         (await readChannelMessages(channel, bot, owner, false, { before: 2, limit: 1 })).messages,
       ).toMatchObject([{ uploads: ['screenshot'] }])
+    })
+
+    test('only an owner post in a private direct chat carries phone access', async () => {
+      const set = async (fields: Partial<import('./db/shared').AgentConversation>) =>
+        agentConversations().updateOne({ sessionId: channelId }, { $set: fields })
+
+      await set({ generalAccess: 'none' })
+      await post('not the owner')
+      await wake((id) => expect(id).toBeUndefined())
+      sender.id = owner
+      await post('check battery')
+      await wake((id) => expect(id).toBe(channelId))
+      await set({ group: true })
+      await post('group')
+      await wake((id) => expect(id).toBeUndefined())
     })
   },
 )

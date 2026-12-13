@@ -30,6 +30,7 @@ export type TriggerRunParams = {
   source?: string
   /** Trigger-created conversations list under their Trigger; channel bridges remain chats. */
   trigger?: ConversationTriggerRun
+  ownerPhoneChatId?: string
   activePhoneRule?: PhoneRuleRun
   // 'trigger' (Trigger-fired: no trigger tools, Full Access); interactive
   // channels omit it and default to 'user'.

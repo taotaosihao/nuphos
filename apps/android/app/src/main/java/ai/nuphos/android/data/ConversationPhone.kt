@@ -1,5 +1,7 @@
 package ai.nuphos.android.data
 
+import ai.nuphos.phonecontrol.PhoneControlHost
+import android.content.Context
 import kotlinx.serialization.Serializable
 import java.net.URLEncoder
 
@@ -41,4 +43,15 @@ internal class ConversationPhoneApi(
 
     private suspend fun request(method: String, body: JsonValue?): ConversationPhones =
         Http.json.decodeFromString<ConversationPhones>(send(method, path, token, query, body, true))
+}
+
+internal suspend fun creationPhones(token: String, teamId: String): ConversationPhones =
+    Http.json.decodeFromString<ConversationPhones>(
+        AgentChatApi.send("GET", "agent/phones", token, listOf("teamId" to teamId)),
+    )
+
+internal fun runningPhoneId(context: Context, token: String): String? {
+    if (!PhoneControlHost.isRunning()) return null
+    if (PhoneControlHost.pairedServer(context) != NuphosApi.baseUrl(token).trimEnd('/')) return null
+    return PhoneControlHost.pairedDeviceId(context)
 }

@@ -3,9 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { OpenAbRpcError } from '@/lib/claude-code-preview/openab-acp-errors'
 import { logError } from '@/lib/observability'
 
-import { postedSince } from './channel-unanswered'
-import { markChannelRead, unmarkChannelRead } from './db/channel-cursor'
 import { newestPost } from './channel-newest-post'
+import { postedSince } from './channel-unanswered'
+import { isBotChat } from './db/archive'
+import { markChannelRead, unmarkChannelRead } from './db/channel-cursor'
 import {
   CHANNEL_SENDER_PREFIX,
   channelNotice,
@@ -14,18 +15,17 @@ import {
 } from './db/channel-notes'
 import { readChannelMessages } from './db/channels'
 import { agentConversations } from './db/shared'
+import { systemSender } from './message-metadata'
 import {
   listPendingUserMessages,
   requeuePendingAtHead,
   takePendingUserMessages,
 } from './pending-queue'
 
-export { remindUnanswered } from './channel-unanswered'
-
 import type { AgentConversation } from './db'
-import { systemSender } from './message-metadata'
-
 import type { MessageMetadata } from './message-metadata'
+
+export { remindUnanswered } from './channel-unanswered'
 
 /** Who a channel's wake notice is from: the channel, never a person. */
 export const channelNoticeSender = (
@@ -55,6 +55,8 @@ export async function steerRunningTurn(
   channel: Pick<AgentConversation, 'sessionId' | 'external'>,
   metadata: MessageMetadata,
 ) {
+  // Queue a bound Bot's notices so every turn checks the sending chat and its posts.
+  if (agent.avatar && agent.phoneDeviceId) return false
   // Lazy so importing this does not pull in the runtime graph.
   const [{ addRunChannels, getActiveAgentRunForSession }, { steerConversationRuntime }] =
     await Promise.all([
@@ -152,6 +154,7 @@ export async function withChannelPosts<
   M extends { source?: string; metadata?: MessageMetadata; renderedText: string },
 >(agentSessionId: string, ownerId: string, messages: M[]) {
   const kept: M[] = []
+  let ownerPhoneChatId: string | undefined
   // Each channel's place before the notice, the place it was shown up to, and its post count then.
   const read: [AgentConversation, number | undefined, number, number][] = []
 
@@ -178,6 +181,21 @@ export async function withChannelPosts<
         page.upTo,
         channel.messageCount,
       ])
+    // Only posts read from the owner's private 1:1 chat, never a relay or mixed wake.
+    if (
+      messages.length === 1 &&
+      channel.userId === ownerId &&
+      isBotChat(channel) &&
+      channel.agentSessionIds?.[0] === agentSessionId &&
+      channel.generalAccess === 'none' &&
+      !channel.external &&
+      !channel.archivedAt &&
+      page.messages.every(
+        (post) => post.sender && 'fromOwner' in post.sender && post.sender.fromOwner,
+      )
+    )
+      ownerPhoneChatId = channel.sessionId
+
     const channelPost = message.metadata && (await newestPost(channel, page))
 
     kept.push({
@@ -191,6 +209,7 @@ export async function withChannelPosts<
 
   return {
     messages: kept,
+    ...(ownerPhoneChatId ? { ownerPhoneChatId } : {}),
     /**
      * Marks the posts read; what it returns takes that back. Given the messages
      * of a turn a restart or a refusal cut off, it leaves read each channel the

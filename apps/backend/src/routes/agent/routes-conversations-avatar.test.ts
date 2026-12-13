@@ -7,6 +7,7 @@ import { ObjectId } from 'mongodb'
 import { hostedAvatarOwner } from '@/lib/identity/avatar-url'
 import { options } from '@/lib/test/credential-options-fixture'
 import { useAgentDb } from '@/lib/test/doubles/agent-db'
+import { useAgentDeviceStore } from '@/lib/test/doubles/agent-devices-store'
 import { useConversationChatRoute } from '@/lib/test/doubles/conversation-chat-route'
 import { useConversationTurn } from '@/lib/test/doubles/conversation-turn'
 import { useCredentialOptions } from '@/lib/test/doubles/credential-options'
@@ -56,6 +57,12 @@ let parentSessionId: string | undefined
 useIdentity({
   authenticateToken: async () => ({ user: { id: caller } }),
   getTeamMembership: async () => (member ? { role: 'MEMBER' } : null),
+})
+useAgentDeviceStore({
+  getAgentDevice: async (userId, deviceId) =>
+    deviceId === 'mine'
+      ? { userId, deviceId, kind: 'phone', credentialHash: 'hash', allowLocalExec: false }
+      : null,
 })
 useAgentDb({
   getReadableConversation: async (_session, _user, team) =>
@@ -425,4 +432,12 @@ test('ordinary onboarding learns purpose and persists it', async () => {
 test('unknown starters and invalid onboarding values are rejected', async () => {
   expect((await createBot({ starter: 'admin' })).status).toBe(400)
   expect((await createBot({ onboarding: 'yes' })).status).toBe(400)
+})
+
+test('create a private Bot with a paired phone independently of its runtime', async () => {
+  expect((await createBot({ phoneDeviceId: 'mine', public: true })).status).toBe(403)
+  expect((await createBot({ phoneDeviceId: 'other' })).status).toBe(409)
+  expect(shells).toHaveLength(0)
+  expect((await createBot({ phoneDeviceId: 'mine' })).status).toBe(201)
+  expect(shells).toMatchObject([{ initialPhoneDeviceId: 'mine', agentRuntime: 'claude-code' }])
 })

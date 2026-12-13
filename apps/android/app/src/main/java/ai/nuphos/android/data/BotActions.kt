@@ -7,6 +7,7 @@ object BotActions {
     /** `POST /agent/bots`: a Bot with the picked name and face, on the runtime a new chat would use. */
     suspend fun create(token: String, team: String, title: String, avatar: String,
         runtimeId: String? = null, agentRuntime: String? = null, runtimeLabel: String? = null,
+        phoneDeviceId: String? = null,
         request: Request = AgentChatApi::send,
     ): String {
         val name = requireNotNull(ConversationActions.validTitle(title)) { "A Bot's name must contain 1–120 characters." }
@@ -14,6 +15,7 @@ object BotActions {
         val fields = listOfNotNull(
             "title" to JsonValue.Str(name),
             "avatar" to JsonValue.Str(avatar),
+            phoneDeviceId?.let { "phoneDeviceId" to JsonValue.Str(it) },
             runtimeId?.let { "runtimeId" to JsonValue.Str(it) },
             agentRuntime?.let { "agentRuntime" to JsonValue.Str(it) },
             runtimeLabel?.let { "runtimeLabel" to JsonValue.Str(it) },

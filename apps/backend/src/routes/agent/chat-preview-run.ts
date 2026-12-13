@@ -37,6 +37,7 @@ export type PreviewChatTurnArgs = {
   userId: string
   actorUserId?: string
   origin: AgentSessionOrigin
+  ownerPhoneChatId?: string
   activePhoneRule?: PhoneRuleRun
   /** The actor sent this turn's message themselves, so their Personal Credentials apply. */
   humanTurn?: boolean

@@ -45,6 +45,7 @@ internal fun NewBotSheet(
     onCreate: (title: String, avatar: String) -> Unit,
     onDismiss: () -> Unit,
     creationAllowed: Boolean = true,
+    phonePicker: @Composable () -> Unit = {},
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var face by rememberSaveable { mutableStateOf(BotAvatars.files.random()) }
@@ -68,6 +69,7 @@ internal fun NewBotSheet(
                 label = { Text(stringResource(R.string.chats_new_bot_name)) }, singleLine = true,
                 isError = name.trim().length > 120,
                 supportingText = if (name.trim().length > 120) ({ Text(stringResource(R.string.chats_new_bot_name_too_long)) }) else null)
+            phonePicker()
             // Deliberately said here, which iOS doesn't do: this is a lot to give something new.
             Text(stringResource(R.string.chats_new_bot_full_access),
                 Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -101,7 +103,9 @@ internal fun CreateBotDialog(nav: NavHostController, requireCurrentRuntime: Bool
     val auth = LocalAuthSession.current
     val account = auth.user?.id
     val selected = if (account != null && team != null) auth.runtimeSelections.bind(account, team) else null
-    fun target() = ai.nuphos.android.session.HomeCreation.botRuntime(store.creationRuntimes, selected?.selectedId)
+    var phoneId by rememberSaveable(account, team, auth.generation) { mutableStateOf<String?>(null) }
+    var choosingRuntime by remember(account, team) { mutableStateOf(false) }
+    fun target() = selected?.selected ?: ai.nuphos.android.session.HomeCreation.botRuntime(store.creationRuntimes, selected?.selectedId)
     // With the remembered runtime unavailable, Create asks for one first, then creates, as on iOS (#3947).
     val picker = if (requireCurrentRuntime) ai.nuphos.android.ui.agent.rememberRuntimeChoice(selected) else null
     var waitingForRuntime by remember(picker) { mutableStateOf<Pair<String, String>?>(null) }
@@ -109,7 +113,7 @@ internal fun CreateBotDialog(nav: NavHostController, requireCurrentRuntime: Bool
         // On the runtime a new chat would use, so the Bot's composer shows it.
         val runtime = if (requireCurrentRuntime) target()?.let { ai.nuphos.android.data.RuntimeBinding(it.id, it.provider, it.label) } else selected?.binding
         scope.launch(kotlinx.coroutines.Dispatchers.Main.immediate) {
-            val chat = store.createBot(title, avatar, runtime) ?: return@launch
+            val chat = store.createBot(title, avatar, runtime, phoneId) ?: return@launch
             onDismiss()
             nav.navigate("channel/${android.net.Uri.encode(chat)}") { launchSingleTop = true }
         }
@@ -120,8 +124,25 @@ internal fun CreateBotDialog(nav: NavHostController, requireCurrentRuntime: Bool
             else create(title, avatar)
         },
         onDismiss = { store.forgetNewBot(); onDismiss() },
+        phonePicker = {
+            if (picker != null) TextButton(
+                onClick = { choosingRuntime = true },
+                enabled = !store.creatingBot && store.newBotWaitingForChat == null,
+                modifier = Modifier.fillMaxWidth().testTag("new-bot-runtime"),
+            ) {
+                Text(stringResource(R.string.agent_choose_runtime), Modifier.weight(1f))
+                target()?.let { Text(it.label, maxLines = 1, modifier = Modifier.weight(1f), textAlign = TextAlign.End) }
+            }
+            if (auth.aiAllowed && team != null) auth.token?.let { token ->
+                ai.nuphos.android.ui.chat.CreationPhonePicker(token, team, phoneId, bot = true,
+                    enabled = !store.creatingBot && store.newBotWaitingForChat == null) { phoneId = it }
+            }
+        },
         creationAllowed = !requireCurrentRuntime || picker != null || target() != null || store.newBotWaitingForChat != null,
     )
+    if (choosingRuntime && picker != null && picker.isSourceCurrent()) {
+        ai.nuphos.android.ui.agent.RuntimeChoiceSheet(picker) { choosingRuntime = false }
+    }
     val pending = waitingForRuntime
     if (pending != null && picker != null && picker.isSourceCurrent()) ai.nuphos.android.ui.agent.RuntimeChoiceSheet(picker) {
         waitingForRuntime = null

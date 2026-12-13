@@ -15,6 +15,8 @@ import {
   updateBotSelf,
 } from '@/lib/agent/db'
 import { leaveChats, setBotPublic } from '@/lib/agent/db/bot-membership'
+import { pairedPhone } from '@/lib/agent/devices/phone'
+import { getAgentDevice } from '@/lib/agent/devices/store'
 import { systemSender } from '@/lib/agent/message-metadata'
 import {
   validateRequestedAgentRuntime,
@@ -147,6 +149,7 @@ const createBotBody = z
     agentRuntime: z.unknown().optional(),
     runtimeLabel: z.string().max(200).optional(),
     public: z.boolean().optional(),
+    phoneDeviceId: z.string().trim().min(1).max(128).optional(),
   })
   .strict()
 
@@ -162,10 +165,27 @@ agent.post('/bots', async (c) => {
 
   if (!teamId) throw new AppError(403, 'forbidden', 'Workspace membership is required')
 
+  const { phoneDeviceId } = body.data
+
+  if (phoneDeviceId) {
+    if (
+      body.data.public ||
+      c.get('agentRun') ||
+      c.get('cliToken') ||
+      c.get('previewConversationOwnerUserId')
+    )
+      throw new AppError(403, 'forbidden', 'Only a private Bot can bind your phone')
+    const owner = c.get('userId')
+
+    if (!pairedPhone(await getAgentDevice(owner, phoneDeviceId), owner))
+      throw new AppError(409, 'phone_unavailable', 'Phone is no longer paired')
+  }
+
   return c.json(
     // A Bot works on its own, so it starts in full access, as a new chat would set it.
     await createBot(c.get('userId'), teamId, true, {
       source: { via: 'new_bot' },
+      ...(phoneDeviceId ? { phoneDeviceId } : {}),
       onboarding: body.data.onboarding,
       starter: body.data.starter,
       locale: body.data.locale,

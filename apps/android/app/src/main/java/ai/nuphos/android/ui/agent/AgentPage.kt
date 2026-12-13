@@ -963,6 +963,13 @@ fun NewTaskComposer(
     val draft = remember(draftAccount, draftTeam, draftAuth.generation, ai.nuphos.android.session.AiAccess.revision) {
         draftAccount?.let { draftAuth.composerDrafts.bind(it, draftTeam, ai.nuphos.android.session.ComposerDrafts.Destination.NewChat, ai.nuphos.android.session.AiAccess.bind(draftAuth.token.orEmpty())) }
     }
+    // null follows the local service. An explicit empty choice disables it for this task.
+    var phoneChoice by rememberSaveable(account, team?.id, authGeneration) { mutableStateOf<String?>(null) }
+    if (auth.aiAllowed && team != null) auth.token?.let { token ->
+        ai.nuphos.android.ui.chat.CreationPhonePicker(token, team.id, phoneChoice, bot = false) {
+            phoneChoice = it.orEmpty()
+        }
+    }
     val modelSettings = remember(store, selection, selection?.selected, store.workspaceRevision) { store.bindNewModelSettings(selection) }
     LaunchedEffect(modelSettings) { modelSettings?.refresh() }
     ChatComposer(
@@ -992,10 +999,12 @@ fun NewTaskComposer(
         },
         draft = draft,
         draftingEnabled = draft != null && draftAuth.aiAllowed && store.selectedTeam != null,
-        canSubmit = store.credentialsReady && modelSettings?.canStart != false,
+        canSubmit = store.credentialsReady && modelSettings?.canStart != false &&
+            (ai.nuphos.android.phone.PhoneRuntime.controller == null || selection?.selected != null ||
+                ai.nuphos.android.session.HomeCreation.canStart(store.creationRuntimes)),
         isStreaming = false,
         onSend = { submission ->
-            val session = store.newSession(selection) ?: return@ChatComposer false
+            val session = store.newSession(selection, phoneChoice) ?: return@ChatComposer false
             store.pendingPrompt = submission
             onSubmitted()
             nav.navigate("conversation/${session.sessionId}?fresh=true")

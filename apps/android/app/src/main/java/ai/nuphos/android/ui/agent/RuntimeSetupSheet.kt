@@ -122,8 +122,22 @@ fun RuntimeSetupSheet(store: RuntimeSetupStore, onDismiss: () -> Unit,
                 if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (selection.reselectionRequired) Text(stringResource(R.string.agent_reselect_runtime))
                 if (!managing) {
+                    val phone = rememberThisPhone(store::refresh)
+                    if (phone != null) {
+                        var inventory by remember(store) { mutableStateOf(false) }
+                        phone.controls()
+                        if (phone.online) {
+                            TextButton(onClick = { inventory = true }) {
+                                Text(stringResource(R.string.chat_computers_and_runtimes))
+                            }
+                        }
+                        if (inventory) ai.nuphos.android.ui.profile.PushedPage(
+                            title = stringResource(R.string.chat_computers_and_runtimes),
+                            onBack = { inventory = false; store.refresh() },
+                        ) { RuntimesPage() }
+                    }
                     val ready = selection.catalog.filter { it.selectable && it.local?.online != false && quotas[it.id]?.needsSignIn != true }
-                    RuntimeChoiceList(ready, selection.selectedId, quotas,
+                    RuntimeChoiceList(ready, selection.selectedId, quotas, phoneId = phone?.deviceId,
                         enabled = !state.busy && state.catalogLoaded, devices = devices,
                         onDetail = { runtime -> detailId = runtime.id },
                         onSelect = { runtime -> code = ""; store.select(runtime.id); if (store.selection.selectedId == runtime.id && store.selection.valid) onDismiss() })

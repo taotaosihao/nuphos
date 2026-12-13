@@ -455,7 +455,7 @@ class AgentStore(
     fun forgetNewBot() { newBotError = null; newBotWaitingForChat = null }
 
     /** "+" on Bots: the Bot with the picked name and face, then its 1:1 chat. Null if either didn't happen. */
-    suspend fun createBot(title: String, avatar: String, runtime: ai.nuphos.android.data.RuntimeBinding? = null): String? {
+    suspend fun createBot(title: String, avatar: String, runtime: ai.nuphos.android.data.RuntimeBinding? = null, phoneDeviceId: String? = null): String? {
         val team = selectedTeam?.id ?: return null
         if (disposed || !hasAiAccess() || creatingBot || openingBotId != null) return null
         val workspace = workspaceRevision
@@ -477,7 +477,7 @@ class AgentStore(
                 }
             }
             val bot = newBotWaitingForChat ?: BotActions.create(token, team, title, avatar,
-                runtime?.runtimeId, runtime?.agentRuntime, runtime?.displayLabel)
+                runtime?.runtimeId, runtime?.agentRuntime, runtime?.displayLabel, phoneDeviceId)
             if (!current()) return null
             newBotWaitingForChat = bot
             BotFaces.learn(bot, avatar)
@@ -1428,17 +1428,15 @@ class AgentStore(
         return newModelSettings
     }
 
-    fun newSession(selection: RuntimeSelections.Selection? = null): ChatSession? {
+    fun newSession(selection: RuntimeSelections.Selection? = null, phoneChoice: String? = null): ChatSession? {
         if (!credentialsReady) return null
         val team = selectedTeam ?: return null
         if (selection != null && (!selection.valid || selection.teamId != team.id || selection.reselectionRequired)) return null
         val model = bindNewModelSettings(selection)
         if (model != null && !model.canStart) return null
         val session = ChatSession.fresh(token, team.id, selection?.binding, launchChats) {
-            val host = ai.nuphos.phonecontrol.PhoneControlHost
-            if (host.isRunning() && host.pairedServer(shortcutContext) == NuphosApi.baseUrl(token).trimEnd('/')) {
-                host.pairedDeviceId(shortcutContext)
-            } else null
+            if (phoneChoice != null) return@fresh phoneChoice.takeIf { it.isNotEmpty() }
+            ai.nuphos.android.data.runningPhoneId(shortcutContext, token)
         }
         session.presetPermissionMode(permissionMode)
         session.presetModelSettings(model?.initialPick.orEmpty())

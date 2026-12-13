@@ -211,3 +211,10 @@ test('new chats prefer this Android or a single online phone on desktop and iOS'
     await store.clear(userId, 'p', conn)
   }
 })
+
+test('pre-creation picker lists only phones paired to the caller', async () => {
+  const response = await app.request(`/agent/phones?teamId=${  teamId}`)
+
+  expect(response.status).toBe(200)
+  expect(await response.json()).toMatchObject({ phones: [{ deviceId: 'p', enabled: false }] })
+})

@@ -10,8 +10,8 @@ import { channelIdOf, remindUnanswered, withChannelPosts } from './channel-wake'
 import { agentMessages, getConversationBySessionId } from './db'
 import { systemSender } from './message-metadata'
 import { buildPendingUserMessage, hasPendingUserMessage, speaksInOf } from './pending-messages'
-import { requeueTurnQueue } from './session-released'
 import { noteReplyFailed, usageResetsAtOf } from './reply-failed'
+import { requeueTurnQueue } from './session-released'
 import { recordFailedFires } from './trigger-failed-runs'
 import { recordFiresRan } from './trigger-missed-runs'
 import { liveTriggerMessages } from './trigger-pending'
@@ -107,7 +107,11 @@ export async function runTurn(
     const history = await readTurnHistory(data, pending, source)
 
     if (!history) throw new Error('Target conversation no longer exists.')
-    const { messages: fresh, markRead } = await withChannelPosts(
+    const {
+      messages: fresh,
+      markRead,
+      ownerPhoneChatId,
+    } = await withChannelPosts(
       data.targetSessionId,
       data.userId,
       pending.filter((message) => !history.answered.has(message.id)),
@@ -152,6 +156,7 @@ export async function runTurn(
         // An answer keeps its own wait, with its question (#3055).
         ...(fresh.some((message) => message.answers) ? {} : { waitsOutUsage: true }),
         ...(trigger ? { trigger } : {}),
+        ...(target.avatar && target.phoneDeviceId && ownerPhoneChatId ? { ownerPhoneChatId } : {}),
         ...(phoneRule
           ? { activePhoneRule: { ruleId: phoneRule.ruleId, revision: phoneRule.revision } }
           : {}),

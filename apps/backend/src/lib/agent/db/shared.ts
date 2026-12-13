@@ -4,8 +4,8 @@ import { tokenTeamFilter } from '@/lib/identity/token-team-scope'
 import type { SessionResource } from '../session-resources'
 import type { GeneralAccess } from './access'
 import type { ArchiveChange } from './archive-log'
-import type { AgentCredentialAccess } from './credential-access'
 import type { ChannelFields } from './channels'
+import type { AgentCredentialAccess } from './credential-access'
 import type { ConversationTaskState } from '../task-state'
 import type { SettingsChange } from './settings-history'
 import type { ConversationTimelineEvent } from './timeline-events'
@@ -53,6 +53,8 @@ export type ConversationPreviewContext = {
   /** Origin of that active turn; conversation-principal writes that must come
    * from a live user (e.g. Instructions) require `user`. */
   activeTurnOrigin?: AgentSessionOrigin
+  /** The private owner chat whose verified posts woke this Bot. */
+  ownerPhoneChatId?: string
   /** A live, backend-admitted phone rule fire. */
   activePhoneRule?: PhoneRuleRun
   /** Whether that turn's client declared it can run local (Desktop) tools. */

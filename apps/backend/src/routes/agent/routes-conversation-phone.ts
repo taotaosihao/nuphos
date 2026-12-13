@@ -52,6 +52,16 @@ async function choices(conversation: AgentConversation, selected?: string) {
   return pinned ? phoneSelection(userId, selected, pinned) : { phones: [], phone: null }
 }
 
+agent.get('/phones', async (c) => {
+  if (c.get('agentRun') || c.get('cliToken') || c.get('previewConversationOwnerUserId'))
+    throw new AppError(403, 'forbidden', 'Sign in to select a phone')
+  const teamId = await resolveVerifiedTeamId(c, readTeamIdCandidate(c))
+
+  if (!teamId) throw new AppError(403, 'forbidden', 'Workspace membership is required')
+
+  return c.json(await phoneSelection(c.get('userId')))
+})
+
 agent.get(path, async (c) => {
   const conversation = await privateSession(c)
 
