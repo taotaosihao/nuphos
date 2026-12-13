@@ -6,6 +6,7 @@ import { runtimePresenceStore } from '@/lib/agent/devices/local-runtime/presence
 import { holderChannel, parseJson } from '@/lib/agent/devices/local-runtime/protocol'
 import { DeviceRuntimeSocket } from '@/lib/agent/devices/local-runtime/socket'
 import {
+  automaticPhone,
   pairedPhone,
   phoneImage,
   phoneSelection,
@@ -65,11 +66,12 @@ agent.get('/phones', async (c) => {
 agent.get(path, async (c) => {
   const conversation = await privateSession(c)
 
-  return c.json(
-    conversation
-      ? await choices(conversation, conversation.phoneDeviceId)
-      : { phones: [], phone: null },
-  )
+  if (!conversation) return c.json({ phones: [], phone: null })
+  const selection = await choices(conversation, conversation.phoneDeviceId)
+  // Report the same fallback as the turn runner without pinning it or granting preview access.
+  const automaticDeviceId = await automaticPhone(conversation, conversation.userId, selection.phones)
+
+  return c.json({ ...selection, automaticDeviceId })
 })
 
 agent.patch(path, zv('json', selectionSchema), async (c) => {
@@ -95,7 +97,9 @@ agent.patch(path, zv('json', selectionSchema), async (c) => {
           }
         : {}),
     },
-    deviceId ? { $set: { phoneDeviceId: deviceId } } : { $unset: { phoneDeviceId: '' } },
+    deviceId
+      ? { $set: { phoneDeviceId: deviceId }, $unset: { phoneDisabled: '' } }
+      : { $set: { phoneDisabled: true }, $unset: { phoneDeviceId: '' } },
   )
 
   if (!updated.matchedCount)
@@ -105,9 +109,12 @@ agent.patch(path, zv('json', selectionSchema), async (c) => {
       'Enable the phone between turns in a private conversation',
     )
 
-  if (!deviceId && conversation.phoneDeviceId) {
+  const previous =
+    conversation.phoneDeviceId ?? conversation.claudeCodePreviewContext?.activePhoneId
+
+  if (!deviceId && previous) {
     await tunnelBus().publish(
-      holderChannel(userId, conversation.phoneDeviceId),
+      holderChannel(userId, previous),
       JSON.stringify({ t: 'revoke-actor', actorId: userId, teamId, phoneSession: sessionId }),
     )
   }

@@ -23,12 +23,34 @@ export function withPhoneContext(
   context: string | undefined,
   conversation: AgentConversation | null | undefined,
   actorId: string,
+  fallbackPhoneId?: string,
 ) {
-  if (!conversation?.phoneDeviceId || !privatePhoneSession(conversation, actorId)) return context
+  const deviceId = conversation?.phoneDeviceId ?? fallbackPhoneId
+
+  if (!deviceId || !conversation || !privatePhoneSession(conversation, actorId)) return context
   const note =
-    'The owner selected an Android phone for this conversation. For requests about that phone, use nuphos-tools.local_phone and omit device. Use tool="battery" for charge level and charging state. Do not use ADB, shell commands or credential discovery to access it.'
+    'An Android phone is available for this turn. For requests about that phone, use nuphos-tools.local_phone and omit device. Use tool="battery" for charge level and charging state. Do not use ADB, shell commands or credential discovery to access it.'
 
   return context ? `${context}\n\n${note}` : note
+}
+
+export async function automaticPhone(
+  session: AgentConversation | null | undefined,
+  userId: string,
+  available?: { deviceId: string; state: string }[],
+): Promise<string | undefined> {
+  if (
+    !session ||
+    session.phoneDeviceId ||
+    session.phoneDisabled ||
+    session.phoneRuleId ||
+    !privatePhoneSession(session, userId)
+  )
+    return
+  const phones = available ?? (await phoneSelection(userId).catch(() => ({ phones: [] }))).phones
+  const online = phones.filter((phone) => phone.state === 'online')
+
+  return online.length === 1 ? online[0]?.deviceId : undefined
 }
 
 export function pairedPhone(device: AgentDevice | null, userId: string) {

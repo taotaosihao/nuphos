@@ -156,7 +156,7 @@ export async function runTurn(
         // An answer keeps its own wait, with its question (#3055).
         ...(fresh.some((message) => message.answers) ? {} : { waitsOutUsage: true }),
         ...(trigger ? { trigger } : {}),
-        ...(target.avatar && target.phoneDeviceId && ownerPhoneChatId ? { ownerPhoneChatId } : {}),
+        ...(target.avatar && ownerPhoneChatId ? { ownerPhoneChatId } : {}),
         ...(phoneRule
           ? { activePhoneRule: { ruleId: phoneRule.ruleId, revision: phoneRule.revision } }
           : {}),

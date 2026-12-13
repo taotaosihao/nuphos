@@ -26,7 +26,8 @@ import { assertTriggerCreationQuota } from './trigger-service/quota'
 import { parseTriggerId } from './trigger-service/shared'
 import { rollbackTriggerUpdate } from './trigger-service/update-rollback'
 
-import type { AgentTrigger, PhoneEventCondition, PhoneTriggerBinding } from './trigger-db-types'
+import type { PhoneEventCondition } from './phone-event-types'
+import type { AgentTrigger, PhoneTriggerBinding } from './trigger-db-types'
 import type { ClientSession } from 'mongodb'
 
 type PhoneRuleCondition =

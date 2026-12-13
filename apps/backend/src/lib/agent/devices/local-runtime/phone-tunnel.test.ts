@@ -208,6 +208,7 @@ test('only authenticated phone tunnels subscribe and forward bounded event metad
   const presence = createMemoryPresenceStore()
   const events: unknown[] = []
   const frames: BackendFrame[] = []
+  const display = { type: 'display', state: 'unlock' } as const
   let packages = ['test.app']
   const attach = (kind?: 'phone') =>
     attachRuntimeTunnel(
@@ -227,12 +228,13 @@ test('only authenticated phone tunnels subscribe and forward bounded event metad
         presence,
         isMember: () => Promise.resolve(true),
         phoneEventSubscriptions: () =>
-          Promise.resolve({ charging: [true], notificationPackages: packages }),
+          Promise.resolve({ charging: [true], notificationPackages: packages, events: [display] }),
         dispatchPhoneEvent: (owner, device, event) =>
           Promise.resolve(events.push({ owner, device, event })),
       },
     )
   const event = { type: 'notification', id: 'id-1', packageName: 'test.app' }
+  const unlocked = { ...display, id: 'id-2' }
 
   for (const kind of [undefined, 'phone'] as const) {
     const tunnel = await attach(kind)
@@ -246,18 +248,22 @@ test('only authenticated phone tunnels subscribe and forward bounded event metad
       await Bun.sleep(5)
       emit({ ...event, text: 'must never cross the tunnel' })
       emit(event)
+      emit(unlocked)
       if (!kind) {
         expect(events).toEqual([])
         expect(frames).toEqual([])
         continue
       }
-      expect(events).toEqual([{ owner: 'owner', device: 'p', event }])
+      expect(events).toEqual([
+        { owner: 'owner', device: 'p', event },
+        { owner: 'owner', device: 'p', event: unlocked },
+      ])
       packages = []
       await bus.publish(holderChannel('owner', 'p'), JSON.stringify({ t: 'phone_rules_changed' }))
       await Bun.sleep(5)
       expect(frames).toEqual([
-        { t: 'phone_rules', rules: { charging: [true], notificationPackages: ['test.app'] } },
-        { t: 'phone_rules', rules: { charging: [true], notificationPackages: [] } },
+        { t: 'phone_rules', rules: { charging: [true], notificationPackages: ['test.app'], events: [display] } },
+        { t: 'phone_rules', rules: { charging: [true], notificationPackages: [], events: [display] } },
       ])
     } finally {
       tunnel.closed()

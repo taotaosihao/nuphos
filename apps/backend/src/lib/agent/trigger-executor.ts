@@ -81,17 +81,41 @@ export async function fireTrigger(
   return { sessionId: target.sessionId, run }
 }
 
+function phoneRuleReason(condition: NonNullable<AgentTrigger['phone']>['event']): string {
+  switch (condition?.type) {
+    case undefined:
+      return 'This phone rule ran on its schedule.'
+    case 'notification':
+      return `Android reported a new notification from ${condition.packageName}.`
+    case 'charging':
+      return condition.charging ? 'The phone started charging.' : 'The phone stopped charging.'
+    case 'wifi':
+      return condition.connected ? 'The phone connected to Wi-Fi.' : 'The phone disconnected from Wi-Fi.'
+    case 'bluetooth':
+      return condition.connected ? 'A Bluetooth device connected.' : 'A Bluetooth device disconnected.'
+    case 'headset':
+      return condition.plugged ? 'A wired headset was plugged in.' : 'A wired headset was unplugged.'
+    case 'battery': {
+      const direction = { below: 'downward', above: 'upward' }[condition.direction]
+
+      return `The phone battery crossed the ${String(condition.percent)}% threshold ${direction}.`
+    }
+    case 'display':
+      return {
+        on: 'The phone screen turned on.',
+        off: 'The phone screen turned off.',
+        unlock: 'The phone was unlocked.',
+      }[condition.state]
+    case 'app_open':
+      return `Android opened ${condition.packageName} on the phone screen.`
+    case 'geofence':
+      return condition.entering ? 'The phone entered the configured area.' : 'The phone left the configured area.'
+  }
+}
+
 function phoneRulePrompt(trigger: AgentTrigger): string {
-  const condition = trigger.phone?.event
-  let reason = 'This phone rule ran on its schedule.'
-
-  if (condition?.type === 'notification')
-    reason = `Android reported a new notification from ${condition.packageName}.`
-  if (condition?.type === 'charging')
-    reason = condition.charging ? 'The phone started charging.' : 'The phone stopped charging.'
-
   return [
-    reason,
+    phoneRuleReason(trigger.phone?.event),
     'Use local_phone on this Task’s configured phone. Use a verified virtual screen for unattended UI actions, and wait for on-phone confirmation when a tool requires it.',
     trigger.messageTemplate,
   ].join('\n\n')

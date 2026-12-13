@@ -1,16 +1,13 @@
 import type { AgentCredentialAccess } from './db'
-import type { ComposioTriggerConfig, ComposioTriggerEvent } from '@/lib/composio-triggers'
+import type { PhoneEventCondition } from './phone-event-types'
 import type { TriggerCredentialMode } from './trigger-credential-access'
 import type { PayloadFilter } from './trigger-payload-filter'
+import type { ComposioTriggerConfig, ComposioTriggerEvent } from '@/lib/composio-triggers'
 import type { ObjectId } from 'mongodb'
 
 export const TRIGGER_TYPES = ['cron', 'webhook', 'composio'] as const
 
 export type TriggerType = (typeof TRIGGER_TYPES)[number]
-
-export type PhoneEventCondition =
-  | { type: 'notification'; packageName: string; cooldownSeconds: number }
-  | { type: 'charging'; charging: boolean }
 
 export type PhoneRuleRun = { ruleId: string; revision: number }
 

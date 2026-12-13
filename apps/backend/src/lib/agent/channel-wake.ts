@@ -56,7 +56,8 @@ export async function steerRunningTurn(
   metadata: MessageMetadata,
 ) {
   // Queue a bound Bot's notices so every turn checks the sending chat and its posts.
-  if (agent.avatar && agent.phoneDeviceId) return false
+  if (agent.avatar && (agent.phoneDeviceId || agent.claudeCodePreviewContext?.activePhoneId))
+    return false
   // Lazy so importing this does not pull in the runtime graph.
   const [{ addRunChannels, getActiveAgentRunForSession }, { steerConversationRuntime }] =
     await Promise.all([

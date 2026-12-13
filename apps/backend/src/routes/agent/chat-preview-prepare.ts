@@ -11,7 +11,7 @@ import {
 } from '@/lib/agent/db'
 import { turnLanguage } from '@/lib/agent/db/ancestor-user-texts'
 import { isBot } from '@/lib/agent/db/read-state'
-import { withPhoneContext } from '@/lib/agent/devices/phone'
+import { automaticPhone, withPhoneContext } from '@/lib/agent/devices/phone'
 import {
   attributionHeader,
   parseMessageMetadata,
@@ -134,12 +134,14 @@ export function resumeMessage(resume: PreviewChatTurnArgs['resume']): string | n
 export async function persistPreviewTurnContext(
   args: PreviewChatTurnArgs,
   requestId: string,
+  activePhoneId?: string,
 ): Promise<void> {
   if (args.humanTurn && args.decisionReplyTo)
     await resolveInputRequest(args.sessionId, args.userId, args.decisionReplyTo)
   try {
     await setConversationPreviewContext(args.sessionId, args.teamId, {
       activeTurnKey: requestId,
+      ...(activePhoneId ? { activePhoneId } : {}),
       activeTurnOrigin: args.origin,
       ...(args.ownerPhoneChatId ? { ownerPhoneChatId: args.ownerPhoneChatId } : {}),
       ...(args.activePhoneRule ? { activePhoneRule: args.activePhoneRule } : {}),
@@ -185,9 +187,13 @@ export async function preparePreviewTurn(
   const { sessionId, userId, teamId } = args
   const actorUserId = args.actorUserId ?? userId
   const userTexts = getUserMessageTexts(args.messages)
+  const conversation = await getConversationBySessionId(sessionId).catch(() => null)
+  const phoneSession = args.humanTurn || args.ownerPhoneChatId ? conversation : null
+  const phoneId = await automaticPhone(phoneSession, actorUserId)
 
-  await persistPreviewTurnContext(args, requestId)
-  const [memory, systemPrompt, compactionSummary, drained, toolsVersion, conversation, language] =
+  await persistPreviewTurnContext(args, requestId, phoneId)
+
+  const [memory, systemPrompt, compactionSummary, drained, toolsVersion, language] =
     await Promise.all([
       resolvePreviewTurnMemory({
         sessionId,
@@ -221,7 +227,6 @@ export async function preparePreviewTurn(
         teamId,
         sessionId,
       }),
-      getConversationBySessionId(sessionId).catch(() => null),
       turnLanguage(sessionId, userTexts, args.locale),
     ])
   // A channel that syncs its thread into the transcript may already hold a queued message.
@@ -235,14 +240,11 @@ export async function preparePreviewTurn(
         inputs.flatMap((m) => m.parts),
         { teamId, userId: actorUserId, sessionId },
       )
-  const phoneSession = args.humanTurn || args.ownerPhoneChatId ? conversation : null
+  const context = withPhoneContext(args.turnContext, phoneSession, actorUserId, phoneId)
   const { lead, text } = turnPrompt({
     resume: resumeMessage(args.resume),
     inputs,
-    turnContext: await withPageContext(
-      withPhoneContext(args.turnContext, phoneSession, actorUserId),
-      { ...args, provider: args.endpoint.provider },
-    ),
+    turnContext: await withPageContext(context, { ...args, provider: args.endpoint.provider }),
     carried: carried.length > 0 ? renderInjectedUserMessages(carried) : '',
     language,
   })

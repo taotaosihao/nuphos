@@ -216,6 +216,11 @@ test('the phone rejects missing targets before dispatch and cannot read arbitrar
 
   for (const args of [
     { tool: 'file_read', arguments: { path: '/private' } },
+    { tool: 'file_list', arguments: { path: 'a/../b' } },
+    { tool: 'file_list', arguments: { offset: -1 } },
+    { tool: 'file_read', arguments: { path: 'content://provider/id' } },
+    { tool: 'file_write', arguments: { path: 'a\\b', text: 'x' } },
+    { tool: 'file_write', arguments: { path: 'a', name: 'b', text: 'x' } },
     { tool: 'file_write', arguments: { text: 'x' } },
     { tool: 'notification_read' },
     { tool: 'notification_reply', arguments: { package: 'a', text: 'ok' } },
@@ -270,6 +275,9 @@ test('only the current enabled rule can use an automation stream on its dedicate
   expect((await fixture({}, false).handler(read)).isError).toBe(true)
   expect((await handler(read)).isError).toBeFalsy()
   expect(calls).toMatchObject([{ purpose: 'phoneAutomation', frame: { tool: 'file_read' } }])
+  expect(
+    (await handler({ ...read, tool: 'share_to_app', arguments: { text: 'test' } })).isError,
+  ).toBe(true)
   turn.activePhoneRule.revision = 1
   expect((await handler(read)).isError).toBe(true)
   expect(calls).toHaveLength(1)
@@ -309,4 +317,41 @@ test('a bound Bot uses the normal phone tunnel only while its owner chat stays p
   conversation.public = true
   expect((await read()).isError).toBe(true)
   expect(calls).toHaveLength(1)
+})
+
+test('private chats and private owner Bot chats fall back to the sole online phone when unset', async () => {
+  conversation.phoneDeviceId = undefined
+  conversation.claudeCodePreviewContext!.activePhoneId = 'android'
+  const { handler, calls } = fixture()
+
+  expect((await handler({ tool: 'screen_read' })).isError).not.toBe(true)
+
+  conversation.avatar = '07-ada'
+  conversation.claudeCodePreviewContext = {
+    activeTurnKey: 'now',
+    activeTurnOrigin: 'trigger',
+    ownerPhoneChatId: 'direct',
+    activePhoneId: 'android',
+  }
+  direct = { ...conversation, sessionId: 'direct', kind: 'channel', agentSessionIds: ['s'] }
+  expect((await handler({ tool: 'screen_read' })).isError).not.toBe(true)
+  expect(calls).toHaveLength(2)
+  conversation.phoneDisabled = true
+  expect((await handler({ tool: 'screen_read' })).isError).toBe(true)
+  expect(calls).toHaveLength(2)
+})
+
+test('folder tools forward relative paths without recording them in audit', async () => {
+  const { handler, calls, audit } = fixture({ entries: [] })
+  const path = '笔记/a.txt'
+  const commands = [
+    { tool: 'file_list', arguments: {} },
+    { tool: 'file_list', arguments: { path: '笔记', offset: 50 } },
+    { tool: 'file_read', arguments: { path } },
+    { tool: 'file_write', arguments: { path, text: 'new' } },
+  ]
+
+  for (const command of commands) expect((await handler(command)).isError).not.toBe(true)
+  expect(calls).toMatchObject(commands.map((frame) => ({ frame })))
+  expect(JSON.stringify(audit)).not.toContain(path)
 })

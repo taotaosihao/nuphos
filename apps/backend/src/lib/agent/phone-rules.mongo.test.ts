@@ -184,5 +184,30 @@ describe.skipIf(!process.env.TEST_MONGODB_URI)('phone rule admission', () => {
     expect(history).toMatchObject({ phoneRuleId: rule.id, generalAccess: 'none' })
     expect(history?.phoneDeviceId).toBeUndefined()
     expect(await activePhoneRule({ ...binding, revision: 3 })).toBe(false)
+
+    // A Wi-Fi rule gets its own private Task and only the selected SSID can wake it.
+    const wifi = { type: 'wifi', connected: true, ssid: 'Test wifi' } as const
+
+    rule = await createPhoneRule(owner, {
+      deviceId,
+      name: 'Wi-Fi test',
+      instructions: 'Report the connection.',
+      condition: wifi,
+    })
+    expect(rule.sessionId).not.toBe(binding.sessionId)
+    expect(await phoneEventSubscriptions(owner.userId, deviceId)).toEqual({
+      notificationPackages: [],
+      charging: [],
+      events: [wifi],
+    })
+    await dispatchPhoneEvent(owner.userId, deviceId, { ...wifi, id: 'other', ssid: 'Other' })
+    expect(await queue()).toHaveLength(0)
+    await dispatchPhoneEvent(owner.userId, deviceId, { ...wifi, id: 'joined' })
+    expect(await queue()).toHaveLength(1)
+    await startQueuedTurn(owner.userId, rule.sessionId)
+    expect(started[1]).toMatchObject({
+      sessionId: rule.sessionId,
+      activePhoneRule: { ruleId: rule.id, revision: 1 },
+    })
   })
 })

@@ -55,6 +55,8 @@ export type ConversationPreviewContext = {
   activeTurnOrigin?: AgentSessionOrigin
   /** The private owner chat whose verified posts woke this Bot. */
   ownerPhoneChatId?: string
+  /** Automatic target stays fixed for every tool call in this turn. */
+  activePhoneId?: string
   /** A live, backend-admitted phone rule fire. */
   activePhoneRule?: PhoneRuleRun
   /** Whether that turn's client declared it can run local (Desktop) tools. */
@@ -123,6 +125,7 @@ export type AgentConversation = ConversationTaskState & {
   // Native Mongo parent reference. Legacy vendor fields stay stored but unused.
   conversationTraceParent?: string
   phoneDeviceId?: string
+  phoneDisabled?: boolean
   /** The phone rule this private Task was created for. */
   phoneRuleId?: string
   credentialAccess?: AgentCredentialAccess

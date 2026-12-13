@@ -94,7 +94,9 @@ test('one paired phone starts off, independently of the computer grant', async (
   session.phoneDeviceId = 'old'
   expect(await (await app.request(path)).json()).toMatchObject({ phone: { enabled: false } })
   expect((await change(null)).status).toBe(200)
-  expect(updates[1]).toMatchObject({ update: { $unset: { phoneDeviceId: '' } } })
+  expect(updates[1]).toMatchObject({
+    update: { $set: { phoneDisabled: true }, $unset: { phoneDeviceId: '' } },
+  })
 })
 
 test('a participant makes phone selection unavailable', async () => {
@@ -188,7 +190,7 @@ test('preview opens only the selected private virtual screen and never falls bac
 })
 
 test('new chats prefer this Android or a single online phone on desktop and iOS', async () => {
-  const { initialPhoneForChat } = await import('@/lib/agent/devices/phone')
+  const { automaticPhone, initialPhoneForChat } = await import('@/lib/agent/devices/phone')
   const store = runtimePresenceStore()
   const conn = 'new-chat'
 
@@ -207,13 +209,35 @@ test('new chats prefer this Android or a single online phone on desktop and iOS'
     expect(await initialPhoneForChat(userId, 'desktop')).toBeUndefined()
     expect(await initialPhoneForChat(userId, 'android', 'p')).toBe('p')
     expect(await initialPhoneForChat(userId, 'android', 'second')).toBeUndefined()
+    expect(await automaticPhone(session, userId)).toBe('p')
+    const selection = async () => (await app.request(path)).json() as Promise<{ automaticDeviceId?: string }>
+
+    expect((await selection()).automaticDeviceId).toBe('p')
+    expect(updates).toHaveLength(0)
+    session.phoneDisabled = true
+    expect((await selection()).automaticDeviceId).toBeUndefined()
+    delete session.phoneDisabled
+    session.phoneDeviceId = 'second'
+    expect((await selection()).automaticDeviceId).toBeUndefined()
+    delete session.phoneDeviceId
+    expect(await automaticPhone({ ...session, phoneDisabled: true }, userId)).toBeUndefined()
+    expect(await automaticPhone({ ...session, phoneDeviceId: 'second' }, userId)).toBeUndefined()
+    expect(await automaticPhone({ ...session, participantIds: ['guest'] }, userId)).toBeUndefined()
+    await store.claim(userId, 'second', conn, {
+      conn,
+      seenAt: Date.now(),
+      status: { localPhone: true, agents: {} },
+    })
+    expect(await automaticPhone(session, userId)).toBeUndefined()
+    expect((await selection()).automaticDeviceId).toBeUndefined()
   } finally {
+    await store.clear(userId, 'second', conn)
     await store.clear(userId, 'p', conn)
   }
 })
 
 test('pre-creation picker lists only phones paired to the caller', async () => {
-  const response = await app.request(`/agent/phones?teamId=${  teamId}`)
+  const response = await app.request(`/agent/phones?teamId=${teamId}`)
 
   expect(response.status).toBe(200)
   expect(await response.json()).toMatchObject({ phones: [{ deviceId: 'p', enabled: false }] })

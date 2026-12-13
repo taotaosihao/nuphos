@@ -1,8 +1,8 @@
 import type { BoxMetrics } from '../metrics-schema'
 import type { TunnelBus } from './bus'
-import type { PhoneEvent, PhoneSubscriptions } from './control-frames'
 import type { LocalRuntimePresenceStore } from './presence'
 import type { BackendFrame, LocalRuntimeStatus } from './protocol'
+import type { PhoneEvent, PhoneSubscriptions } from '../../phone-event-types'
 import type { RequestOrigin } from '@/lib/request-origin'
 
 export type TunnelConnection = {

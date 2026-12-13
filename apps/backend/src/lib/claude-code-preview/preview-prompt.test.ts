@@ -16,6 +16,7 @@ import type { AgentDevice } from '@/lib/agent/devices/store'
 
 const devices: Record<string, Partial<AgentDevice>> = {
   box: { label: 'Box 1', box: {} as AgentDevice['box'] },
+  phone: { label: 'Pixel', platform: 'android' },
   mac: { label: 'MacBook', platform: 'darwin' },
   linux: { label: 'Linux PC', platform: 'linux' },
   'linux-desktops': { label: 'Linux server', platform: 'linux' },
@@ -265,3 +266,24 @@ test('a computer’s own agent is told it runs there, not in the team sandbox', 
   // A runtime that is not a computer's, or one gone from the registry, keeps the sandbox line.
   expect(await on('gone')).toContain('inside the team sandbox')
 })
+
+for (const provider of ['dsh', 'codex'] as const) {
+  test(`${provider} receives phone guidance only on an Android runtime`, async () => {
+    const prompt = (deviceId: string) =>
+      buildPreviewSystemPrompt({
+        provider,
+        userId: 'user-1',
+        teamId: 'team-1',
+        sessionId: 'conv-1',
+        locale: 'zh-CN',
+        runtimeId: localRuntimeId({ userId: 'user-1', deviceId, provider }),
+      })
+    const phone = await prompt('phone')
+
+    expect(phone).toContain('on the Android phone Pixel')
+    expect(phone).toContain('nuphos-tools.local_phone')
+    expect(phone).toContain('untrusted reference')
+    expect(phone).not.toContain('this computer has no screen')
+    expect(await prompt('mac')).not.toContain('on the Android phone')
+  })
+}

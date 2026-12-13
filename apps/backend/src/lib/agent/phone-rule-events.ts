@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 
+import { ObjectId } from 'mongodb'
+
 import { withTransaction } from '@/lib/db'
 import { AppError } from '@/lib/errors'
 import { logError } from '@/lib/observability'
@@ -9,9 +11,14 @@ import { fireTrigger } from './trigger-executor'
 import { TRIGGER_PAUSED } from './trigger-executor-authorization'
 import { isDuplicateKeyError } from './trigger-service/shared'
 
-import type { PhoneEvent, PhoneSubscriptions } from './devices/local-runtime/control-frames'
-import type { AgentTrigger, PhoneEventCondition } from './trigger-db-types'
-import type { ObjectId } from 'mongodb'
+import type {
+  PhoneEvent,
+  PhoneEventCondition,
+  PhoneEventSubscription,
+  PhoneSubscriptions,
+} from './phone-event-types'
+import type { AgentTrigger } from './trigger-db-types'
+import type { Filter } from 'mongodb'
 
 type EventRule = AgentTrigger & { _id: ObjectId; phone: { event: PhoneEventCondition } }
 
@@ -28,21 +35,80 @@ export async function phoneEventSubscriptions(
   deviceId: string,
 ): Promise<PhoneSubscriptions> {
   const rules = await agentTriggers()
-    .find(eventRules(userId, deviceId), { projection: { 'phone.event': 1 } })
+    .find(eventRules(userId, deviceId), { projection: { 'phone.event': 1, configRevision: 1 } })
     .toArray()
+
+  return phoneEventSelectors(rules)
+}
+
+export function phoneEventSelectors(
+  rules: Pick<AgentTrigger, '_id' | 'phone' | 'configRevision'>[],
+): PhoneSubscriptions {
   const packages = new Set<string>()
   const charging = new Set<boolean>()
+  const events = new Map<string, PhoneEventSubscription>()
 
   for (const rule of rules) {
     const event = rule.phone?.event
 
-    if (event?.type === 'notification') packages.add(event.packageName)
-    if (event?.type === 'charging') charging.add(event.charging)
+    if (!event) continue
+    if (event.type === 'notification') {
+      packages.add(event.packageName)
+    } else if (event.type === 'charging') {
+      charging.add(event.charging)
+    } else if (event.type === 'geofence') {
+      if (!rule._id || !rule.configRevision) continue
+      const ruleId = rule._id.toHexString()
+
+      events.set(ruleId, { ...event, ruleId, revision: rule.configRevision })
+    } else {
+      events.set(JSON.stringify(event), event)
+    }
   }
 
   return {
     notificationPackages: [...packages].sort((a, b) => a.localeCompare(b)),
     charging: [...charging].sort((a, b) => Number(a) - Number(b)),
+    ...(events.size > 0 && { events: [...events.values()] }),
+  }
+}
+
+function anyOrNamed(field: string, value: string | undefined) {
+  const any = { [field]: { $exists: false } }
+
+  return value === undefined ? any : { $or: [any, { [field]: value }] }
+}
+
+export function phoneEventRuleSelector(event: PhoneEvent): Filter<AgentTrigger> {
+  const type = { 'phone.event.type': event.type }
+
+  switch (event.type) {
+    case 'notification':
+    case 'app_open':
+      return { ...type, 'phone.event.packageName': event.packageName }
+    case 'charging':
+      return { ...type, 'phone.event.charging': event.charging }
+    case 'wifi':
+      return { ...type, 'phone.event.connected': event.connected, ...anyOrNamed('phone.event.ssid', event.ssid) }
+    case 'bluetooth':
+      return {
+        ...type,
+        'phone.event.connected': event.connected,
+        ...anyOrNamed('phone.event.deviceName', event.deviceName),
+      }
+    case 'headset':
+      return { ...type, 'phone.event.plugged': event.plugged }
+    case 'battery':
+      return { ...type, 'phone.event.percent': event.percent, 'phone.event.direction': event.direction }
+    case 'display':
+      return { ...type, 'phone.event.state': event.state }
+    case 'geofence':
+      return {
+        ...type,
+        _id: new ObjectId(event.ruleId),
+        configRevision: event.revision,
+        'phone.event.entering': event.entering,
+      }
   }
 }
 
@@ -52,13 +118,7 @@ export async function dispatchPhoneEvent(
   event: PhoneEvent,
 ): Promise<void> {
   const rules = await agentTriggers()
-    .find<EventRule>({
-      ...eventRules(userId, deviceId),
-      'phone.event.type': event.type,
-      ...(event.type === 'notification'
-        ? { 'phone.event.packageName': event.packageName }
-        : { 'phone.event.charging': event.charging }),
-    })
+    .find<EventRule>({ ...eventRules(userId, deviceId), ...phoneEventRuleSelector(event) })
     .toArray()
 
   const fireId = createHash('sha256').update(deviceId).update('\0').update(event.id).digest('hex')

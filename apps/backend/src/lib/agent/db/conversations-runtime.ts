@@ -32,6 +32,7 @@ export async function clearConversationPreviewTurn(
         'claudeCodePreviewContext.activeTurnKey': '',
         'claudeCodePreviewContext.activeTurnOrigin': '',
         'claudeCodePreviewContext.ownerPhoneChatId': '',
+        'claudeCodePreviewContext.activePhoneId': '',
         'claudeCodePreviewContext.activePhoneRule': '',
         'claudeCodePreviewContext.activeHumanUserId': '',
       },

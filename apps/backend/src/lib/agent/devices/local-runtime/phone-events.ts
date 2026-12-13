@@ -1,8 +1,8 @@
 import { logEvent } from '@/lib/observability'
 
-import type { PhoneEvent, PhoneSubscriptions } from './control-frames'
 import type { TunnelHolderDeps } from './holder-types'
 import type { LocalRuntimeStatus } from './protocol'
+import type { PhoneEvent, PhoneSubscriptions } from '../../phone-event-types'
 
 export function phoneEvents(
   userId: string,

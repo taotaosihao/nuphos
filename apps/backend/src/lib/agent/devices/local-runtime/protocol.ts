@@ -1,12 +1,13 @@
 import { z } from 'zod'
 
+import { phoneEvent } from '../../phone-event-types'
 import { boxMetricsSchema } from '../metrics-schema'
 
-import { droppedFrame, phoneEvent, phoneStatus } from './control-frames'
+import { droppedFrame, phoneStatus } from './control-frames'
 import { localUsageSchema } from './usage-schema'
 
-import type { PhoneSubscriptions } from './control-frames'
 import type { TunnelPurpose } from './tunnel-purpose'
+import type { PhoneSubscriptions } from '../../phone-event-types'
 
 export type { TunnelPurpose }
 

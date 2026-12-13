@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { phoneEventConditions } from '@/lib/agent/phone-event-types'
 import {
   createPhoneRule,
   deletePhoneRule,
@@ -24,19 +25,7 @@ const condition = z.discriminatedUnion('type', [
       timeZone: z.string().trim().max(100).refine(isValidTimeZone).default(CRON_TIME_ZONE),
     })
     .strict(),
-  z
-    .object({
-      type: z.literal('notification'),
-      packageName: z
-        .string()
-        .trim()
-        .min(1)
-        .max(255)
-        .regex(/^[a-zA-Z]\w*(?:\.[a-zA-Z]\w*)+$/u),
-      cooldownSeconds: z.number().int().min(1).max(86400).default(60),
-    })
-    .strict(),
-  z.object({ type: z.literal('charging'), charging: z.boolean() }).strict(),
+  ...phoneEventConditions,
 ])
 const createPhoneRuleInput = z
   .object({
