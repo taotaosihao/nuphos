@@ -51,9 +51,12 @@ data class RuntimeDevice(val id: String, val label: String, val online: Boolean,
 /** Only display fields are retained. No host address, account or Box credentials. */
 fun decodeRuntimeDevices(value: JsonObject): List<RuntimeDevice> {
     val devices = value["devices"] as? JsonArray ?: throw NuphosApi.Failure.InvalidResponse
-    return devices.map { entry ->
+    return devices.mapNotNull { entry ->
         val obj = entry as? JsonObject ?: throw NuphosApi.Failure.InvalidResponse
         fun text(key: String) = (obj[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        // A control tunnel has its own ID but cannot host agents. The Android runtime
+        // on the same phone is a separate device without this kind.
+        if (text("kind") == "phone") return@mapNotNull null
         val id = text("deviceId")?.takeIf { it.isNotBlank() && it.length <= 200 } ?: throw NuphosApi.Failure.InvalidResponse
         val online = (obj["online"] as? JsonPrimitive)?.booleanOrNull == true
         val status = text("metricsStatus") ?: "unavailable"

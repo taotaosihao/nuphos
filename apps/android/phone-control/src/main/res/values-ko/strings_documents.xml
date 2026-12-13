@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_create_title">이 파일을 만들까요?</string>
+    <string name="file_create_details">%1$s\n\n다음 텍스트로 파일을 만듭니다(%2$d바이트).\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\n바이너리 파일을 만듭니다(%2$d바이트).\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">이 폴더를 만들까요?</string>
+    <string name="file_move_title">이 항목을 이동할까요?</string>
+    <string name="file_move_details">원본 %1$s\n\n대상 %2$s</string>
+    <string name="file_delete_title">이 항목을 영구적으로 삭제할까요?</string>
+    <string name="file_delete_folder_details">%1$s\n\n폴더 안의 모든 항목도 영구적으로 삭제됩니다.</string>
+    <string name="file_zip_create_title">이 ZIP 파일을 만들까요?</string>
+    <string name="file_zip_create_details">ZIP 파일 %1$s\n\n압축할 항목\n%2$s</string>
+    <string name="file_zip_extract_title">이 ZIP 파일의 압축을 풀까요?</string>
+    <string name="file_zip_extract_details">ZIP 파일 %1$s\n\n새 폴더 %2$s에 압축을 풉니다.</string>
+</resources>

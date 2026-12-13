@@ -1,0 +1,20 @@
+<resources>
+    <string name="zenmux_key">Clave de gestión de ZenMux (opcional)</string>
+    <string name="zenmux_usage">Uso de ZenMux · Editar clave</string>
+    <string name="zenmux_help">Solo para consultar el uso de la suscripción. Se cifra en este teléfono y solo se envía a zenmux.dev. Puedes omitirla.</string>
+    <string name="zenmux_invalid">Comprueba la clave de gestión de ZenMux.</string>
+    <string name="zenmux_hours">5 horas</string>
+    <string name="zenmux_week">7 días</string>
+    <string name="zenmux_left">Quedan %1$s Flows</string>
+    <string name="zenmux_reset">Reinicio %1$s</string>
+    <string name="zenmux_limit">Demasiadas solicitudes. Inténtalo más tarde.</string>
+    <string name="zenmux_models">Modelos ZenMux</string>
+    <string name="zenmux_search">Buscar modelo, ID o proveedor</string>
+    <string name="zenmux_catalog_note">Elige hasta 32 modelos de texto según tu plan. El primero será el predeterminado.</string>
+    <string name="zenmux_new_sessions">Se aplicará a las nuevas sesiones de DSH.</string>
+    <string name="zenmux_draft">Se rellenará al iniciar sesión en ZenMux.</string>
+    <string name="zenmux_default">Predeterminado</string>
+    <string name="zenmux_manual">ID de modelos (editables, separados por comas)</string>
+    <string name="zenmux_custom">ID manual</string>
+    <string name="zenmux_custom_error">Comprueba el formato, los duplicados y el límite de 32 modelos.</string>
+</resources>

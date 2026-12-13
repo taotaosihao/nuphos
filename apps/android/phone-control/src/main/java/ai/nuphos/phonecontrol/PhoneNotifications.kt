@@ -98,6 +98,24 @@ class PhoneNotifications : NotificationListenerService() {
             return try {
                 when (tool) {
                     "notification_read" -> active.read(app)
+                    "notification_open", "notification_dismiss" -> {
+                        val key = args.getString("key")
+                        fun current() = active.getActiveNotifications(arrayOf(key))?.singleOrNull {
+                            it.key == key && active.matches(it, app)
+                        }
+                        val item = current() ?: return failure("stale_notification")
+                        val open = tool == "notification_open"
+                        if (!open && !item.isClearable) return failure("not_clearable")
+                        val intent = item.notification.contentIntent
+                        if (open && (intent == null || intent.creatorPackage != app)) return failure("not_openable")
+                        val title = if (open) R.string.extra_open_notification else R.string.extra_dismiss_notification
+                        if (!confirmPhoneAction(service, service.getString(title), "$app\n${item.title()}")) return failure("cancelled")
+                        val verified = current()
+                        if (listener !== active || verified?.postTime != item.postTime ||
+                            verified.notification.contentIntent != intent) return failure("stale_notification")
+                        if (open) intent!!.send() else active.cancelNotification(key)
+                        JSONObject().put("submitted", true)
+                    }
                     "notification_reply" -> active.reply(service, app, args)
                     else -> failure("unsupported_tool")
                 }

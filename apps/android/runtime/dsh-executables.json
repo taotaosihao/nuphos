@@ -1,0 +1,35 @@
+{
+  "abi": "arm64-v8a",
+  "executables": [
+    {
+      "name": "libdshnode.so",
+      "component": "dsh",
+      "version": "24.22.1",
+      "source": {
+        "type": "local",
+        "from": "DSH-Android native/prebuilt.sh"
+      },
+      "sha256": "d24ea324f6b02c04cf50956c300b405f407ce966fa6b01188df189e332a314f9"
+    },
+    {
+      "name": "libnode.so",
+      "component": "dsh",
+      "version": "24.22.1",
+      "source": {
+        "type": "local",
+        "from": "DSH-Android native/prebuilt.sh"
+      },
+      "sha256": "8d440bc2d34b852d7386db11c1fb2c534aba7d1024737e8fdd671f00aa308bc1"
+    },
+    {
+      "name": "libdsh_flock.so",
+      "component": "dsh",
+      "version": "24.22.1",
+      "source": {
+        "type": "local",
+        "from": "DSH-Android native/prebuilt.sh"
+      },
+      "sha256": "08a75e4f6f159b38af94e9b0982991a2fb128ee6298361ebb1dccf4eb4392d5f"
+    }
+  ]
+}

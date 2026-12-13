@@ -32,6 +32,7 @@ class PhoneRuntimeBundle(context: Context) {
                 "PATH" to "/system/bin",
                 "SHELL" to "/system/bin/sh",
                 "NATIVE_DIR" to nativeDir.path,
+                "TZ" to java.util.TimeZone.getDefault().id,
                 "BUNDLE_DIR" to bundle.path,
                 "LD_LIBRARY_PATH" to File(bundle, LIBRARIES).path,
                 "TMPDIR" to app.cacheDir.path,
@@ -58,7 +59,7 @@ class PhoneRuntimeBundle(context: Context) {
         /** Where the runtime keeps [account]'s state: its device id, agent sign-ins and workspace. */
         fun accountDirectory(context: Context, account: PhoneAccount) = accountDirectory(context, account.key)
 
-        private fun accountDirectory(context: Context, key: String) =
+        internal fun accountDirectory(context: Context, key: String) =
             File(context.applicationContext.noBackupFilesDir, "phone/$key")
 
         /** Where the runtime keeps the device id it registers with (`phone.ts`). */

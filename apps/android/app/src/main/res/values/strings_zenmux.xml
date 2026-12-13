@@ -1,0 +1,20 @@
+<resources>
+    <string name="zenmux_key">ZenMux Manager Key (optional)</string>
+    <string name="zenmux_usage">ZenMux usage · Edit key</string>
+    <string name="zenmux_help">For subscription usage only. The key is encrypted on this phone and sent only to zenmux.dev. You can skip this step.</string>
+    <string name="zenmux_invalid">Check your ZenMux Management API Key.</string>
+    <string name="zenmux_hours">5 hours</string>
+    <string name="zenmux_week">7 days</string>
+    <string name="zenmux_left">%1$s Flows left</string>
+    <string name="zenmux_reset">Resets %1$s</string>
+    <string name="zenmux_limit">Too many requests. Try again later.</string>
+    <string name="zenmux_models">ZenMux models</string>
+    <string name="zenmux_search">Search by model, ID or provider</string>
+    <string name="zenmux_catalog_note">Select up to 32 text models. The first is the default. Availability depends on your plan.</string>
+    <string name="zenmux_new_sessions">Changes apply to new DSH sessions.</string>
+    <string name="zenmux_draft">Saved choices will be filled in when you sign in to ZenMux.</string>
+    <string name="zenmux_default">Default</string>
+    <string name="zenmux_manual">Model IDs (comma-separated, editable)</string>
+    <string name="zenmux_custom">Custom ID</string>
+    <string name="zenmux_custom_error">Check the ID format, duplicates and the 32-model limit.</string>
+</resources>

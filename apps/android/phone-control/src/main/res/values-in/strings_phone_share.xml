@@ -1,0 +1,5 @@
+<resources>
+    <string name="phone_share_title">Bagikan dari ponsel ini</string>
+    <string name="phone_share_details">Tujuan: %1$s\n\nFile:\n%2$s\n\nTeks:\n%3$s</string>
+    <string name="phone_share_system_picker">Pemilih aplikasi sistem</string>
+</resources>

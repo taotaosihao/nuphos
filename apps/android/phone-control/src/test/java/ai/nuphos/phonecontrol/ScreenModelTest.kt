@@ -41,6 +41,31 @@ class ScreenModelTest {
         assertNotEquals(first(), first())
     }
 
+    @Test fun recognizedTargetsRetireWhenTextMovesOrDisappears() {
+        val ids = StableIds("t", 12.0)
+        val line = item.copy(type = "OCRText", resource = "", text = "Settings", ocr = true)
+        val first = ids.assign("form/1", listOf(line)).keys.single()
+        val close = line.copy(x = 58, y = 78)
+        assertTrue(first.startsWith("t"))
+        assertEquals(first, ids.assign("form/1", listOf(close)).keys.single())
+        val moved = close.copy(x = 85)
+        val next = ids.assign("form/1", listOf(moved)).keys.single()
+        assertNotEquals(first, next)
+        ids.assign("form/1", emptyList())
+        assertNotEquals(next, ids.assign("form/1", listOf(moved)).keys.single())
+    }
+
+    @Test fun onlyAccessibilityLabelsCountTowardTheOcrThreshold() {
+        val icon = item.copy(text = "", description = "")
+        val line = item.copy(ocr = true)
+        val sparse = listOf(item, icon, line)
+        val dense = (1..OCR_SPARSE_TEXT_COUNT).map { item.copy(text = it.toString()) }
+        assertTrue(needsScreenOcr(sparse))
+        assertFalse(needsScreenOcr(sparse, option = false))
+        assertFalse(needsScreenOcr(dense))
+        assertTrue(needsScreenOcr(dense, option = true))
+    }
+
     @Test fun progressResetsConsecutiveMisses() {
         val guard = ActionGuard()
         repeat(2) { guard.record(false) }

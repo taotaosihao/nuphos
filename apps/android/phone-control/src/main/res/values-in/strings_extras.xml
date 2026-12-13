@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">Alat ponsel</string>
+    <string name="extra_doctor">Diagnostik</string>
+    <string name="extra_notes">Catatan aplikasi</string>
+    <string name="extra_save_guide">Simpan panduan?</string>
+    <string name="extra_remove">Hapus catatan</string>
+    <string name="extra_open_notification">Buka notifikasi?</string>
+    <string name="extra_dismiss_notification">Hapus notifikasi?</string>
+    <string name="extra_confirm">Izinkan tindakan ini?</string>
+    <string name="extra_back">Kembali</string>
+    <string name="extra_background">Latar belakang</string>
+    <string name="extra_background_hint">Periksa mulai otomatis dan pop-up sesuai perangkat.</string>
+    <string name="extra_power">Tanpa optimasi baterai</string>
+    <string name="extra_unrestricted">Tanpa pembatasan</string>
+    <string name="extra_startup">Mulai otomatis dan pop-up</string>
+    <string name="extra_exit">Terakhir keluar · %1$s · %2$s</string>
+    <string name="extra_optional">Izin opsional</string>
+    <string name="extra_permission_hint">Bluetooth dan lokasi untuk aturan. Nama Wi-Fi dan geofence di latar belakang memerlukan lokasi presisi dan Selalu izinkan. Kamera untuk senter.</string>
+    <string name="extra_nearby">Bluetooth</string>
+    <string name="extra_location">Lokasi presisi</string>
+    <string name="extra_background_location">Lokasi latar belakang</string>
+    <string name="extra_torch">Senter</string>
+    <string name="extra_brightness">Ubah kecerahan</string>
+    <string name="extra_dnd">Jangan ganggu</string>
+    <string name="extra_notes_hint">Catatan dibagikan ke agen saat membaca aplikasi. Hindari data pribadi. Dihapus saat diputus.</string>
+    <string name="extra_add">Tambah aplikasi</string>
+    <string name="extra_package">Nama paket</string>
+    <string name="exit_memory">Memori rendah</string>
+    <string name="exit_anr">Aplikasi tidak merespons</string>
+    <string name="exit_crash">Aplikasi berhenti mendadak</string>
+    <string name="exit_user">Dihentikan pengguna</string>
+    <string name="exit_update">Aplikasi diperbarui</string>
+    <string name="exit_other">Lainnya</string>
+    <string name="ball_preview">Pratinjau</string>
+</resources>

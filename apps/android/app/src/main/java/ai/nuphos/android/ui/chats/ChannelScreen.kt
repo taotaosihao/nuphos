@@ -421,10 +421,8 @@ fun ChannelScreen(
                     if (own && auth.aiAllowed) ai.nuphos.android.ui.chat.SwitchRuntimeButton { switchingBot = bot }
                 }
             }
-            if (writable && ownsBot && auth.aiAllowed) session.botId?.let { id ->
-                auth.token?.let { token ->
-                    ai.nuphos.android.ui.chat.ConversationPhonePicker(token, session.teamId, id, store.typingIn(id, session.channelId))
-                }
+            if (writable && ownsBot && auth.aiAllowed && session.botId != null) {
+                ai.nuphos.android.ui.chat.PhonePendingConfirmationBanner()
             }
             if (writable) session.replying?.let { ReplyChip(it) { session.replying = null } }
             if (writable && onboarding != null && onboarding.teamId == session.teamId && onboarding.connectorKeys.isNotEmpty()) {

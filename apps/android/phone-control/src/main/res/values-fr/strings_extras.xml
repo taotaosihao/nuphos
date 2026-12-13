@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">Outils du téléphone</string>
+    <string name="extra_doctor">Diagnostic</string>
+    <string name="extra_notes">Notes des applications</string>
+    <string name="extra_save_guide">Enregistrer le guide ?</string>
+    <string name="extra_remove">Effacer la note</string>
+    <string name="extra_open_notification">Ouvrir la notification ?</string>
+    <string name="extra_dismiss_notification">Effacer la notification ?</string>
+    <string name="extra_confirm">Autoriser cette action ?</string>
+    <string name="extra_back">Retour</string>
+    <string name="extra_background">Arrière-plan</string>
+    <string name="extra_background_hint">Vérifiez le démarrage automatique et les fenêtres selon le fabricant.</string>
+    <string name="extra_power">Sans optimisation de batterie</string>
+    <string name="extra_unrestricted">Sans restriction</string>
+    <string name="extra_startup">Démarrage et fenêtres</string>
+    <string name="extra_exit">Dernier arrêt · %1$s · %2$s</string>
+    <string name="extra_optional">Autorisations facultatives</string>
+    <string name="extra_permission_hint">Règles Bluetooth et localisation. Pour le Wi-Fi et les zones en arrière-plan, activez la position exacte puis Toujours dans les paramètres. La caméra sert à la lampe.</string>
+    <string name="extra_nearby">Bluetooth</string>
+    <string name="extra_location">Position exacte</string>
+    <string name="extra_background_location">Position en arrière-plan</string>
+    <string name="extra_torch">Lampe</string>
+    <string name="extra_brightness">Modifier la luminosité</string>
+    <string name="extra_dnd">Ne pas déranger</string>
+    <string name="extra_notes_hint">Notes partagées avec l’agent à la lecture de l’application. Évitez les données personnelles. Effacées à la dissociation.</string>
+    <string name="extra_add">Ajouter une application</string>
+    <string name="extra_package">Nom du paquet</string>
+    <string name="exit_memory">Mémoire insuffisante</string>
+    <string name="exit_anr">Application bloquée</string>
+    <string name="exit_crash">Plantage</string>
+    <string name="exit_user">Arrêt manuel</string>
+    <string name="exit_update">Mise à jour</string>
+    <string name="exit_other">Autre</string>
+    <string name="ball_preview">Aperçu</string>
+</resources>

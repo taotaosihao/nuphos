@@ -1,0 +1,5 @@
+<resources>
+    <string name="phone_share_title">从这台手机分享</string>
+    <string name="phone_share_details">目标：%1$s\n\n文件：\n%2$s\n\n文字：\n%3$s</string>
+    <string name="phone_share_system_picker">系统应用选择器</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="phone_share_title">แชร์จากโทรศัพท์เครื่องนี้</string>
+    <string name="phone_share_details">ปลายทาง: %1$s\n\nไฟล์:\n%2$s\n\nข้อความ:\n%3$s</string>
+    <string name="phone_share_system_picker">ตัวเลือกแอปของระบบ</string>
+</resources>

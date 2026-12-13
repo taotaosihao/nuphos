@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_create_title">建立此檔案？</string>
+    <string name="file_create_details">%1$s\n\n使用以下文字建立檔案（%2$d B）。\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\n建立二進位檔案（%2$d B）。\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">建立此資料夾？</string>
+    <string name="file_move_title">移動此項目？</string>
+    <string name="file_move_details">從 %1$s\n\n移至 %2$s</string>
+    <string name="file_delete_title">永久刪除此項目？</string>
+    <string name="file_delete_folder_details">%1$s\n\n此操作也會永久刪除資料夾中的所有內容。</string>
+    <string name="file_zip_create_title">建立此 ZIP 檔案？</string>
+    <string name="file_zip_create_details">ZIP 檔案 %1$s\n\n將包含以下項目\n%2$s</string>
+    <string name="file_zip_extract_title">解壓縮此 ZIP 檔案？</string>
+    <string name="file_zip_extract_details">ZIP 檔案 %1$s\n\n解壓縮到新資料夾 %2$s</string>
+</resources>

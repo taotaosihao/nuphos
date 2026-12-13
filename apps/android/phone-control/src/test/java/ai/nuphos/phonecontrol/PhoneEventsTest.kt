@@ -44,4 +44,46 @@ class PhoneEventsTest {
         assertFalse(events.changed(true))
         assertTrue(events.changed(false))
     }
+
+    @Test fun batteryRulesFireOnlyWhenAThresholdIsCrossedInItsDirection() {
+        val events = PhoneEventFilter()
+        val low = BatteryThreshold(20, "below")
+        val high = BatteryThreshold(80, "above")
+        events.batteryThresholds = setOf(low, high)
+        assertEquals(emptyList<BatteryThreshold>(), events.batteryCrossings(20))
+        assertEquals(listOf(high), events.batteryCrossings(80))
+        assertEquals(emptyList<BatteryThreshold>(), events.batteryCrossings(80))
+        assertEquals(listOf(low), events.batteryCrossings(19))
+        assertEquals(emptyList<BatteryThreshold>(), events.batteryCrossings(20))
+        events.batteryThresholds = emptySet()
+        events.batteryThresholds = setOf(high)
+        assertEquals(emptyList<BatteryThreshold>(), events.batteryCrossings(99))
+    }
+
+    @Test fun connectionEventsOnlyIncludeNamesSelectedByAnEnabledRule() {
+        val any = PhoneConnectionSelector(true, null)
+        val named = PhoneConnectionSelector(true, "Home")
+        val rules = setOf(any, named, PhoneConnectionSelector(false, "Home"))
+        assertEquals(named, rules.observedConnection(true, "Home"))
+        assertEquals(any, rules.observedConnection(true, "Other network"))
+        assertNull(rules.observedConnection(false, "Other network"))
+        assertNull(rules.observedConnection(false, null))
+    }
+
+    @Test fun appRulesRequireTheForegroundPackageToChange() {
+        val events = PhoneEventFilter()
+        events.appPackages = setOf("test.app")
+        events.setForegroundApp("test.app")
+        assertFalse(events.appOpened("test.app"))
+        assertFalse(events.appOpened("other.app"))
+        assertTrue(events.appOpened("test.app"))
+        assertFalse(events.appOpened("test.app"))
+    }
+
+    @Test fun geofenceIgnoresFixesThatOverlapItsBoundary() {
+        assertEquals(true, insideGeofence(75f, 20f, 100f))
+        assertNull(insideGeofence(95f, 20f, 100f))
+        assertNull(insideGeofence(105f, 20f, 100f))
+        assertEquals(false, insideGeofence(125f, 20f, 100f))
+    }
 }

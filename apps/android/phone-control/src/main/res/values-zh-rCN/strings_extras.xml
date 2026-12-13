@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">手机工具</string>
+    <string name="extra_doctor">权限与运行诊断</string>
+    <string name="extra_notes">应用操作经验</string>
+    <string name="extra_save_guide">保存这条应用操作经验？</string>
+    <string name="extra_remove">删除笔记</string>
+    <string name="extra_open_notification">打开这条通知？</string>
+    <string name="extra_dismiss_notification">清除这条通知？</string>
+    <string name="extra_confirm">允许这次手机操作？</string>
+    <string name="extra_back">返回</string>
+    <string name="extra_background">后台运行</string>
+    <string name="extra_background_hint">请手动检查自启动和后台弹出界面权限。不同品牌的系统设置入口可能不同。</string>
+    <string name="extra_power">忽略电池优化</string>
+    <string name="extra_unrestricted">允许后台运行</string>
+    <string name="extra_startup">自启动与后台弹出界面</string>
+    <string name="extra_exit">上次退出 · %2$s\n%1$s</string>
+    <string name="extra_optional">按需授权</string>
+    <string name="extra_permission_hint">蓝牙和定位用于事件规则。后台识别 Wi-Fi 名称和使用地理围栏需要先开启精确定位，再到系统设置选择「始终允许」。相机权限用于手电筒。</string>
+    <string name="extra_nearby">附近蓝牙设备</string>
+    <string name="extra_location">精确定位</string>
+    <string name="extra_background_location">后台定位</string>
+    <string name="extra_torch">手电筒</string>
+    <string name="extra_brightness">修改亮度</string>
+    <string name="extra_dnd">勿扰模式</string>
+    <string name="extra_notes_hint">Agent 读取该应用界面时会收到对应笔记。请只记录操作步骤，避免保存私人数据。解除绑定时清空。</string>
+    <string name="extra_add">添加应用</string>
+    <string name="extra_package">应用包名</string>
+    <string name="exit_memory">内存不足</string>
+    <string name="exit_anr">应用无响应</string>
+    <string name="exit_crash">应用崩溃</string>
+    <string name="exit_user">手动停止</string>
+    <string name="exit_update">应用更新</string>
+    <string name="exit_other">其他原因</string>
+    <string name="ball_preview">预览</string>
+</resources>

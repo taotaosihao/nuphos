@@ -382,6 +382,7 @@ class AuthSession(
                 consentVersion = AccountApi.AI_CONSENT_VERSION
                 composerDrafts.onIdentity(account.user.id)
                 state = State.SignedIn(account.user)
+                runCatching { ai.nuphos.phonecontrol.PhoneControlHost.ensureRunningIfEnabled(app) }
                 verify(expected, saved, account.user.id)
                 return@launch
             }
@@ -597,6 +598,7 @@ class AuthSession(
     fun onHostResumed() {
         val current = token
         val signedIn = user
+        if (current != null && signedIn != null) ai.nuphos.phonecontrol.PhoneControlHost.ensureRunningIfEnabled(app)
         if (unverified && current != null && signedIn != null) verify(generation, current, signedIn.id)
         else if (state is State.SignedIn && !consentBusy) loadAIConsent()
         if (state is State.SigningIn && loginAttempt?.receivedCallback == true) loginResumed?.complete(Unit)
@@ -641,6 +643,7 @@ class AuthSession(
         AiAccess.activate(received)
         composerDrafts.onIdentity(user.id)
         state = State.SignedIn(user)
+        runCatching { ai.nuphos.phonecontrol.PhoneControlHost.ensureRunningIfEnabled(app) }
         loadAIConsent()
     }
 

@@ -45,7 +45,7 @@ internal fun NewBotSheet(
     onCreate: (title: String, avatar: String) -> Unit,
     onDismiss: () -> Unit,
     creationAllowed: Boolean = true,
-    phonePicker: @Composable () -> Unit = {},
+    runtimePicker: @Composable () -> Unit = {},
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var face by rememberSaveable { mutableStateOf(BotAvatars.files.random()) }
@@ -69,7 +69,7 @@ internal fun NewBotSheet(
                 label = { Text(stringResource(R.string.chats_new_bot_name)) }, singleLine = true,
                 isError = name.trim().length > 120,
                 supportingText = if (name.trim().length > 120) ({ Text(stringResource(R.string.chats_new_bot_name_too_long)) }) else null)
-            phonePicker()
+            runtimePicker()
             // Deliberately said here, which iOS doesn't do: this is a lot to give something new.
             Text(stringResource(R.string.chats_new_bot_full_access),
                 Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -102,8 +102,8 @@ internal fun CreateBotDialog(nav: NavHostController, requireCurrentRuntime: Bool
     val scope = rememberCoroutineScope()
     val auth = LocalAuthSession.current
     val account = auth.user?.id
+    val context = androidx.compose.ui.platform.LocalContext.current
     val selected = if (account != null && team != null) auth.runtimeSelections.bind(account, team) else null
-    var phoneId by rememberSaveable(account, team, auth.generation) { mutableStateOf<String?>(null) }
     var choosingRuntime by remember(account, team) { mutableStateOf(false) }
     fun target() = selected?.selected ?: ai.nuphos.android.session.HomeCreation.botRuntime(store.creationRuntimes, selected?.selectedId)
     // With the remembered runtime unavailable, Create asks for one first, then creates, as on iOS (#3947).
@@ -112,8 +112,9 @@ internal fun CreateBotDialog(nav: NavHostController, requireCurrentRuntime: Bool
     fun create(title: String, avatar: String) {
         // On the runtime a new chat would use, so the Bot's composer shows it.
         val runtime = if (requireCurrentRuntime) target()?.let { ai.nuphos.android.data.RuntimeBinding(it.id, it.provider, it.label) } else selected?.binding
+        val autoPhoneId = auth.token?.let { ai.nuphos.android.data.runningPhoneId(context, it) }
         scope.launch(kotlinx.coroutines.Dispatchers.Main.immediate) {
-            val chat = store.createBot(title, avatar, runtime, phoneId) ?: return@launch
+            val chat = store.createBot(title, avatar, runtime, autoPhoneId) ?: return@launch
             onDismiss()
             nav.navigate("channel/${android.net.Uri.encode(chat)}") { launchSingleTop = true }
         }
@@ -124,7 +125,7 @@ internal fun CreateBotDialog(nav: NavHostController, requireCurrentRuntime: Bool
             else create(title, avatar)
         },
         onDismiss = { store.forgetNewBot(); onDismiss() },
-        phonePicker = {
+        runtimePicker = {
             if (picker != null) TextButton(
                 onClick = { choosingRuntime = true },
                 enabled = !store.creatingBot && store.newBotWaitingForChat == null,
@@ -132,10 +133,6 @@ internal fun CreateBotDialog(nav: NavHostController, requireCurrentRuntime: Bool
             ) {
                 Text(stringResource(R.string.agent_choose_runtime), Modifier.weight(1f))
                 target()?.let { Text(it.label, maxLines = 1, modifier = Modifier.weight(1f), textAlign = TextAlign.End) }
-            }
-            if (auth.aiAllowed && team != null) auth.token?.let { token ->
-                ai.nuphos.android.ui.chat.CreationPhonePicker(token, team, phoneId, bot = true,
-                    enabled = !store.creatingBot && store.newBotWaitingForChat == null) { phoneId = it }
             }
         },
         creationAllowed = !requireCurrentRuntime || picker != null || target() != null || store.newBotWaitingForChat != null,

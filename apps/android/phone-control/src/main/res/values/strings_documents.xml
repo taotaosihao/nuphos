@@ -1,0 +1,15 @@
+<resources>
+    <string name="file_action_path" translatable="false">%1$s / %2$s</string>
+    <string name="file_create_title">Create this file?</string>
+    <string name="file_create_details">%1$s\n\nCreate a file with the following text (%2$d B).\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\nCreate a binary file (%2$d B).\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">Create this folder?</string>
+    <string name="file_move_title">Move this item?</string>
+    <string name="file_move_details">From %1$s\n\nTo %2$s</string>
+    <string name="file_delete_title">Permanently delete this item?</string>
+    <string name="file_delete_folder_details">%1$s\n\nThis also permanently deletes everything in the folder.</string>
+    <string name="file_zip_create_title">Create this ZIP archive?</string>
+    <string name="file_zip_create_details">Archive %1$s\n\nItems to include\n%2$s</string>
+    <string name="file_zip_extract_title">Extract this ZIP archive?</string>
+    <string name="file_zip_extract_details">Archive %1$s\n\nExtract into the new folder %2$s</string>
+</resources>

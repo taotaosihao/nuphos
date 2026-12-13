@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_create_title">¿Crear este archivo?</string>
+    <string name="file_create_details">%1$s\n\nSe creará un archivo con el siguiente texto (%2$d bytes).\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\nSe creará un archivo binario (%2$d bytes).\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">¿Crear esta carpeta?</string>
+    <string name="file_move_title">¿Mover este elemento?</string>
+    <string name="file_move_details">De %1$s\n\nA %2$s</string>
+    <string name="file_delete_title">¿Eliminar este elemento de forma permanente?</string>
+    <string name="file_delete_folder_details">%1$s\n\nTambién se eliminará de forma permanente todo el contenido de la carpeta.</string>
+    <string name="file_zip_create_title">¿Crear este archivo ZIP?</string>
+    <string name="file_zip_create_details">Archivo ZIP %1$s\n\nElementos que se incluirán\n%2$s</string>
+    <string name="file_zip_extract_title">¿Extraer este archivo ZIP?</string>
+    <string name="file_zip_extract_details">Archivo ZIP %1$s\n\nSe extraerá en la carpeta nueva %2$s</string>
+</resources>

@@ -1,5 +1,5 @@
 // The runtime the Android app starts on the phone. It reuses the desktop runtime's tunnel client and
-// openab config, and runs Codex behind openab. stdin is private IPC with the app.
+// openab config, and runs each provider behind openab. stdin is private IPC with the app.
 import fs from 'node:fs'
 import path from 'node:path'
 import net from 'node:net'
@@ -10,9 +10,16 @@ import readline from 'node:readline'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { spawn, execFileSync } from 'node:child_process'
 import Ws from 'ws'
+import { linkProvider, prepareProfile, zenmuxCatalog, zenmuxURL } from './dsh-profile.mjs'
+import type { LocalRuntimeLaunch } from '../../../desktop/electron/main/local-runtime/config.ts'
+import {
+  probeLocalModels,
+  type LocalModelCatalog,
+} from '../../../desktop/electron/main/local-runtime/model-probe.ts'
 import { RuntimeTunnelClient } from '../../../desktop/electron/main/local-runtime/tunnel-client.ts'
 import type { SocketLike } from '../../../desktop/electron/main/local-runtime/tunnel-streams.ts'
 import {
+  agentEnv,
   openabConfigToml,
   openabEnv,
   deriveControlKey,
@@ -22,6 +29,7 @@ import {
   clientHeader,
   codexAuthWatcher,
   codexBundle,
+  credentialsPresent,
   currentUid,
   npmEnv,
   runtimeAdapter,
@@ -41,6 +49,7 @@ const emit = (data: object) => process.stdout.write(JSON.stringify(data) + '\n')
 const children = new Set<number>()
 let tunnel: RuntimeTunnelClient | undefined
 let authenticated = false
+let dshAuthenticated: boolean | undefined
 let apiKey = false
 let connected = false
 let starting = false
@@ -203,7 +212,7 @@ function track(child: ReturnType<typeof spawn>) {
   return child
 }
 function state() {
-  emit({ state: true, connected, authenticated, apiKey, workspace: 'workspace' })
+  emit({ state: true, connected, authenticated, dshAuthenticated, apiKey, workspace: 'workspace' })
 }
 function cliEnv() {
   return {
@@ -481,7 +490,11 @@ function quiet(socket: Ws): SocketLike {
 // Registration is the first request to Nuphos. When it cannot get through (no network, a captive portal,
 // a backend outage), the runtime says so before it stops, so the app retries with backoff and on the next
 // network change instead of treating it as a runtime that cannot start on this phone.
-async function register(msg: { base: string; label: string }, headers: Record<string, string>, id: string) {
+async function register(
+  msg: { base: string; label: string },
+  headers: Record<string, string>,
+  id: string,
+) {
   let response: Response
   try {
     response = await fetch(msg.base + '/agent/devices', {
@@ -507,6 +520,37 @@ async function register(msg: { base: string; label: string }, headers: Record<st
   }
   await response.arrayBuffer()
 }
+async function gatewayPort(launch: LocalRuntimeLaunch) {
+  const cfg = path.join(launch.openabHome, 'config.toml')
+  // The port is used only once the gateway itself reports it, so no readiness probe is needed.
+  const { port } = await startGateway((listenPort) => {
+    fs.writeFileSync(cfg, openabConfigToml({ ...launch, port: listenPort }), { mode: 0o600 })
+    const env = openabEnv({ ...launch, port: listenPort })
+    delete env.OPENAB_RUNTIME_TERMINAL_CWD
+    delete env.OPENAB_RUNTIME_TERMINAL_HOME
+    env.OPENAB_LISTEN_REPORT_FD = '3'
+    const gateway = track(
+      spawn(launch.bundle.openab, ['run', '-c', cfg], {
+        env,
+        cwd: workspace,
+        detached: true,
+        stdio: ['ignore', 'ignore', 'ignore', 'pipe'],
+      }),
+    )
+    gateway.on('error', () => {
+      emit({ notice: 'Gateway failed to start.' })
+      stop()
+    })
+    gateway.on('exit', () => {
+      if (!stopping) {
+        emit({ notice: 'Gateway stopped.' })
+        stop()
+      }
+    })
+    return gateway
+  })
+  return port
+}
 async function start(msg: { base: string; token: string; label: string; client?: unknown }) {
   const swept = sweepOrphans()
   prepareTools()
@@ -516,7 +560,10 @@ async function start(msg: { base: string; token: string; label: string; client?:
   const idFile = path.join(root, 'device-id')
   if (!fs.existsSync(idFile)) fs.writeFileSync(idFile, 'android-' + randomUUID(), { mode: 0o600 })
   const id = fs.readFileSync(idFile, 'utf8')
-  const headers = { authorization: 'Bearer ' + msg.token, 'x-atlas-client': clientHeader(msg.client) }
+  const headers = {
+    authorization: 'Bearer ' + msg.token,
+    'x-atlas-client': clientHeader(msg.client),
+  }
   await register(msg, headers, id)
   const authKey = randomBytes(32).toString('hex')
   const adapter = runtimeAdapter(path.join(asset, 'rt'), 'codex')
@@ -545,34 +592,49 @@ async function start(msg: { base: string; token: string; label: string; client?:
       ...(hostUrl ? { CODEX_CODE_MODE_HOST: hostUrl } : {}),
     },
   }
-  const cfg = path.join(gatewayHome, 'config.toml')
-  // The port is used only once the gateway itself reports it, so no readiness probe is needed.
-  const { port } = await startGateway((listenPort) => {
-    fs.writeFileSync(cfg, openabConfigToml({ ...launch, port: listenPort }), { mode: 0o600 })
-    const env = openabEnv({ ...launch, port: listenPort })
-    delete env.OPENAB_RUNTIME_TERMINAL_CWD
-    delete env.OPENAB_RUNTIME_TERMINAL_HOME
-    env.OPENAB_LISTEN_REPORT_FD = '3'
-    const gateway = track(
-      spawn(launch.bundle.openab, ['run', '-c', cfg], {
-        env,
-        cwd: workspace,
-        detached: true,
-        stdio: ['ignore', 'ignore', 'ignore', 'pipe'],
-      }),
-    )
-    gateway.on('error', () => {
-      emit({ notice: 'Gateway failed to start.' })
-      stop()
-    })
-    gateway.on('exit', () => {
-      if (!stopping) {
-        emit({ notice: 'Gateway stopped.' })
-        stop()
-      }
-    })
-    return gateway
-  })
+  const codexPort = await gatewayPort(launch)
+  const dshHome = path.join(root, 'dsh')
+  const dshCli = path.join(bin, 'libdshnode.so')
+  const rt = path.join(asset, 'rt')
+  const profile = path.join(dshHome, '.dsh/profiles/acp')
+  const patch = path.join(profile, 'cordis.patch.yml')
+  let dshLaunch: LocalRuntimeLaunch | undefined
+  let dshModels: LocalModelCatalog | undefined
+  let dsh: { port: number; authKey: string; version: string } | undefined
+  if (fs.existsSync(dshCli) && fs.existsSync(path.join(rt, 'adapters/dsh/index.mjs'))) {
+    const dshAdapter = runtimeAdapter(rt, 'dsh')
+    const openabHome = path.join(root, 'gateway-dsh')
+    for (const dir of [profile, openabHome]) fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+    linkProvider(profile, path.join(asset, 'dsh'))
+    prepareProfile(patch)
+    const key = randomBytes(32).toString('hex')
+    dshLaunch = {
+      ...launch,
+      provider: 'dsh',
+      adapter: dshAdapter,
+      cliPath: dshCli,
+      agentHome: dshHome,
+      openabHome,
+      authKey: key,
+      bundle: { ...launch.bundle, adapters: { dsh: dshAdapter } },
+      secretEnv: {
+        LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH! + ':' + bin,
+        TMPDIR: process.env.TMPDIR!,
+        SSL_CERT_FILE: process.env.SSL_CERT_FILE!,
+        NODE_EXTRA_CA_CERTS: process.env.SSL_CERT_FILE!,
+        NO_PROXY: 'localhost,127.0.0.1,' + new URL(zenmuxURL).hostname,
+        DSH_ENGINE: path.join(asset, 'dsh'),
+        DSH_NATIVE_DIR: bin,
+        DSH_RG_PATH: path.join(bin, 'librg.so'),
+        DSH_BASH_SHELL: '/system/bin/sh',
+        DSH_ANDROID_TZ: process.env.TZ ?? '',
+      },
+    }
+    const port = await gatewayPort(dshLaunch)
+    dsh = { port, authKey: key, version: dshAdapter.version.replace(/^dsh@/, '') }
+  }
+  const credentials = path.join(dshHome, '.dsh/.credentials.yaml')
+  const dshLogin = () => dsh && credentialsPresent(credentials)
   tunnel = new RuntimeTunnelClient({
     connectBackend(reclaim) {
       return quiet(
@@ -587,26 +649,76 @@ async function start(msg: { base: string; token: string; label: string; client?:
       )
     },
     connectRuntime(purpose, provider) {
-      if (provider && provider !== 'codex') return null
+      const gateway =
+        provider === 'dsh'
+          ? dsh
+          : !provider || provider === 'codex'
+            ? { port: codexPort, authKey }
+            : null
+      if (!gateway) return null
+      const { port, authKey: key } = gateway
       return quiet(
         new Ws('ws://127.0.0.1:' + port + '/acp', [
-          'openab.bearer.' + (purpose === 'control' ? deriveControlKey(authKey) : authKey),
+          'openab.bearer.' + (purpose === 'control' ? deriveControlKey(key) : key),
           'acp.v1',
         ]),
       )
     },
-    status: () => runtimeStatus({ authenticated, apiKey, version }),
+    status: () =>
+      runtimeStatus(
+        { authenticated, apiKey, version },
+        dsh && { loggedIn: !!dshLogin(), version: dsh.version, models: dshModels },
+      ),
     onChange(up, _superseded, revoked) {
       connected = up
       state()
       if (revoked) stop()
     },
   })
+  // A model edit replaces the ACP profile without changing the login. Ignore
+  // probes that complete after a later edit or a sign-out.
+  let generation = 0
+  function refreshDshModels() {
+    const current = ++generation
+    dshModels = undefined
+    if (dshLaunch && dshLogin()) {
+      const configured = zenmuxCatalog(patch)
+      dshModels = configured
+      if (configured) tunnel?.sendStatus()
+      void probeLocalModels({
+        nodeExecPath: dshLaunch.nodeExecPath,
+        adapter: dshLaunch.adapter.entry,
+        cwd: dshLaunch.workspace,
+        env: agentEnv(dshLaunch),
+        secretEnv: dshLaunch.secretEnv,
+      })
+        .catch(
+          () => configured ?? { models: [], defaultModel: '', controls: {}, failed: true as const },
+        )
+        .then((catalog) => {
+          if (current !== generation || stopping) return
+          dshModels = catalog
+          tunnel?.sendStatus()
+        })
+    }
+  }
+  dshAuthenticated = dshLogin()
+  if (dsh) {
+    refreshDshModels()
+    fs.watchFile(patch, { persistent: false, interval: 1000 }, refreshDshModels)
+  }
   status()
   tunnel.start()
   // Sign-ins happen behind this process (the runtime's sign-in sheet), so poll Codex's credential file.
   const codexAuthChanged = codexAuthWatcher(home)
   setInterval(() => {
+    const signedIn = dshLogin()
+    if (dshAuthenticated !== signedIn) {
+      dshAuthenticated = signedIn
+      refreshDshModels()
+      state()
+      tunnel?.sendStatus()
+    }
     if (codexAuthChanged()) status()
   }, 5000).unref()
 }

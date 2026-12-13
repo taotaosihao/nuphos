@@ -75,9 +75,21 @@ fun RuntimesPage(connecting: Boolean = false, onConnectDone: () -> Unit = {}) {
             }
         }
         val thisPhone = rememberThisPhone(observations::refresh)
+        val phoneId = thisPhone?.deviceId
+        val hasLocalDsh = phoneId != null && observations.runtimes.any {
+            it.provider == "dsh" && it.local?.deviceId == phoneId
+        }
+        val phoneAccount = remember(token, account) {
+            ai.nuphos.android.phone.PhoneAccount(BackendOrigin.forToken(token), account, token).key
+        }
+        val zenMux = if (hasLocalDsh) rememberZenMuxPanel(phoneAccount) else null
         if (current()) {
-        RuntimeInventory(observations, thisPhone = thisPhone,
-            onPhoneControl = { showPhoneControl = true },
+        RuntimeInventory(observations, thisPhone = thisPhone, zenMux = zenMux?.let { usage ->
+            @Composable { ZenMuxModelPicker(phoneAccount); usage() }
+        },
+            phoneControl = {
+                ai.nuphos.android.ui.profile.PhoneControlRuntimeSection(showPhoneControl) { showPhoneControl = true }
+            },
             onRuntime = { setup.clearSignInFocus(); runtimeId = it; managing = true }, onAdd = { adding = it }, onConnect = { guide = true }, resume = { BoxResumeButton(it, observations::refresh) },
             onDesktop = { desktopRuntimeId = it },
             deleteBox = { device ->
@@ -127,6 +139,8 @@ fun RuntimesPage(connecting: Boolean = false, onConnectDone: () -> Unit = {}) {
             if (destination == InventoryDestination.CloudDetails) RuntimeSetupSheet(setup, onDismiss = close,
                 quotas = observations.quotas, initialManaging = true, initialRuntimeId = runtimeId, inventoryMode = true, devices = observations.devices)
             else if (runtime != null && destination == InventoryDestination.ProviderSignIn) RuntimeSetupSheet(setup, onDismiss = close,
+                zenMuxAccount = phoneAccount,
+                zenMux = zenMux?.takeIf { runtime.provider == "dsh" && runtime.local?.deviceId == phoneId },
                 quotas = observations.quotas, initialManaging = true, initialSignInRuntimeId = runtime.id, inventoryMode = true, devices = observations.devices)
             else RuntimeInventoryInstructions(runtime, destination, onClose = close,
                 // A listed computer the viewer does not manage: its owner signs it in.
@@ -142,7 +156,8 @@ fun RuntimeInventory(store: RuntimesStore, onRuntime: (String) -> Unit, onAdd: (
     deleteBox: (suspend (RuntimeDevice) -> Unit)? = null,
     onDesktop: ((String) -> Unit)? = null,
     thisPhone: ThisPhone? = null,
-    onPhoneControl: (() -> Unit)? = null,
+    zenMux: (@Composable () -> Unit)? = null,
+    phoneControl: (@Composable () -> Unit)? = null,
 ) {
     val deleteScope = rememberCoroutineScope()
     var confirmingBox by remember { mutableStateOf<RuntimeDevice?>(null) }
@@ -205,9 +220,6 @@ fun RuntimeInventory(store: RuntimesStore, onRuntime: (String) -> Unit, onAdd: (
             }
         } else LazyColumn(Modifier.fillMaxSize().testTag("runtime-inventory"), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            if (onPhoneControl != null) item(key = "phone-control-quick") {
-                ai.nuphos.android.ui.profile.PhoneControlQuickCard(onOpenSettings = onPhoneControl)
-            }
             if (onConnect != null) item { TextButton(onClick = onConnect, modifier = Modifier.testTag("connect-computer")) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.box_connect)) } }
             if (store.errors.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -215,7 +227,7 @@ fun RuntimeInventory(store: RuntimesStore, onRuntime: (String) -> Unit, onAdd: (
                     TextButton(onClick = store::refresh, enabled = !store.loading) { Text(stringResource(R.string.try_again)) }
                 }
             }
-            if (store.runtimes.isEmpty() && store.devices.isEmpty() && thisPhone == null) item {
+            if (store.runtimes.isEmpty() && store.devices.isEmpty() && thisPhone == null && phoneControl == null) item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Outlined.Cloud, null)
@@ -225,16 +237,18 @@ fun RuntimeInventory(store: RuntimesStore, onRuntime: (String) -> Unit, onAdd: (
             }
             val phoneTitle = android.os.Build.MODEL
             val groups = runtimeGroups(store.runtimes, store.devices, includeEmptyDevices = true)
-                .let { if (thisPhone != null) withThisPhone(it, thisPhone.deviceId, phoneTitle) else it }
+                .let { if (thisPhone != null || phoneControl != null) withThisPhone(it, thisPhone?.deviceId, phoneTitle) else it }
             items(groups, key = { it.key }) { group ->
-                val phone = thisPhone?.takeIf { isThisPhone(group, it.deviceId) }
+                val isPhoneCard = isThisPhone(group, thisPhone?.deviceId)
+                val phone = thisPhone?.takeIf { isPhoneCard }
                 Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
                     Column {
                         // This phone's runtimes, and their sign-in, wait until it is online, as on iOS: until then they could not answer.
                         val waiting = phone != null && !phone.online
-                        RuntimeInventoryHost(group, phone = phone != null, showCount = !waiting)
+                        RuntimeInventoryHost(group, phone = isPhoneCard, showCount = !waiting && (!isPhoneCard || group.runtimes.isNotEmpty()))
                         // This phone's own controls sit with its runtime rows, not in a card of their own.
                         phone?.controls?.invoke()
+                        if (isPhoneCard) phoneControl?.invoke()
                         val desktopId = group.device?.takeIf { it.online }?.desktopRuntimeId
                         if (desktopId != null && onDesktop != null) {
                             TextButton(onClick = { onDesktop(desktopId) }, modifier = Modifier.padding(start = 60.dp)) {
@@ -271,12 +285,15 @@ fun RuntimeInventory(store: RuntimesStore, onRuntime: (String) -> Unit, onAdd: (
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                                 }
                             }
+                            if (phone != null && runtime.provider == "dsh" && zenMux != null) {
+                                Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)) { zenMux() }
+                            }
                         }
                         if (waiting) Unit
-                        else if (group.device?.canAddRuntime == true) TextButton(onClick = { onAdd(group) },
+                        else if (!isPhoneCard && group.device?.canAddRuntime == true) TextButton(onClick = { onAdd(group) },
                             modifier = Modifier.padding(horizontal = 16.dp).testTag("new-runtime-${group.device.id}")) {
                             Text(stringResource(R.string.new_runtime_title))
-                        } else if (group.runtimes.isEmpty() && group.device?.box == null && phone == null) Text(
+                        } else if (group.runtimes.isEmpty() && group.device?.box == null && !isPhoneCard) Text(
                             if (group.device?.canManage == false) stringResource(R.string.new_runtime_ask_owner)
                             else stringResource(R.string.new_runtime_install, group.title),
                             modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -1,0 +1,1 @@
+Application guides from DSH-Android, upstream revision f38c8bc, Apache License 2.0. Converted from APP.md into a package-indexed JSON file.

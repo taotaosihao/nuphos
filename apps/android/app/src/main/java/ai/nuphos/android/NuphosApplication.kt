@@ -1,13 +1,124 @@
 package ai.nuphos.android
 
 import android.app.Application
+import android.content.Intent
+import ai.nuphos.android.model.ComposerAttachment
+import ai.nuphos.android.phone.PhoneRuntime
+import ai.nuphos.android.session.AgentStore
+import ai.nuphos.android.session.screenPhoneRuntimes
+import ai.nuphos.android.session.ConversationLink
+import ai.nuphos.android.ui.screen.ScreenChatActivity
+import ai.nuphos.android.ui.screen.ScreenChats
+import ai.nuphos.android.ui.screen.ScreenTarget
+import ai.nuphos.android.ui.screen.screenBotTarget
+import ai.nuphos.android.ui.screen.screenBots
+import ai.nuphos.phonecontrol.ScreenCapture
+import ai.nuphos.phonecontrol.ScreenChatHost
+import ai.nuphos.phonecontrol.R as PhoneControlR
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ai.nuphos.android.data.TokenStore
 import ai.nuphos.android.session.AuthSession
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-class NuphosApplication : Application() {
+class NuphosApplication : Application(), ScreenChatHost {
+    internal var screenStore: AgentStore? by mutableStateOf(null)
+    internal val screenChats by lazy { ScreenChats(this) }
+    override val screenChatVisible get() = screenChats.visible
+    override fun screenTaskStatuses() = screenChats.statuses()
+
+    override fun openScreenChat(capture: ScreenCapture?, voice: Boolean) {
+        val request = screenChats.stage(capture, voice)
+        if (request == null) {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+        try {
+            startActivity(Intent(this, ScreenChatActivity::class.java)
+                .putExtra(ScreenChatActivity.REQUEST, request.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: RuntimeException) {
+            screenChats.dismiss(request.id)
+            android.widget.Toast.makeText(this, PhoneControlR.string.ball_open_failed, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun openScreenConversation(teamId: String, sessionId: String) {
+        if (screenChats.workspace()?.team != teamId) return
+        conversationLinks.offer(ConversationLink(teamId, sessionId))
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    internal suspend fun screenTargets(): List<ScreenTarget> {
+        val store = screenStore ?: return emptyList()
+        val team = store.selectedTeam?.id ?: return emptyList()
+        val device = if (PhoneRuntime.controller?.state?.value != ai.nuphos.android.phone.PhoneRuntimeState.Ready) null
+        else withContext(Dispatchers.IO) {
+            try { PhoneRuntime.deviceId(this@NuphosApplication) } catch (_: java.io.IOException) { null }
+        }
+        if (!authSession.aiAllowed || screenStore !== store || store.selectedTeam?.id != team) return emptyList()
+        return buildList {
+            for (runtime in screenPhoneRuntimes(store.creationRuntimes.orEmpty(), device)) {
+                val label = if (runtime.provider == "dsh") "DeepSeek Harness" else "Codex"
+                add(ScreenTarget(getString(PhoneControlR.string.ball_local, label), team, runtimeId = runtime.id))
+            }
+            for (bot in screenBots(store.bots, team)) add(screenBotTarget(bot, team))
+            for (task in store.listedConversations.filter { it.readOnly != true && !it.isArchived && !it.isProject && !it.isChannel }
+                .take(20)) {
+                add(ScreenTarget(getString(PhoneControlR.string.ball_task_target, task.displayTitle), team, taskId = task.sessionId))
+            }
+        }
+    }
+
+    internal fun openScreenDraft(text: String, jpeg: ByteArray?, target: ScreenTarget?) {
+        val workspace = screenChats.workspace() ?: return
+        if (target != null && target.teamId != workspace.team) return
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        incomingShareScope.launch {
+            if (target != null && target !in screenTargets()) {
+                android.widget.Toast.makeText(this@NuphosApplication, R.string.agent_select_runtime_before_start, android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            if (!screenChats.current(workspace)) return@launch
+            val id = try {
+                incomingShares.begin(workspace.account)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (id == null) {
+                android.widget.Toast.makeText(this@NuphosApplication, R.string.shell_share_busy, android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            try {
+                val files = if (jpeg == null) emptyList() else withContext(Dispatchers.IO) {
+                    incomingShares.prepare(listOf(ComposerAttachment(name = "screen.jpg", kind = ComposerAttachment.Kind.Image(jpeg))))
+                }
+                val store = screenStore
+                val runtimeId = target?.runtimeId
+                val ready = screenChats.current(workspace) &&
+                    (runtimeId == null || authSession.runtimeSelections.bind(workspace.account, workspace.team).run {
+                    saveCatalog(store?.creationRuntimes.orEmpty())
+                    select(runtimeId)
+                })
+                if (!ready) {
+                    files.forEach { it.releaseOwnedCopy() }
+                    incomingShares.cancel(id)
+                } else {
+                    incomingShares.suggestBot(id, target?.botId)
+                    incomingShares.loaded(id, text, files)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                incomingShares.failed(id, getString(R.string.shell_share_read_failed))
+            }
+        }
+    }
+
     lateinit var incomingShares: ai.nuphos.android.session.IncomingShares
         private set
     lateinit var shareDraftStore: ai.nuphos.android.data.ShareDraftStore
@@ -66,10 +177,16 @@ class NuphosApplication : Application() {
         authSession = AuthSession(this, tokenStore)
         localNotifications = ai.nuphos.android.notifications.LocalNotifications(this, { authSession.user?.id }, { authSession.aiAllowed })
         pushNotifications = ai.nuphos.android.notifications.PushNotifications(this)
-        ai.nuphos.android.session.AiAccess.onRevoked = { pushNotifications.reset(clearPending = false); incomingShares.identityReset() }
+        ai.nuphos.android.session.AiAccess.onRevoked = {
+            incomingShareScope.launch { screenChats.clear() }
+            pushNotifications.reset(clearPending = false)
+            incomingShares.identityReset()
+        }
         authSession.onIdentityReset = {
             // The phone's own runtime never keeps serving the previous account (#6328).
             ai.nuphos.android.phone.PhoneRuntime.identityReset()
+            ai.nuphos.phonecontrol.PhoneControlHost.setScreenBall(this, false)
+            screenChats.clear()
             pushNotifications.reset()
             // An unfinished Archive Bot is the account's own business.
             ai.nuphos.android.session.BotArchiveIssues.clearAll()

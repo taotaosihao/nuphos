@@ -75,6 +75,7 @@ data class PhoneCodexState(
     /** The runtime has reported Codex's state since it started. */
     val known: Boolean = false,
     val signedIn: Boolean = false,
+    val dshSignedIn: Boolean? = null,
 )
 
 /** Remembers which account the user enabled the runtime for, across app restarts. */
@@ -298,7 +299,11 @@ class PhoneRuntimeController(
 
     private fun codexMessage(message: JsonObject) {
         if ("state" !in message) return
-        mutableCodex.value = PhoneCodexState(known = true, signedIn = message["authenticated"]?.jsonPrimitive?.booleanOrNull ?: false)
+        mutableCodex.value = PhoneCodexState(
+            known = true,
+            signedIn = message["authenticated"]?.jsonPrimitive?.booleanOrNull ?: false,
+            dshSignedIn = message["dshAuthenticated"]?.jsonPrimitive?.booleanOrNull,
+        )
     }
 
     // The process ended without Stop: start it again with backoff while it may run and the user left it on.

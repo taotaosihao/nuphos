@@ -1,6 +1,6 @@
 <resources>
     <string name="review_request">Revisar solicitud</string>
     <string name="confirm_action">Confirmar</string>
-    <string name="clear_file">Olvidar archivo</string>
-    <string name="data_access_help">El contenido del archivo y las notificaciones pueden llegar al modelo y al historial. Detén el control para cambiar los permisos.</string>
+    <string name="clear_file">Revocar acceso</string>
+    <string name="data_access_help">Se pueden explorar subcarpetas y leer textos UTF-8 de hasta 64 KB. Sobrescribir requiere confirmación. Los nombres y el contenido pueden quedar en el historial. Detén el control para cambiar el acceso.</string>
 </resources>

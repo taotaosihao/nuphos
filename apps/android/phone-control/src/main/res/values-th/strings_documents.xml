@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_create_title">สร้างไฟล์นี้หรือไม่</string>
+    <string name="file_create_details">%1$s\n\nจะสร้างไฟล์ที่มีข้อความต่อไปนี้ (%2$d ไบต์)\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\nจะสร้างไฟล์ไบนารี (%2$d ไบต์)\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">สร้างโฟลเดอร์นี้หรือไม่</string>
+    <string name="file_move_title">ย้ายรายการนี้หรือไม่</string>
+    <string name="file_move_details">จาก %1$s\n\nไปยัง %2$s</string>
+    <string name="file_delete_title">ลบรายการนี้อย่างถาวรหรือไม่</string>
+    <string name="file_delete_folder_details">%1$s\n\nทุกอย่างในโฟลเดอร์นี้จะถูกลบอย่างถาวรด้วย</string>
+    <string name="file_zip_create_title">สร้างไฟล์ ZIP นี้หรือไม่</string>
+    <string name="file_zip_create_details">ไฟล์ ZIP %1$s\n\nรายการที่จะรวมไว้\n%2$s</string>
+    <string name="file_zip_extract_title">แตกไฟล์ ZIP นี้หรือไม่</string>
+    <string name="file_zip_extract_details">ไฟล์ ZIP %1$s\n\nจะแตกไฟล์ลงในโฟลเดอร์ใหม่ %2$s</string>
+</resources>

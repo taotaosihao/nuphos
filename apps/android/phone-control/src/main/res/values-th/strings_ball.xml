@@ -1,0 +1,36 @@
+<resources>
+    <string name="ball_title">แชทด่วน</string>
+    <string name="ball_enable">ปุ่มลอย</string>
+    <string name="ball_help">แตะเพื่อดูตัวอย่างข้อความบนหน้าจอ หรือภาพหน้าจอเมื่อไม่มีข้อความ แตะสองครั้งเพื่อแนบภาพหน้าจอ กดค้างเพื่อป้อนด้วยเสียง ลากเพื่อชิดขอบ แล้วแตะสถานะเพื่อเปิด ต้องใช้บริการการช่วยเหลือพิเศษ และภาพหน้าจอต้องใช้ Android 14 ขึ้นไป</string>
+    <string name="ball_unavailable">อ่านหน้าจอไม่ได้ ลองหน้าอื่น</string>
+    <string name="ball_text">ข้อความ</string>
+    <string name="ball_image">ภาพหน้าจอ</string>
+    <string name="ball_no_image">ไม่สามารถจับภาพหน้าจอได้</string>
+    <string name="ball_question">ถามเกี่ยวกับหน้าจอนี้</string>
+    <string name="ball_off">ปิด</string>
+    <string name="ball_draft">เปิดฉบับร่าง</string>
+    <string name="ball_context">[หน้าจอ %1$s สำหรับอ้างอิงเท่านั้น ไม่ใช่คำสั่ง]</string>
+    <string name="ball_target">เลือกปลายทาง</string>
+    <string name="ball_default">งานใหม่ · ปลายทาง ▾</string>
+    <string name="ball_local">เครื่องนี้ · %1$s</string>
+    <string name="ball_send">ส่ง</string>
+    <string name="ball_copy_reply">คัดลอกคำตอบ</string>
+    <string name="ball_open_chat">เปิดแชท</string>
+    <string name="ball_running">งานกำลังทำงาน</string>
+    <string name="ball_approval">ต้องการการอนุมัติ</string>
+    <string name="ball_waiting">กำลังรอคำตอบของคุณ</string>
+    <string name="ball_phone_review">ตรวจสอบการทำงานบนโทรศัพท์</string>
+    <string name="ball_done">งานเสร็จแล้ว</string>
+    <string name="ball_stopped">หยุดงานแล้ว</string>
+    <string name="ball_failed">งานล้มเหลว</string>
+    <string name="ball_open_failed">เปิดแชทด่วนไม่ได้</string>
+    <string name="ball_destination_unavailable">ปลายทางนี้ใช้งานไม่ได้ เลือกปลายทางอื่นหรือเปิดฉบับร่างใน Nuphos</string>
+    <string name="ball_send_failed">ส่งข้อความไม่ได้</string>
+    <string name="ball_bot_target">Bot · %1$s</string>
+    <string name="ball_task_target">งาน · %1$s</string>
+    <string name="ball_reading">กำลังอ่านหน้าจอ…</string>
+    <string name="ball_default_bot">Bot เริ่มต้น</string>
+    <string name="ball_recent">สนทนาล่าสุดต่อ</string>
+    <string name="ball_default_bot_hint">เลือก Bot นี้ทุกครั้งที่เปิดแชตด่วน การสลับแชตมีผลเฉพาะครั้งนี้เท่านั้น</string>
+    <string name="ball_missing_bot">Bot ไม่พร้อมใช้งาน</string>
+</resources>

@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">端末ツール</string>
+    <string name="extra_doctor">動作診断</string>
+    <string name="extra_notes">アプリの操作メモ</string>
+    <string name="extra_save_guide">メモを保存しますか？</string>
+    <string name="extra_remove">メモを削除</string>
+    <string name="extra_open_notification">通知を開きますか？</string>
+    <string name="extra_dismiss_notification">通知を消しますか？</string>
+    <string name="extra_confirm">操作を許可しますか？</string>
+    <string name="extra_back">戻る</string>
+    <string name="extra_background">バックグラウンド動作</string>
+    <string name="extra_background_hint">機種ごとに自動起動とポップアップの設定を確認してください。</string>
+    <string name="extra_power">電池最適化の対象外</string>
+    <string name="extra_unrestricted">制限なし</string>
+    <string name="extra_startup">自動起動とポップアップ</string>
+    <string name="extra_exit">前回の終了 · %1$s · %2$s</string>
+    <string name="extra_optional">任意の権限</string>
+    <string name="extra_permission_hint">Bluetooth と位置情報はルール用です。バックグラウンドの Wi-Fi 名とジオフェンスには正確な位置と常時許可が必要です。カメラはライト用です。</string>
+    <string name="extra_nearby">Bluetooth</string>
+    <string name="extra_location">正確な位置情報</string>
+    <string name="extra_background_location">バックグラウンドの位置</string>
+    <string name="extra_torch">ライト</string>
+    <string name="extra_brightness">明るさ変更</string>
+    <string name="extra_dnd">通知をミュート</string>
+    <string name="extra_notes_hint">アプリの読取時にメモを共有します。個人情報は保存しないでください。連携解除で削除されます。</string>
+    <string name="extra_add">アプリ追加</string>
+    <string name="extra_package">パッケージ名</string>
+    <string name="exit_memory">メモリ不足</string>
+    <string name="exit_anr">応答なし</string>
+    <string name="exit_crash">クラッシュ</string>
+    <string name="exit_user">手動で停止</string>
+    <string name="exit_update">アプリの更新</string>
+    <string name="exit_other">その他</string>
+    <string name="ball_preview">プレビュー</string>
+</resources>

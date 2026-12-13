@@ -11,12 +11,24 @@ internal class PhoneScreen(
     val window: Int,
     val elements: Map<String, Element>,
     val nodes: Map<String, AccessibilityNodeInfo>,
+    val hasPassword: Boolean,
+    val ocrStatus: String? = null,
 ) {
+    fun sameWindow(before: PhoneScreen) = app == before.app && window == before.window
+
     fun changedFrom(before: PhoneScreen) =
-        app != before.app || window != before.window || elements != before.elements
+        !sameWindow(before) || elements != before.elements
+
+    fun madeProgressFrom(before: PhoneScreen): Boolean =
+        if (ocrStatus == "ok" && before.ocrStatus == "ok") changedFrom(before)
+        else !sameWindow(before) || elements.filterValues { !it.ocr } != before.elements.filterValues { !it.ocr }
+
+    fun withOcr(lines: Map<String, Element>, status: String?) =
+        PhoneScreen(app, window, elements + lines, nodes, hasPassword, status)
 
     fun json(before: PhoneScreen? = null): JSONObject {
         val page = JSONObject().put("package", app).put("window", window)
+        if (ocrStatus != null) page.put("ocrStatus", ocrStatus)
         val entries = JSONArray()
         for ((id, item) in elements) {
             if (before?.elements?.get(id) == item) continue
@@ -34,6 +46,8 @@ internal class PhoneScreen(
                 if (!item.enabled) put("enabled", false)
                 if (item.checked != null) put("checked", item.checked)
                 if (item.selected) put("selected", true)
+                if (item.wheel) put("wheel", true)
+                if (item.ocr) put("source", "ocr")
             })
         }
         if (before != null) {
@@ -49,18 +63,24 @@ internal suspend fun capture(root: AccessibilityNodeInfo, ids: StableIds): Phone
     val elements = mutableListOf<Element>()
     val bounds = Rect()
     var visited = 0
+    var hasPassword = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.let(::isProtectedField) == true
     suspend fun visit(node: AccessibilityNodeInfo, depth: Int) {
         if (++visited % 16 == 0) yield()
-        if (node.isPassword) return
+        if (isProtectedField(node)) {
+            hasPassword = hasPassword || node.isVisibleToUser
+            return
+        }
         if (node.isVisibleToUser) {
             val text = node.text?.toString().orEmpty()
             val desc = node.contentDescription?.toString().orEmpty()
-            if (node.isClickable || node.isEditable || node.isScrollable || text.isNotBlank() || desc.isNotBlank()) {
+            val wheel = isWheel(node)
+            if (node.isClickable || node.isEditable || node.isScrollable || wheel || text.isNotBlank() || desc.isNotBlank()) {
                 node.getBoundsInScreen(bounds)
                 elements.add(Element(
                     node.className.toString().substringAfterLast('.'), node.viewIdResourceName.orEmpty(),
                     text, desc, bounds.centerX(), bounds.centerY(), node.isEditable, node.isClickable,
-                    node.isScrollable, node.isEnabled, if (node.isCheckable) node.isChecked else null, node.isSelected
+                    node.isScrollable, node.isEnabled, if (node.isCheckable) node.isChecked else null, node.isSelected,
+                    wheel = wheel,
                 ))
                 nodes.add(node)
             }
@@ -74,5 +94,5 @@ internal suspend fun capture(root: AccessibilityNodeInfo, ids: StableIds): Phone
     visit(root, 0)
     val app = root.packageName.toString()
     val assigned = ids.assign("$app/${root.windowId}", elements)
-    return PhoneScreen(app, root.windowId, assigned, assigned.keys.zip(nodes).toMap())
+    return PhoneScreen(app, root.windowId, assigned, assigned.keys.zip(nodes).toMap(), hasPassword)
 }

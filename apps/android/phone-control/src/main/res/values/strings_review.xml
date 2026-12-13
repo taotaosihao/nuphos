@@ -1,6 +1,6 @@
 <resources>
     <string name="review_request">Review request on this phone</string>
     <string name="confirm_action">Confirm</string>
-    <string name="clear_file">Forget file</string>
-    <string name="data_access_help">Optional access. Selected file contents and requested notifications can enter the model and conversation history. Stop control to change access.</string>
+    <string name="clear_file">Revoke access</string>
+    <string name="data_access_help">The agent can browse subfolders and read UTF-8 text files up to 64 KB. Replacing a file requires confirmation. Names and contents may enter chat history. Stop control to change access.</string>
 </resources>

@@ -59,7 +59,7 @@ private const val THIS_PHONE = "this-phone"
  */
 internal fun phoneStatusWords(state: PhoneRuntimeState, codex: PhoneCodexState = PhoneCodexState()): Int = when (state) {
     PhoneRuntimeState.Starting -> R.string.phone_runtime_starting
-    PhoneRuntimeState.Ready -> if (codex.known && !codex.signedIn) R.string.phone_runtime_online_sign_in else R.string.phone_runtime_online
+    PhoneRuntimeState.Ready -> if (codex.known && !codex.signedIn && codex.dshSignedIn != true) R.string.phone_runtime_online_sign_in else R.string.phone_runtime_online
     PhoneRuntimeState.Reconnecting -> R.string.phone_runtime_connecting
     is PhoneRuntimeState.Stopped -> when (state.reason) {
         StopReason.Unavailable -> R.string.phone_runtime_unavailable
@@ -93,7 +93,7 @@ private fun ThisPhoneControls(controller: PhoneRuntimeController) {
     val running = state !is PhoneRuntimeState.Stopped
     Column(Modifier.padding(start = 60.dp, end = 20.dp, bottom = 8.dp).testTag("this-phone-controls"),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.phone_runtime_this_phone) + " · " + stringResource(phoneStatusWords(state, codex)),
+        Text(stringResource(R.string.phone_runtime_this_phone) + " · " + stringResource(phoneStatusWords(state, codex), if (codex.dshSignedIn == null) "Codex" else "Codex / DSH"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("this-phone-status"))
         if (state == PhoneRuntimeState.Stopped(StopReason.Unavailable)) Text(stringResource(R.string.phone_runtime_unavailable_body),

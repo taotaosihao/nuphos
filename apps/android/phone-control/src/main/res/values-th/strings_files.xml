@@ -1,6 +1,6 @@
 <resources>
-    <string name="choose_file">เลือกไฟล์ข้อความ</string>
-    <string name="file_unavailable">เปิดไฟล์นี้ไม่ได้ โปรดเลือกไฟล์ข้อความอื่น</string>
+    <string name="choose_file">เลือกโฟลเดอร์</string>
+    <string name="file_unavailable">เข้าถึงโฟลเดอร์นี้ไม่ได้ โปรดเลือกใหม่</string>
     <string name="file_replace_title">เขียนทับทั้งไฟล์หรือไม่</string>
     <string name="file_replace_details">%1$s\n\nจะแทนที่ข้อมูลทั้งหมด %2$d ไบต์ด้วยข้อมูลใหม่ %3$d ไบต์ เนื้อหาใหม่มีดังนี้\n\n%4$s</string>
 </resources>

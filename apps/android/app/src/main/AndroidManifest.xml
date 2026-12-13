@@ -93,6 +93,14 @@
                 <data android:scheme="nuphos" android:host="personal-credential" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.screen.ScreenChatActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.screenChat"
+            android:theme="@style/Theme.Nuphos.ScreenChat"
+            android:windowSoftInputMode="adjustResize" />
         <!-- The launcher entry, one per app icon (Account > App icon); exactly one is enabled. -->
         <activity-alias
             android:name=".IconA"

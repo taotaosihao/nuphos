@@ -36,6 +36,7 @@ internal class PhoneControlService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
         if (action == STOP) {
+            PhoneControlHost.setControlEnabled(this, false)
             stop(R.string.offline)
         } else if (action == TAKEOVER || action == GIVE_BACK || action == VERIFY_ISOLATION) {
             val session = display
@@ -45,7 +46,7 @@ internal class PhoneControlService : Service() {
                 GIVE_BACK -> session.giveBack()
                 VERIFY_ISOLATION -> session.setIsolationVerified(intent.getBooleanExtra(VERIFY_ISOLATION, false))
             }
-        } else if (action == null && intent != null && tunnel == null) {
+        } else if (action == null && tunnel == null && PhoneControlHost.isControlEnabled(this)) {
             notifications.createNotificationChannel(
                 NotificationChannel(CHANNEL, getString(R.string.phone_control_title), NotificationManager.IMPORTANCE_LOW)
             )
@@ -53,8 +54,10 @@ internal class PhoneControlService : Service() {
             if (!canNotify(this)) stop(R.string.notify_required)
             else if (request == null) stop(R.string.pair_again)
             else {
+                val useVirtual = intent?.getBooleanExtra(USE_VIRTUAL, false)
+                    ?: PhoneControlHost.getVirtualDisplayPreference(this)
                 val session = PhoneDisplaySession(
-                    applicationContext, intent.getBooleanExtra(USE_VIRTUAL, false),
+                    applicationContext, useVirtual,
                     ::updateDisplay, { reason -> tunnel?.cancelDisplayCall(reason) },
                 )
                 display = session
@@ -64,7 +67,7 @@ internal class PhoneControlService : Service() {
                 session.start()
             }
         } else if (tunnel == null) stopSelf(startId)
-        return START_NOT_STICKY
+        return if (tunnel != null) START_STICKY else START_NOT_STICKY
     }
 
     private fun updateDisplay(next: PhoneDisplayState) {
@@ -113,6 +116,7 @@ internal class PhoneControlService : Service() {
     }
 
     private fun stop(message: Int) {
+        if (message == R.string.pair_again) PhoneControlHost.setControlEnabled(this, false)
         tunnel?.disconnect()
         tunnel = null
         display?.close()

@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">เครื่องมือโทรศัพท์</string>
+    <string name="extra_doctor">ตรวจสอบการทำงาน</string>
+    <string name="extra_notes">บันทึกแอป</string>
+    <string name="extra_save_guide">บันทึกคู่มือหรือไม่</string>
+    <string name="extra_remove">ลบบันทึก</string>
+    <string name="extra_open_notification">เปิดการแจ้งเตือนหรือไม่</string>
+    <string name="extra_dismiss_notification">ล้างการแจ้งเตือนหรือไม่</string>
+    <string name="extra_confirm">อนุญาตการทำงานนี้หรือไม่</string>
+    <string name="extra_back">ย้อนกลับ</string>
+    <string name="extra_background">การทำงานเบื้องหลัง</string>
+    <string name="extra_background_hint">ตรวจสอบการเริ่มอัตโนมัติและหน้าต่างป๊อปอัปตามอุปกรณ์</string>
+    <string name="extra_power">ยกเว้นการประหยัดแบตเตอรี่</string>
+    <string name="extra_unrestricted">ไม่จำกัดเบื้องหลัง</string>
+    <string name="extra_startup">เริ่มอัตโนมัติและป๊อปอัป</string>
+    <string name="extra_exit">ออกล่าสุด · %1$s · %2$s</string>
+    <string name="extra_optional">สิทธิ์เพิ่มเติม</string>
+    <string name="extra_permission_hint">บลูทูธและตำแหน่งใช้กับกฎ ชื่อ Wi-Fi และขอบเขตพื้นที่เบื้องหลังต้องใช้ตำแหน่งที่แม่นยำและอนุญาตเสมอ กล้องใช้สำหรับไฟฉาย</string>
+    <string name="extra_nearby">บลูทูธ</string>
+    <string name="extra_location">ตำแหน่งที่แม่นยำ</string>
+    <string name="extra_background_location">ตำแหน่งเบื้องหลัง</string>
+    <string name="extra_torch">ไฟฉาย</string>
+    <string name="extra_brightness">ปรับความสว่าง</string>
+    <string name="extra_dnd">ห้ามรบกวน</string>
+    <string name="extra_notes_hint">แชร์บันทึกเมื่ออ่านแอป หลีกเลี่ยงข้อมูลส่วนตัว ยกเลิกการเชื่อมต่อเพื่อล้างบันทึก</string>
+    <string name="extra_add">เพิ่มแอป</string>
+    <string name="extra_package">ชื่อแพ็กเกจ</string>
+    <string name="exit_memory">หน่วยความจำไม่พอ</string>
+    <string name="exit_anr">แอปไม่ตอบสนอง</string>
+    <string name="exit_crash">แอปขัดข้อง</string>
+    <string name="exit_user">หยุดด้วยตนเอง</string>
+    <string name="exit_update">อัปเดตแอป</string>
+    <string name="exit_other">อื่น ๆ</string>
+    <string name="ball_preview">ดูตัวอย่าง</string>
+</resources>

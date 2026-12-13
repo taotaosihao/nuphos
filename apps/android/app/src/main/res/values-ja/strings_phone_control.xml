@@ -10,7 +10,7 @@
     <string name="phone_control_section_status">状態</string>
     <string name="phone_control_section_permissions">権限</string>
     <string name="phone_control_section_virtual">仮想ディスプレイ</string>
-    <string name="phone_control_section_data">データと端末</string>
+    <string name="phone_control_section_data">フォルダへのアクセス</string>
     <string name="phone_control_perm_notifications">通知</string>
     <string name="phone_control_perm_accessibility">ユーザー補助サービス</string>
     <string name="phone_control_perm_notification_listener">通知へのアクセス</string>
@@ -21,7 +21,7 @@
     <string name="phone_control_perm_unavailable">利用不可</string>
     <string name="phone_control_virtual_footer">メイン画面に影響を与えず、独立した仮想画面でアプリを実行します。設定を変更するには操作を停止してください。</string>
     <string name="phone_control_file_label">許可したテキストファイル</string>
-    <string name="phone_control_file_none">ファイル未選択</string>
+    <string name="phone_control_file_none">フォルダ未選択</string>
     <string name="phone_control_unbind">端末の連携を解除</string>
     <string name="phone_control_unbind_title">この端末の連携を解除しますか？</string>
     <string name="phone_control_unbind_body">操作は直ちに停止します。再連携後に会話でこの端末を再度許可する必要があります。</string>
@@ -29,4 +29,13 @@
     <string name="phone_control_pending_banner">この端末で確認待ちの操作があります</string>
     <string name="phone_control_pending_review">確認</string>
     <string name="phone_control_this_phone_title">この端末（操作）</string>
+    <string name="phone_control_perm_notifications_desc">必須 · バックグラウンドで操作を継続します</string>
+    <string name="phone_control_perm_accessibility_desc">必須 · 画面の読み取りとタップを行います</string>
+    <string name="phone_control_perm_notification_listener_desc">任意 · 通知内容を読み取ります</string>
+    <string name="phone_control_perm_shizuku_desc">任意 · 仮想画面モードでのみ必要です</string>
+    <string name="phone_control_need_accessibility">操作を開始する前にユーザー補助サービスを有効にしてください。</string>
+    <string name="phone_storage_browse">端末のストレージを参照</string>
+    <string name="phone_storage_hint">ルート、Download、SD カード</string>
+    <string name="phone_storage_explain">共有ストレージの参照には「すべてのファイルへのアクセス」が必要です。ツールは選択したフォルダとその配下のみ使用します。権限はシステム設定で取り消せます。</string>
+    <string name="phone_storage_use">このフォルダを使用</string>
 </resources>

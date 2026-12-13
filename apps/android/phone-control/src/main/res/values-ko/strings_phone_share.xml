@@ -1,0 +1,5 @@
+<resources>
+    <string name="phone_share_title">이 휴대전화에서 공유</string>
+    <string name="phone_share_details">공유 대상: %1$s\n\n파일:\n%2$s\n\n텍스트:\n%3$s</string>
+    <string name="phone_share_system_picker">시스템 앱 선택기</string>
+</resources>

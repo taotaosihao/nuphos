@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type { Readable } from 'node:stream'
+import type { LocalModelCatalog } from '../../../desktop/electron/main/local-runtime/model-probe.ts'
 
 /**
  * The app's own uid. Node built for Android has no process.getuid, so this falls back to the
@@ -109,7 +110,7 @@ export function codexAuthWatcher(home: string) {
   }
 }
 
-/** The agents section of the tunnel status. The phone runs only Codex. */
+/** The Codex entry in the phone's tunnel status. */
 export function agentsStatus(codex: {
   authenticated: boolean
   apiKey: boolean
@@ -123,16 +124,20 @@ export function agentsStatus(codex: {
   }
 }
 
-/**
- * The phone's status report. Codex is built into the phone runtime and is its only agent, so the
- * phone lists it in its inventory whether it is signed in or not: the backend lists a host's
- * never-signed-in agent only when the host names it there (#6501), and Codex signs in from that row.
- */
-export function runtimeStatus(codex: { authenticated: boolean; apiKey: boolean; version: string }): {
-  agents: Record<string, unknown>
-  agentInventory: ['codex']
-} {
-  return { agents: agentsStatus(codex), agentInventory: ['codex'] }
+// List signed-out providers too, so a fresh phone can start sign-in from its runtime row.
+export function runtimeStatus(
+  codex: { authenticated: boolean; apiKey: boolean; version: string },
+  dsh?: { loggedIn: boolean; version: string; models?: LocalModelCatalog },
+) {
+  const agents = agentsStatus(codex)
+  if (dsh) {
+    agents.dsh = {
+      cli: { installed: true, loggedIn: dsh.loggedIn },
+      version: dsh.version,
+      ...(dsh.loggedIn && dsh.models ? { models: dsh.models } : {}),
+    }
+  }
+  return { agents, agentInventory: Object.keys(agents) }
 }
 
 /**
@@ -158,7 +163,10 @@ const GATEWAY_REPORT_MAX = 64
  * There is no fallback to picking a port up front, which would leave a gap before the bind.
  */
 export function waitForGatewayPort(
-  child: { once(event: 'exit', fn: () => void): unknown; off(event: 'exit', fn: () => void): unknown },
+  child: {
+    once(event: 'exit', fn: () => void): unknown
+    off(event: 'exit', fn: () => void): unknown
+  },
   report: NodeJS.ReadableStream & { destroy(): void },
   timeoutMs = GATEWAY_REPORT_TIMEOUT_MS,
 ): Promise<number> {
@@ -193,7 +201,10 @@ export function waitForGatewayPort(
     // The pipe closes when the gateway reports (after the line) or exits; a close without a
     // complete line means it never reported.
     const ended = () => (text ? malformed() : exited())
-    const timer = setTimeout(() => finish(Error('Gateway did not report its port in time')), timeoutMs)
+    const timer = setTimeout(
+      () => finish(Error('Gateway did not report its port in time')),
+      timeoutMs,
+    )
     child.once('exit', exited)
     report.on('data', data)
     report.on('end', ended)

@@ -1,0 +1,20 @@
+<resources>
+    <string name="zenmux_key">คีย์จัดการ ZenMux (ไม่บังคับ)</string>
+    <string name="zenmux_usage">การใช้งาน ZenMux · แก้ไขคีย์</string>
+    <string name="zenmux_help">ใช้ดูปริมาณการใช้แพ็กเกจเท่านั้น คีย์จะถูกเข้ารหัสในโทรศัพท์และส่งไปที่ zenmux.dev เท่านั้น ข้ามได้</string>
+    <string name="zenmux_invalid">โปรดตรวจสอบคีย์จัดการ ZenMux</string>
+    <string name="zenmux_hours">5 ชั่วโมง</string>
+    <string name="zenmux_week">7 วัน</string>
+    <string name="zenmux_left">เหลือ %1$s Flows</string>
+    <string name="zenmux_reset">รีเซ็ต %1$s</string>
+    <string name="zenmux_limit">คำขอมากเกินไป โปรดลองอีกครั้งในภายหลัง</string>
+    <string name="zenmux_models">โมเดล ZenMux</string>
+    <string name="zenmux_search">ค้นหาชื่อโมเดล ID หรือผู้ให้บริการ</string>
+    <string name="zenmux_catalog_note">เลือกโมเดลข้อความได้สูงสุด 32 รายการตามแพ็กเกจ รายการแรกเป็นค่าเริ่มต้น</string>
+    <string name="zenmux_new_sessions">ใช้กับเซสชัน DSH ใหม่</string>
+    <string name="zenmux_draft">เติมรายการที่เลือกเมื่อเข้าสู่ระบบ ZenMux</string>
+    <string name="zenmux_default">ค่าเริ่มต้น</string>
+    <string name="zenmux_manual">ID โมเดล (แก้ไขได้ คั่นด้วยจุลภาค)</string>
+    <string name="zenmux_custom">ระบุ ID</string>
+    <string name="zenmux_custom_error">ตรวจสอบรูปแบบ รายการซ้ำ และขีดจำกัด 32 โมเดล</string>
+</resources>

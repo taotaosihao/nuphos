@@ -10,7 +10,7 @@
     <string name="phone_control_section_status">สถานะ</string>
     <string name="phone_control_section_permissions">สิทธิ์</string>
     <string name="phone_control_section_virtual">จอแสดงผลเสมือน</string>
-    <string name="phone_control_section_data">ข้อมูลและอุปกรณ์</string>
+    <string name="phone_control_section_data">สิทธิ์เข้าถึงโฟลเดอร์</string>
     <string name="phone_control_perm_notifications">การแจ้งเตือน</string>
     <string name="phone_control_perm_accessibility">บริการการช่วยเหลือพิเศษ</string>
     <string name="phone_control_perm_notification_listener">การเข้าถึงการแจ้งเตือน</string>
@@ -21,7 +21,7 @@
     <string name="phone_control_perm_unavailable">ไม่พร้อมใช้งาน</string>
     <string name="phone_control_virtual_footer">เรียกใช้แอปบนจอเสมือนแยกต่างหากโดยไม่รบกวนหน้าจอหลัก หยุดการควบคุมก่อนเปลี่ยนการตั้งค่านี้</string>
     <string name="phone_control_file_label">ไฟล์ข้อความที่อนุญาต</string>
-    <string name="phone_control_file_none">ยังไม่ได้เลือกไฟล์</string>
+    <string name="phone_control_file_none">ยังไม่ได้เลือกโฟลเดอร์</string>
     <string name="phone_control_unbind">ยกเลิกการเชื่อมโยงโทรศัพท์</string>
     <string name="phone_control_unbind_title">ยกเลิกการเชื่อมโยงโทรศัพท์เครื่องนี้ไหม</string>
     <string name="phone_control_unbind_body">การควบคุมจะหยุดทันที หลังเชื่อมโยงใหม่คุณต้องอนุญาตโทรศัพท์เครื่องนี้ในการสนทนาอีกครั้ง</string>
@@ -29,4 +29,13 @@
     <string name="phone_control_pending_banner">มีการดำเนินการที่รอการยืนยันบนโทรศัพท์เครื่องนี้</string>
     <string name="phone_control_pending_review">ตรวจสอบ</string>
     <string name="phone_control_this_phone_title">โทรศัพท์เครื่องนี้ (ควบคุม)</string>
+    <string name="phone_control_perm_notifications_desc">จำเป็น · ให้การควบคุมทำงานในเบื้องหลัง</string>
+    <string name="phone_control_perm_accessibility_desc">จำเป็น · อ่านหน้าจอและแตะ</string>
+    <string name="phone_control_perm_notification_listener_desc">ไม่บังคับ · อ่านเนื้อหาการแจ้งเตือน</string>
+    <string name="phone_control_perm_shizuku_desc">ไม่บังคับ · ใช้เฉพาะโหมดหน้าจอเสมือน</string>
+    <string name="phone_control_need_accessibility">เปิดบริการการช่วยเหลือพิเศษก่อนเริ่มควบคุม</string>
+    <string name="phone_storage_browse">ดูพื้นที่เก็บข้อมูล</string>
+    <string name="phone_storage_hint">รากพื้นที่เก็บข้อมูล Download และการ์ด SD</string>
+    <string name="phone_storage_explain">Android ต้องให้สิทธิ์เข้าถึงไฟล์ทั้งหมดในพื้นที่เก็บข้อมูลที่แชร์ เครื่องมือใช้เฉพาะโฟลเดอร์ที่เลือกและโฟลเดอร์ย่อย ยกเลิกสิทธิ์ได้ในการตั้งค่าระบบ</string>
+    <string name="phone_storage_use">ใช้โฟลเดอร์นี้</string>
 </resources>

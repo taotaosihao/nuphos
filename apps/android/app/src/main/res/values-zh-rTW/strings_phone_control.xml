@@ -10,7 +10,7 @@
     <string name="phone_control_section_status">狀態</string>
     <string name="phone_control_section_permissions">權限</string>
     <string name="phone_control_section_virtual">虛擬螢幕</string>
-    <string name="phone_control_section_data">資料與裝置</string>
+    <string name="phone_control_section_data">資料夾授權</string>
     <string name="phone_control_perm_notifications">通知</string>
     <string name="phone_control_perm_accessibility">無障礙服務</string>
     <string name="phone_control_perm_notification_listener">通知存取權</string>
@@ -21,7 +21,7 @@
     <string name="phone_control_perm_unavailable">無法使用</string>
     <string name="phone_control_virtual_footer">在獨立的虛擬螢幕上執行應用程式，不影響主螢幕。請先停止控制再變更設定。</string>
     <string name="phone_control_file_label">已授權的文字檔</string>
-    <string name="phone_control_file_none">未選擇檔案</string>
+    <string name="phone_control_file_none">未選擇資料夾</string>
     <string name="phone_control_unbind">解除手機綁定</string>
     <string name="phone_control_unbind_title">要解除這支手機的綁定嗎？</string>
     <string name="phone_control_unbind_body">控制將立即停止。重新綁定後，你需要在對話中重新授權這支手機。</string>
@@ -29,4 +29,13 @@
     <string name="phone_control_pending_banner">這支手機上有操作待確認</string>
     <string name="phone_control_pending_review">查看</string>
     <string name="phone_control_this_phone_title">本機（控制）</string>
+    <string name="phone_control_perm_notifications_desc">必要 · 維持背景控制服務</string>
+    <string name="phone_control_perm_accessibility_desc">必要 · 讀取畫面並執行點按</string>
+    <string name="phone_control_perm_notification_listener_desc">選用 · 讀取通知內容</string>
+    <string name="phone_control_perm_shizuku_desc">選用 · 僅虛擬螢幕模式需要</string>
+    <string name="phone_control_need_accessibility">請先開啟無障礙服務，再啟動本機控制。</string>
+    <string name="phone_storage_browse">瀏覽本機儲存空間</string>
+    <string name="phone_storage_hint">可選根目錄、Download 和 SD 卡</string>
+    <string name="phone_storage_explain">請在系統設定中允許 Nuphos 管理所有檔案。此權限涵蓋共用儲存空間。手機檔案工具只使用你選擇的資料夾及其子目錄。可隨時在系統設定中撤銷權限。</string>
+    <string name="phone_storage_use">授權目前資料夾</string>
 </resources>

@@ -1,4 +1,5 @@
 [versions]
+mlkitTextChinese = "16.0.1"
 agp = "9.1.1"
 fragment = "1.8.9"
 coreKtx = "1.17.0"
@@ -27,6 +28,8 @@ uiautomator = "2.4.1"
 leakcanary = "2.14"
 
 [libraries]
+pdfbox-android = { module = "com.tom-roush:pdfbox-android", version = "2.0.27.0" }
+mlkit-text-chinese = { module = "com.google.mlkit:text-recognition-chinese", version.ref = "mlkitTextChinese" }
 androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

@@ -1,6 +1,6 @@
 <resources>
-    <string name="choose_file">テキストファイルを選択</string>
-    <string name="file_unavailable">このファイルを開けません。別のテキストファイルを選択してください。</string>
+    <string name="choose_file">フォルダを選択</string>
+    <string name="file_unavailable">このフォルダにアクセスできません。別のフォルダを選択してください。</string>
     <string name="file_replace_title">ファイル全体を上書きしますか？</string>
     <string name="file_replace_details">%1$s\n\n全 %2$d バイトを %3$d バイトで上書きします。新しい内容は以下のとおりです。\n\n%4$s</string>
 </resources>

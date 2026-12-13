@@ -187,6 +187,15 @@ if (runtimeExecutables) {
             localDir.set(providers.environmentVariable("NUPHOS_RUNTIME_LOCAL_DIR").orElse(""))
         }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(fetch, FetchRuntimeExecutables::outputDir)
+        val dshDir = providers.environmentVariable("NUPHOS_DSH_NATIVE_DIR")
+        if (dshDir.isPresent) {
+            val dsh = tasks.register<FetchRuntimeExecutables>("fetchDebugDshExecutables") {
+                manifest.set(rootProject.layout.projectDirectory.file("runtime/dsh-executables.json"))
+                script.set(rootProject.layout.projectDirectory.file("scripts/fetch_runtime_executables.py"))
+                localDir.set(dshDir)
+            }
+            variant.sources.jniLibs?.addGeneratedSourceDirectory(dsh, FetchRuntimeExecutables::outputDir)
+        }
         val phoneBundle = tasks.register<StagePhoneBundle>("stage${variant.name.replaceFirstChar(Char::uppercase)}PhoneBundle") {
             bundle.fileProvider(providers.environmentVariable("NUPHOS_PHONE_BUNDLE").map { File(it) }
                 .orElse(providers.provider { error("Set NUPHOS_PHONE_BUNDLE to the zip runtime/phone/bundle.mjs builds") }))

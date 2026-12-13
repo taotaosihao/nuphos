@@ -170,6 +170,7 @@ internal class PhoneTunnel(
                 subscriptions.update(frame.getJSONObject("rules"))
             }
             "ping" -> {
+                events?.refreshPermissions()
                 handler.removeCallbacks(timeout)
                 handler.postDelayed(timeout, frame.getLong("every").coerceIn(1000L, 60000L) * 3)
                 retryDelay = 1000L

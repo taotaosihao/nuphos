@@ -40,3 +40,9 @@ class RuntimeSelections {
         fun invalidate() { managementReview.clear(); removalRequested.clear(); valid = false; catalog = emptyList(); selectedId = null; loginRuntimeId = null; loginProvider = null; loginAttemptId = null; loginReview = false }
     }
 }
+
+internal fun screenPhoneRuntimes(catalog: List<AgentRuntime>, deviceId: String?): List<AgentRuntime> =
+    if (deviceId.isNullOrBlank()) emptyList() else catalog.filter {
+        it.local?.deviceId == deviceId && it.local.online == true && it.selectable &&
+            it.provider in setOf("codex", "dsh")
+    }

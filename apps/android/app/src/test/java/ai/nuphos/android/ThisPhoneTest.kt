@@ -3,6 +3,9 @@ package ai.nuphos.android
 import ai.nuphos.android.phone.PhoneCodexState
 import ai.nuphos.android.phone.PhoneRuntimeState
 import ai.nuphos.android.phone.StopReason
+import ai.nuphos.android.data.AgentRuntime
+import ai.nuphos.android.data.RuntimeHost
+import ai.nuphos.android.session.screenPhoneRuntimes
 import ai.nuphos.android.session.RuntimeGroup
 import ai.nuphos.android.ui.agent.isThisPhone
 import ai.nuphos.android.ui.agent.phoneStatusWords
@@ -36,6 +39,18 @@ class ThisPhoneTest {
     fun aPhoneWhoseDeviceIsNotListedYetStillShowsItsControls() {
         val groups = withThisPhone(listOf(laptop), deviceId = "android-1", title = "Pixel 8")
         assertEquals(listOf("this-phone", "device:laptop"), groups.map { it.key })
+    }
+
+    @Test
+    fun screenDraftOnlyOffersOnlineSignedInRuntimesOnThisDevice() {
+        val host = RuntimeHost("android-1", "Pixel", true)
+        val dsh = AgentRuntime("local", "dsh", "DSH", "active", "local", signedIn = true, local = host)
+        val codex = dsh.copy(id = "codex", provider = "codex")
+        val catalog = listOf(dsh, codex, dsh.copy(id = "desktop", local = host.copy(deviceId = "mac")),
+            dsh.copy(id = "offline", local = host.copy(online = false)), codex.copy(id = "out", signedIn = false),
+            dsh.copy(id = "cloud", local = null))
+        assertEquals(listOf(dsh, codex), screenPhoneRuntimes(catalog, "android-1"))
+        assertTrue(screenPhoneRuntimes(catalog, null).isEmpty())
     }
 
     @Test

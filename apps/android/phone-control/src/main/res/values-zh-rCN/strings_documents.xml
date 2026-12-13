@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_create_title">创建此文件？</string>
+    <string name="file_create_details">%1$s\n\n使用以下文本创建文件（%2$d B）。\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\n创建二进制文件（%2$d B）。\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">创建此文件夹？</string>
+    <string name="file_move_title">移动此项目？</string>
+    <string name="file_move_details">从 %1$s\n\n移至 %2$s</string>
+    <string name="file_delete_title">永久删除此项目？</string>
+    <string name="file_delete_folder_details">%1$s\n\n此操作也会永久删除文件夹中的所有内容。</string>
+    <string name="file_zip_create_title">创建此 ZIP 文件？</string>
+    <string name="file_zip_create_details">ZIP 文件 %1$s\n\n将包含以下项目\n%2$s</string>
+    <string name="file_zip_extract_title">解压此 ZIP 文件？</string>
+    <string name="file_zip_extract_details">ZIP 文件 %1$s\n\n解压到新文件夹 %2$s</string>
+</resources>

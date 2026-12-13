@@ -1,0 +1,5 @@
+<resources>
+    <string name="phone_share_title">このスマートフォンから共有</string>
+    <string name="phone_share_details">共有先：%1$s\n\nファイル：\n%2$s\n\nテキスト：\n%3$s</string>
+    <string name="phone_share_system_picker">システムのアプリ選択画面</string>
+</resources>

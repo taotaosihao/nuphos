@@ -33,8 +33,11 @@ data class PhoneControlPermissions(
     val shizukuReason: String?,
 )
 
+data class PhoneFileAccess(val name: String, val folder: Boolean)
+
 object PhoneControlHost {
     private const val DISPLAY_PREFS = "phone_display"
+    private const val CONTROL_ENABLED = "control_enabled"
 
     val hasPendingConfirmation: Flow<Boolean> =
         PhoneConfirmation.pending.map { it != null }
@@ -66,6 +69,24 @@ object PhoneControlHost {
         }
 
     fun isRunning(): Boolean = PhoneControlService.active(PhoneControlService.status.value)
+
+    fun screenBallEnabled(context: Context): Boolean =
+        context.getSharedPreferences("screen_ball", Context.MODE_PRIVATE).getBoolean("enabled", false)
+
+    fun setScreenBall(context: Context, enabled: Boolean) {
+        context.getSharedPreferences("screen_ball", Context.MODE_PRIVATE).edit { putBoolean("enabled", enabled) }
+        PhoneAccessibilityService.connected?.updateBall()
+    }
+
+    fun isControlEnabled(context: Context): Boolean =
+        context.getSharedPreferences(DISPLAY_PREFS, Context.MODE_PRIVATE)
+            .getBoolean(CONTROL_ENABLED, false)
+
+    internal fun setControlEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(DISPLAY_PREFS, Context.MODE_PRIVATE).edit {
+            putBoolean(CONTROL_ENABLED, enabled)
+        }
+    }
 
     fun pairedServer(context: Context): String? = PhonePairing(context).server()
 
@@ -107,9 +128,16 @@ object PhoneControlHost {
         false
     }
 
+    fun observeShizukuPermission(onResult: () -> Unit): () -> Unit {
+        val listener = rikka.shizuku.Shizuku.OnRequestPermissionResultListener { _, _ -> onResult() }
+        runCatching { rikka.shizuku.Shizuku.addRequestPermissionResultListener(listener) }
+        return { runCatching { rikka.shizuku.Shizuku.removeRequestPermissionResultListener(listener) } }
+    }
+
     /**
-     * Starts the foreground control service. Returns false when notification permission or Shizuku
-     * permission must be granted first.
+     * Starts the foreground control service and remembers the user's enabled preference so it
+     * auto-resumes across process restarts. Returns false when notification or Shizuku permission
+     * must be granted first.
      */
     fun startControl(context: Context, useVirtual: Boolean = getVirtualDisplayPreference(context)): Boolean {
         if (!PhoneControlService.canNotify(context)) {
@@ -123,14 +151,35 @@ object PhoneControlHost {
             }
             return false
         }
-        context.startForegroundService(
-            Intent(context, PhoneControlService::class.java)
-                .putExtra(PhoneControlService.USE_VIRTUAL, useVirtual),
-        )
+        if (!requestStart(context, useVirtual)) return false
+        setControlEnabled(context, true)
         return true
     }
 
+    private fun requestStart(context: Context, useVirtual: Boolean): Boolean =
+        try {
+            context.startForegroundService(
+                Intent(context, PhoneControlService::class.java)
+                    .putExtra(PhoneControlService.USE_VIRTUAL, useVirtual),
+            ) != null
+        } catch (_: IllegalStateException) {
+            // Android can block background starts. Retry when an activity is visible.
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+
+    /** Auto-resumes the control service if the user previously enabled it and the phone is still paired. */
+    fun ensureRunningIfEnabled(context: Context) {
+        if (!isControlEnabled(context) || isRunning() || pairedServer(context) == null) return
+        if (!PhoneControlService.canNotify(context)) return
+        val useVirtual = getVirtualDisplayPreference(context)
+        if (useVirtual && ShizukuDisplay.unavailableReason() == "shizuku_permission_denied") return
+        requestStart(context, useVirtual)
+    }
+
     fun stopControl(context: Context) {
+        setControlEnabled(context, false)
         context.stopService(Intent(context, PhoneControlService::class.java))
     }
 
@@ -160,19 +209,18 @@ object PhoneControlHost {
         return true
     }
 
-    fun selectedFileName(context: Context): String? = PhoneFiles.selected(context)
+    fun fileAccess(context: Context): PhoneFileAccess? = PhoneFiles.selected(context)
 
-    fun chooseFileIntent(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-        addCategory(Intent.CATEGORY_OPENABLE)
-        type = "text/*"
+    fun chooseFolderIntent(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
         addFlags(
             Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PREFIX_URI_PERMISSION,
         )
     }
 
-    fun onFileChosen(context: Context, data: Intent): Boolean {
+    fun onFolderChosen(context: Context, data: Intent): Boolean {
         if (isRunning()) return false
         return PhoneFiles.onResult(context, data)
     }
@@ -191,6 +239,7 @@ object PhoneControlHost {
                     return@withContext Result.failure(IllegalStateException("pair_failed"))
                 }
                 PhoneFiles.clear(context)
+                PhoneExperience.clear(context)
                 PhoneControlService.status.value = R.string.offline
                 Result.success(pairing.server() ?: serverOrigin.trimEnd('/'))
             } catch (e: IOException) {
@@ -211,6 +260,7 @@ object PhoneControlHost {
                     return@withContext Result.failure(IllegalArgumentException("bad_link"))
                 }
                 PhoneFiles.clear(context)
+                PhoneExperience.clear(context)
                 PhoneControlService.status.value = R.string.offline
                 Result.success(parsed.server.toString().dropLast(1))
             } catch (e: IOException) {
@@ -224,6 +274,7 @@ object PhoneControlHost {
     fun unbind(context: Context) {
         stopControl(context)
         PhoneFiles.clear(context)
+        PhoneExperience.clear(context)
         PhonePairing(context).clear()
         PhoneControlService.status.value = R.string.offline
     }

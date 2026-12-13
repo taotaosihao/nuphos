@@ -9,11 +9,26 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 
 class PhoneAccessibilityService : AccessibilityService() {
+    private var ball: ScreenBall? = null
+
+    internal fun updateBall() {
+        ball?.close()
+        ball = null
+        if (PhoneControlHost.screenBallEnabled(this)) {
+            val next = ScreenBall(this)
+            next.show()
+            ball = next
+            next.foreground(appVisible)
+        }
+    }
+
     override fun onServiceConnected() {
         serviceInfo = serviceInfo.apply {
             flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         }
         connected = this
+        updateBall()
+        PhoneControlHost.ensureRunningIfEnabled(this)
     }
 
     internal fun rootOn(displayId: Int): AccessibilityNodeInfo? {
@@ -31,19 +46,36 @@ class PhoneAccessibilityService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        if (connected === this) connected = null
+        ball?.close()
+        ball = null
+        if (connected === this) {
+            connected = null
+            PhoneEvents.appWindowUnavailable()
+        }
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
-        if (connected === this) connected = null
+        ball?.close()
+        ball = null
+        if (connected === this) {
+            connected = null
+            PhoneEvents.appWindowUnavailable()
+        }
         super.onDestroy()
     }
 
     override fun onInterrupt() = Unit
-    override fun onAccessibilityEvent(event: AccessibilityEvent) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent) = PhoneEvents.appWindowChanged(this, event)
 
     companion object {
+        private var appVisible = false
+
+        fun appVisibilityChanged(visible: Boolean) {
+            appVisible = visible
+            connected?.ball?.foreground(visible)
+        }
+
         @Volatile
         var connected: PhoneAccessibilityService? = null
             private set

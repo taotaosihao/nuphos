@@ -46,3 +46,44 @@ Built from this code against the desktop sources that bundle used, the result ma
 - The other agent CLIs (a gateway for each one, the glibc and musl loaders, their status and an open CONNECT proxy for them) and the extra tools (jq, ssh, openssl) are left out, because no build ships those programs yet. They come back with the change that ships them.
 - The runtime reports `unreachable` when registration fails, takes the client header from the start message, and caps the crash log.
 - The no-op `error` listeners that keep a lost network from ending the runtime are added where `phone.ts` opens each WebSocket, not inside the shared tunnel client.
+
+## Android 本机 DSH
+
+可选的 DSH 构建在基础 Codex 运行包上增加 DeepSeek Harness。两个运行环境各用独立的 OpenAB 进程、端口、密钥和账号目录，共用 Nuphos 的设备连接。只启用 Codex 的构建仍使用原来的打包命令。
+
+以下命令从 `apps/android` 运行。先准备好基础 `NUPHOS_PHONE_BUNDLE` 和 `NUPHOS_RUNTIME_LOCAL_DIR`。本次验证使用 DSH-Android 的 `f38c8bc`，引擎版本 `0.2.2-rc.5`。按其原生构建说明准备 arm64-v8a 的 Node 和 flock 库，Gradle 按 `runtime/dsh-executables.json` 验证三个文件。无需在手机另装 DSH-Android。
+
+```sh
+export DSH_ANDROID_DIR=/path/to/DSH-Android
+export NUPHOS_DSH_NATIVE_DIR="$DSH_ANDROID_DIR/toolchains/out/jniLibs/arm64-v8a"
+base="$NUPHOS_PHONE_BUNDLE"
+out="$PWD/build/phone-dsh"
+mkdir -p "$out"
+WORK_DIR="$out/work" OUT_DIR="$out/engine" bash "$DSH_ANDROID_DIR/js/build-engine.sh"
+(
+  cd runtime/phone
+  bun install --frozen-lockfile
+  node --test --experimental-strip-types test/*.test.ts
+  node dsh-bundle.mjs "$base" "$out/engine/engine.zip" "$out/bundle.zip"
+)
+export NUPHOS_PHONE_BUNDLE="$out/bundle.zip"
+./gradlew -PnuphosRuntimeExecutables=true :app:assembleDebug :app:lintDebug
+```
+
+在「计算机与运行时」启用「使用这台手机」，找到手机名称下的 DeepSeek Harness。可选 DeepSeek 账号、DeepSeek API key 或 ZenMux API key。选择 ZenMux 时，在手机上输入密钥，在模型选择页勾选所需的模型，或手动输入以英文逗号分隔的模型 ID。首项为默认模型。使用 https://zenmux.dev/api/v1 的 Chat Completions 接口，当前模型设置为文本输入、65536 上下文和 8192 输出上限。模型和额度以供应商账号为准。密钥由 DSH 的凭据服务保存，不写入模型列表。登录成功仅表示本机已保存凭据，需发送实际任务验证提供商的响应。
+
+### 从 ZenMux 获取模型
+
+本机 DeepSeek Harness 下的「ZenMux 模型」直连 `https://zenmux.dev/api/v1/models`，不发送 API Key 或 Manager Key。页面会列出可进行文本对话的模型，支持刷新、按厂商、名称或 ID 搜索，最多选 32 项。目录为公共目录，实际权限和计费取决于账号套餐。
+
+目录中没有的模型，可用「自定义 ID」添加，例如 `vendor/model:route`。支持用英文逗号分隔多个 ID，保留大小写并去重。自定义项与目录项共用 32 个名额，刷新不会删除自定义项。请使用供应商实际支持的 ID。
+
+首次登录前可先保存选择。输入 ZenMux API Key 后，模型 ID 会自动填入，可重新勾选或手改。已配置 ZenMux 时，在列表中保存会修改该账号本机 DSH 的模型配置，供新会话使用。返回键退出不保存。
+
+### ZenMux 订阅用量（可选）
+
+进入「计算机与运行时」，在本机 DeepSeek Harness 下或其登录页面点「ZenMux 管理密钥（选填）」。填写 ZenMux 控制台生成的 Management API Key，点「保存」。模型 API Key 和管理密钥分开使用。跳过这一步不影响 DSH 登录和推理。
+
+手机直连 `https://zenmux.dev/api/v1/management/subscription/detail`，验证成功后才加密保存管理密钥。密钥按 Nuphos 服务器和用户隔离，不经过 Nuphos 后端、DSH 登录流程或模型请求。查看运行环境时自动查询一次，也可以点「刷新」。点「ZenMux 用量 · 管理密钥」可更换或从本机移除密钥。
+
+用量为该管理密钥所属 ZenMux 账号的订阅总量。5 小时和 7 天两个窗口分别展示使用比例、已用与剩余 Flows 及本地时区的重置时间。未开始的窗口没有重置时间。字段定义见 [ZenMux 订阅详情接口](https://zenmux.ai/docs/api/platform/subscription-detail)。

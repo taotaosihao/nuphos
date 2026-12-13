@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">Herramientas del teléfono</string>
+    <string name="extra_doctor">Diagnóstico</string>
+    <string name="extra_notes">Notas de apps</string>
+    <string name="extra_save_guide">¿Guardar guía?</string>
+    <string name="extra_remove">Eliminar nota</string>
+    <string name="extra_open_notification">¿Abrir notificación?</string>
+    <string name="extra_dismiss_notification">¿Descartar notificación?</string>
+    <string name="extra_confirm">¿Permitir esta acción?</string>
+    <string name="extra_back">Atrás</string>
+    <string name="extra_background">Segundo plano</string>
+    <string name="extra_background_hint">Revisa el inicio automático y las ventanas emergentes según tu dispositivo.</string>
+    <string name="extra_power">Sin optimización de batería</string>
+    <string name="extra_unrestricted">Sin restricciones</string>
+    <string name="extra_startup">Inicio y ventanas emergentes</string>
+    <string name="extra_exit">Última salida · %1$s · %2$s</string>
+    <string name="extra_optional">Permisos opcionales</string>
+    <string name="extra_permission_hint">Para reglas de Bluetooth y ubicación. Para Wi-Fi y geocercas en segundo plano, activa la ubicación precisa y elige Siempre en Ajustes. La cámara permite la linterna.</string>
+    <string name="extra_nearby">Bluetooth</string>
+    <string name="extra_location">Ubicación precisa</string>
+    <string name="extra_background_location">Ubicación en segundo plano</string>
+    <string name="extra_torch">Linterna</string>
+    <string name="extra_brightness">Ajustar brillo</string>
+    <string name="extra_dnd">No molestar</string>
+    <string name="extra_notes_hint">El agente recibe las notas al leer la app. Evita datos personales. Se borran al desvincular.</string>
+    <string name="extra_add">Añadir app</string>
+    <string name="extra_package">Paquete</string>
+    <string name="exit_memory">Memoria insuficiente</string>
+    <string name="exit_anr">Sin respuesta</string>
+    <string name="exit_crash">Fallo de la aplicación</string>
+    <string name="exit_user">Detención manual</string>
+    <string name="exit_update">Aplicación actualizada</string>
+    <string name="exit_other">Otro motivo</string>
+    <string name="ball_preview">Vista previa</string>
+</resources>

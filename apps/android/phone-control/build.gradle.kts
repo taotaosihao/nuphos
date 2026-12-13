@@ -20,6 +20,8 @@ android {
 
 dependencies {
     implementation(libs.okhttp)
+    implementation(libs.mlkit.text.chinese)
+    implementation(libs.pdfbox.android) { exclude(group = "org.bouncycastle") }
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation("dev.rikka.shizuku:api:13.1.5")

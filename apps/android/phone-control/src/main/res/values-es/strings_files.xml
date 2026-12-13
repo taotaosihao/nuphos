@@ -1,6 +1,6 @@
 <resources>
-    <string name="choose_file">Elegir archivo de texto</string>
-    <string name="file_unavailable">No se puede abrir este archivo. Elige otro archivo de texto.</string>
+    <string name="choose_file">Elegir carpeta</string>
+    <string name="file_unavailable">No se puede acceder a esta carpeta. Elige otra.</string>
     <string name="file_replace_title">¿Reemplazar todo el archivo?</string>
     <string name="file_replace_details">%1$s\n\nSe reemplazarán los %2$d bytes por %3$d bytes. Nuevo contenido:\n\n%4$s</string>
 </resources>

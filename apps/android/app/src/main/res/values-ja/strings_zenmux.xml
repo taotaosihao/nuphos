@@ -1,0 +1,20 @@
+<resources>
+    <string name="zenmux_key">ZenMux 管理キー（任意）</string>
+    <string name="zenmux_usage">ZenMux 使用量 · キーを編集</string>
+    <string name="zenmux_help">契約の使用量確認にのみ使用します。端末に暗号化して保存し、zenmux.dev にのみ送信します。省略できます。</string>
+    <string name="zenmux_invalid">ZenMux 管理キーを確認してください。</string>
+    <string name="zenmux_hours">5 時間</string>
+    <string name="zenmux_week">7 日間</string>
+    <string name="zenmux_left">残り %1$s Flows</string>
+    <string name="zenmux_reset">%1$s にリセット</string>
+    <string name="zenmux_limit">リクエストが多すぎます。しばらくしてから再試行してください。</string>
+    <string name="zenmux_models">ZenMux モデル</string>
+    <string name="zenmux_search">モデル名、ID、提供元で検索</string>
+    <string name="zenmux_catalog_note">テキストモデルを最大32個選べます。最初が既定です。利用可否はプランによります。</string>
+    <string name="zenmux_new_sessions">新しい DSH セッションに適用されます。</string>
+    <string name="zenmux_draft">ZenMux ログイン時に選択内容を自動入力します。</string>
+    <string name="zenmux_default">既定</string>
+    <string name="zenmux_manual">モデル ID（編集可、半角カンマ区切り）</string>
+    <string name="zenmux_custom">カスタム ID</string>
+    <string name="zenmux_custom_error">形式、重複、32 個の上限を確認してください。</string>
+</resources>

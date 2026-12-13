@@ -33,7 +33,7 @@ internal suspend fun phoneScreenshot(
     val image = withTimeoutOrNull(5000) { captureWindow(service, id) }
         ?: return failure("window_capture_failed")
     try {
-        val result = withContext(Dispatchers.Default) { compress(image) }
+        val result = withContext(Dispatchers.Default) { compressPhoneImage(image) }
         val current = screen.root()
         if (current?.windowId != id || current.packageName?.toString() != target) return failure("wrong_window")
         return result
@@ -50,23 +50,38 @@ private suspend fun captureWindow(service: PhoneAccessibilityService, id: Int): 
                 result.hardwareBuffer.use { buffer ->
                     if (!pending.isActive) return
                     val image = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
-                    pending.resume(image)
+                    pending.resume(image) { _, dropped, _ -> dropped?.recycle() }
                 }
             }
 
             override fun onFailure(errorCode: Int) {
-                pending.resume(null)
+                if (pending.isActive) pending.resume(null)
             }
         })
     }
 
-private fun compress(image: Bitmap): JSONObject {
+@RequiresApi(34)
+internal suspend fun windowJpeg(service: PhoneAccessibilityService, id: Int): ByteArray? {
+    val image = withTimeoutOrNull(5000) { captureWindow(service, id) } ?: return null
+    return try {
+        withContext(Dispatchers.Default) { compressBytes(image) }
+    } finally {
+        image.recycle()
+    }
+}
+
+internal fun compressPhoneImage(image: Bitmap): JSONObject {
+    val (width, height) = scaledWindow(image.width, image.height)
+    return jpegImage(compressBytes(image), width, height)
+}
+
+private fun compressBytes(image: Bitmap): ByteArray {
     val (width, height) = scaledWindow(image.width, image.height)
     val scaled = image.scale(width, height)
     try {
         val bytes = ByteArrayOutputStream()
         check(scaled.compress(Bitmap.CompressFormat.JPEG, 78, bytes)) { "window_capture_failed" }
-        return jpegImage(bytes.toByteArray(), width, height)
+        return bytes.toByteArray()
     } finally {
         if (scaled !== image) scaled.recycle()
     }

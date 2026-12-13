@@ -101,6 +101,24 @@ internal fun SignedInHost(
 ) {
     val context = LocalContext.current.applicationContext
     val agent = remember(token, AiAccess.revision) { agentFactory(token, context) }
+    androidx.compose.runtime.DisposableEffect(agent) {
+        val app = context as ai.nuphos.android.NuphosApplication
+        app.screenStore = agent
+        onDispose {
+            if (app.screenStore === agent) {
+                app.screenStore = null
+                app.screenChats.clear()
+            }
+        }
+    }
+    // A cold start can load the workspace before this phone has registered its runtimes.
+    LaunchedEffect(agent, agent.selectedTeam?.id) {
+        val controller = ai.nuphos.android.phone.PhoneRuntime.controller ?: return@LaunchedEffect
+        if (agent.selectedTeam == null) return@LaunchedEffect
+        kotlinx.coroutines.flow.combine(controller.state, controller.codex) { state, login ->
+            if (state == ai.nuphos.android.phone.PhoneRuntimeState.Ready) login else null
+        }.distinctUntilChanged().collect { if (it != null) agent.refreshRuntimes() }
+    }
     LaunchedEffect(agent.teamsPhase, agent.teams) {
         if (agent.teamsPhase == AgentStore.Phase.Loaded && AiAccess.bind(token)()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
             (context as ai.nuphos.android.NuphosApplication).incomingShares.pruneTeams(user.id, agent.teams.map { it.id }.toSet())

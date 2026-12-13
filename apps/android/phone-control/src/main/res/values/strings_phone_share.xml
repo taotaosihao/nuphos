@@ -1,0 +1,5 @@
+<resources>
+    <string name="phone_share_title">Share from this phone</string>
+    <string name="phone_share_details">Target: %1$s\n\nFiles:\n%2$s\n\nText:\n%3$s</string>
+    <string name="phone_share_system_picker">System app picker</string>
+</resources>

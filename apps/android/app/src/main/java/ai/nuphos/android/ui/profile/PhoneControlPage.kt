@@ -3,6 +3,9 @@ package ai.nuphos.android.ui.profile
 import ai.nuphos.android.R
 import ai.nuphos.android.data.BackendOrigin
 import ai.nuphos.android.ui.LocalAuthSession
+import ai.nuphos.android.ui.theme.IosColor
+import ai.nuphos.android.ui.theme.LocalMuted
+import ai.nuphos.android.ui.theme.NuphosRadius
 import ai.nuphos.phonecontrol.PhoneControlHost
 import ai.nuphos.phonecontrol.PhoneControlPermissions
 import ai.nuphos.phonecontrol.PhoneControlSnapshot
@@ -10,8 +13,8 @@ import ai.nuphos.phonecontrol.PhoneHandoffAction
 import ai.nuphos.phonecontrol.R as PhoneControlR
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,27 +22,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -58,21 +56,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.launch
 
-private val PageCardShape = RoundedCornerShape(26.dp)
-private val OnlineGreen = Color(0xFF2E9E5B)
-private val BusyAmber = Color(0xFFD98A1A)
+private val ProfileRowMinHeight = 51.5.dp
+
+private fun openNotificationSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    }
+    context.startActivity(intent)
+}
 
 @Composable
 internal fun rememberPhoneControlSnapshot(): PhoneControlSnapshot {
@@ -94,73 +95,82 @@ internal fun rememberPhoneControlSnapshot(): PhoneControlSnapshot {
     return state
 }
 
+/**
+ * Embedded inside the local phone's unified card on `RuntimesPage` (same 60dp indent as `ThisPhoneControls`).
+ */
 @Composable
-internal fun phoneControlStatusSubtitle(): String {
+internal fun PhoneControlRuntimeSection(settingsOpen: Boolean, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
     val snapshot = rememberPhoneControlSnapshot()
-    val server = remember(snapshot.running, snapshot.statusRes) { PhoneControlHost.pairedServer(context) }
-    if (server == null) return stringResource(R.string.phone_control_not_bound)
-    return when {
-        snapshot.online -> stringResource(R.string.chats_presence_online)
-        snapshot.running -> stringResource(snapshot.statusRes)
-        else -> stringResource(R.string.chats_presence_offline)
-    }
-}
-
-@Composable
-internal fun PhoneControlQuickCard(onOpenSettings: () -> Unit) {
-    val context = LocalContext.current
-    val snapshot = rememberPhoneControlSnapshot()
-    val server = remember(snapshot.running, snapshot.statusRes) { PhoneControlHost.pairedServer(context) }
+    val server = remember(settingsOpen, snapshot.running, snapshot.statusRes) { PhoneControlHost.pairedServer(context) }
     val notifyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) PhoneControlHost.startControl(context)
+        if (granted) {
+            if (PhoneControlHost.permissions(context).accessibilityEnabled) {
+                PhoneControlHost.startControl(context)
+            } else {
+                onOpenSettings()
+            }
+        } else {
+            openNotificationSettings(context)
+        }
     }
-    Surface(
-        onClick = onOpenSettings,
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth().testTag("phone-control-quick-card"),
+    Column(
+        Modifier
+            .padding(start = 60.dp, end = 20.dp, bottom = 12.dp)
+            .testTag("phone-control-runtime-section"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(Icons.Outlined.PhoneAndroid, contentDescription = null, modifier = Modifier.size(22.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    "${Build.MODEL} · ${stringResource(R.string.phone_control_this_phone_title)}",
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusDot(snapshot, bound = server != null)
-                    Text(
-                        if (server == null) stringResource(R.string.phone_control_not_bound)
-                        else stringResource(snapshot.statusRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+            StatusDot(snapshot, bound = server != null)
+            Text(
+                "${stringResource(R.string.phone_control_this_phone_title)} · " +
+                    if (server == null) stringResource(R.string.phone_control_not_bound)
+                    else stringResource(snapshot.statusRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (server == null) {
+                OutlinedButton(onClick = onOpenSettings, shape = NuphosRadius.button) {
+                    Text(stringResource(R.string.phone_control_settings_entry))
                 }
-            }
-            if (server != null) {
-                if (snapshot.running) {
-                    TextButton(onClick = { PhoneControlHost.stopControl(context) }) {
-                        Text(stringResource(PhoneControlR.string.stop_control), color = MaterialTheme.colorScheme.error)
-                    }
-                } else {
-                    OutlinedButton(onClick = {
-                        if (!PhoneControlHost.startControl(context)) {
-                            if (!PhoneControlHost.permissions(context).notificationsGranted) {
+            } else if (snapshot.running) {
+                TextButton(
+                    onClick = { PhoneControlHost.stopControl(context) },
+                    colors = ButtonDefaults.textButtonColors(contentColor = IosColor.destructive),
+                ) {
+                    Text(stringResource(PhoneControlR.string.stop_control))
+                }
+                TextButton(onClick = onOpenSettings) {
+                    Text(stringResource(R.string.phone_control_settings_entry))
+                }
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        val perms = PhoneControlHost.permissions(context)
+                        when {
+                            !perms.notificationsGranted -> {
                                 notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             }
+                            !perms.accessibilityEnabled -> onOpenSettings()
+                            else -> PhoneControlHost.startControl(context)
                         }
-                    }) {
-                        Text(stringResource(PhoneControlR.string.start_control))
-                    }
+                    },
+                    shape = NuphosRadius.button,
+                ) {
+                    Text(stringResource(PhoneControlR.string.start_control))
+                }
+                TextButton(onClick = onOpenSettings) {
+                    Text(stringResource(R.string.phone_control_settings_entry))
                 }
             }
         }
@@ -170,6 +180,7 @@ internal fun PhoneControlQuickCard(onOpenSettings: () -> Unit) {
 @Composable
 internal fun PhoneControlPage(onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val auth = LocalAuthSession.current
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -178,37 +189,90 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
     var pairedServer by remember { mutableStateOf(PhoneControlHost.pairedServer(context)) }
     var permissions by remember { mutableStateOf(PhoneControlHost.permissions(context)) }
     var useVirtual by remember { mutableStateOf(PhoneControlHost.getVirtualDisplayPreference(context)) }
-    var selectedFile by remember { mutableStateOf(PhoneControlHost.selectedFileName(context)) }
+    var fileAccess by remember { mutableStateOf(PhoneControlHost.fileAccess(context)) }
     var bindingBusy by remember { mutableStateOf(false) }
-    var bindError by remember { mutableStateOf<Int?>(null) }
+    var bindError by remember { mutableStateOf<String?>(null) }
+    var linkError by remember { mutableStateOf<String?>(null) }
+    var startError by remember { mutableStateOf<String?>(null) }
+    var enableBallAfterGrant by remember { mutableStateOf(false) }
+    var ball by remember { mutableStateOf(PhoneControlHost.screenBallEnabled(context)) }
+    var showDoctor by remember { mutableStateOf(false) }
+    var showNotes by remember { mutableStateOf(false) }
+    var showStorage by remember { mutableStateOf(false) }
     var showLinkDialog by remember { mutableStateOf(false) }
     var showUnbindDialog by remember { mutableStateOf(false) }
 
     fun refreshLocal() {
+        ball = PhoneControlHost.screenBallEnabled(context)
         pairedServer = PhoneControlHost.pairedServer(context)
-        permissions = PhoneControlHost.permissions(context)
-        selectedFile = PhoneControlHost.selectedFileName(context)
+        val perms = PhoneControlHost.permissions(context)
+        permissions = perms
+        fileAccess = PhoneControlHost.fileAccess(context)
+        if (perms.accessibilityEnabled) startError = null
     }
 
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) refreshLocal()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refreshLocal()
+                if (enableBallAfterGrant) {
+                    enableBallAfterGrant = false
+                    if (permissions.accessibilityEnabled) {
+                        PhoneControlHost.setScreenBall(context, true)
+                        ball = true
+                    }
+                }
+            }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
 
+    DisposableEffect(Unit) {
+        val unsubscribe = PhoneControlHost.observeShizukuPermission { refreshLocal() }
+        onDispose { unsubscribe() }
+    }
+
     val notifyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         refreshLocal()
-        if (granted && pairedServer != null) {
-            PhoneControlHost.startControl(context, useVirtual)
+        if (!granted) {
+            openNotificationSettings(context)
+            return@rememberLauncherForActivityResult
+        }
+        if (pairedServer != null) {
+            if (PhoneControlHost.permissions(context).accessibilityEnabled) {
+                startError = null
+                PhoneControlHost.startControl(context, useVirtual)
+            } else {
+                startError = resources.getString(R.string.phone_control_need_accessibility)
+            }
         }
     }
 
-    val filePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        refreshLocal()
+        if (!granted) openNotificationSettings(context)
+    }
+
+    fun tryStartControl() {
+        refreshLocal()
+        val perms = PhoneControlHost.permissions(context)
+        if (!perms.notificationsGranted) {
+            notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        if (!perms.accessibilityEnabled) {
+            startError = resources.getString(R.string.phone_control_need_accessibility)
+            return
+        }
+        startError = null
+        PhoneControlHost.startControl(context, useVirtual)
+    }
+
+    val folderPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
         if (result.resultCode == Activity.RESULT_OK && data != null) {
-            PhoneControlHost.onFileChosen(context, data)
+            PhoneControlHost.onFolderChosen(context, data)
             refreshLocal()
         }
     }
@@ -229,12 +293,11 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                 Modifier.widthIn(max = 600.dp).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(17.dp),
             ) {
-                // 1. Pending confirmation banner (highest priority when active)
                 if (snapshot.hasPendingConfirmation) {
                     Surface(
                         onClick = { PhoneControlHost.openPendingReview(context) },
-                        shape = PageCardShape,
-                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = NuphosRadius.card,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -244,21 +307,21 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                         ) {
                             Text(
                                 stringResource(R.string.phone_control_pending_banner),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
                                 stringResource(R.string.phone_control_pending_review),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                         }
                     }
                 }
 
-                // 2. Status & Primary Control Card
-                SectionCard(stringResource(R.string.phone_control_section_status)) {
+                // 1. Status & primary control
+                ProfileGroup(stringResource(R.string.phone_control_section_status)) {
                     if (pairedServer == null) {
                         Column(
                             Modifier.fillMaxWidth().padding(16.dp),
@@ -271,7 +334,7 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             bindError?.let {
-                                Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = IosColor.destructive)
                             }
                             Button(
                                 onClick = {
@@ -285,11 +348,12 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                                         result.onSuccess {
                                             refreshLocal()
                                         }.onFailure {
-                                            bindError = R.string.phone_control_bind_failed
+                                            bindError = resources.getString(R.string.phone_control_bind_failed)
                                         }
                                     }
                                 },
                                 enabled = !bindingBusy && auth.token != null,
+                                shape = NuphosRadius.button,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
@@ -299,18 +363,21 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                                     ),
                                 )
                             }
-                            TextButton(
-                                onClick = { showLinkDialog = true },
-                                enabled = !bindingBusy,
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                            ) {
-                                Text(stringResource(R.string.phone_control_use_link))
-                            }
                         }
+                        ProfileDivider()
+                        ProfileAction(
+                            label = stringResource(R.string.phone_control_use_link),
+                            enabled = !bindingBusy,
+                            disclosure = true,
+                            onClick = {
+                                linkError = null
+                                showLinkDialog = true
+                            },
+                        )
                     } else {
                         Column(
                             Modifier.fillMaxWidth().padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -323,11 +390,8 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                                     modifier = Modifier.weight(1f),
                                 )
                             }
-                            Text(
-                                pairedServer.orEmpty(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Text(pairedServer.orEmpty(), style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, color = LocalMuted.current)
                             snapshot.displayMessageRes?.let { noticeRes ->
                                 Text(
                                     stringResource(noticeRes),
@@ -335,24 +399,22 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                            startError?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = IosColor.destructive)
+                            }
                             if (snapshot.running) {
                                 OutlinedButton(
                                     onClick = { PhoneControlHost.stopControl(context) },
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                    shape = NuphosRadius.button,
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = IosColor.destructive),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Text(stringResource(PhoneControlR.string.stop_control))
                                 }
                             } else {
                                 Button(
-                                    onClick = {
-                                        if (!PhoneControlHost.startControl(context, useVirtual)) {
-                                            refreshLocal()
-                                            if (!permissions.notificationsGranted) {
-                                                notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                            }
-                                        }
-                                    },
+                                    onClick = { tryStartControl() },
+                                    shape = NuphosRadius.button,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Text(stringResource(PhoneControlR.string.start_control))
@@ -368,6 +430,7 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                                             PhoneHandoffAction.TO_VIRTUAL -> PhoneControlHost.giveBack(context)
                                         }
                                     },
+                                    shape = NuphosRadius.button,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Text(stringResource(handoffLabel))
@@ -390,131 +453,151 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                             }
                         }
                     }
+                    if (pairedServer != null && !permissions.notificationsGranted) {
+                        ProfileDivider()
+                        PermissionRow(
+                            stringResource(R.string.phone_control_perm_notifications),
+                            stringResource(R.string.phone_control_perm_notifications_desc),
+                            stringResource(R.string.phone_control_perm_enable),
+                        ) { notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                    }
+                    if (pairedServer != null && !permissions.accessibilityEnabled) {
+                        ProfileDivider()
+                        PermissionRow(
+                            stringResource(R.string.phone_control_perm_accessibility),
+                            stringResource(R.string.phone_control_perm_accessibility_desc),
+                            stringResource(R.string.phone_control_perm_settings),
+                        ) { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                    }
                 }
 
-                // 3. Permissions Checklist Card
-                SectionCard(stringResource(R.string.phone_control_section_permissions)) {
-                    PermissionRow(
-                        label = stringResource(R.string.phone_control_perm_notifications),
-                        ready = permissions.notificationsGranted,
-                        actionLabel = stringResource(R.string.phone_control_perm_enable),
-                        onAction = { notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                    )
-                    SectionDivider()
-                    PermissionRow(
-                        label = stringResource(R.string.phone_control_perm_accessibility),
-                        ready = permissions.accessibilityEnabled,
-                        actionLabel = stringResource(R.string.phone_control_perm_settings),
-                        onAction = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
-                    )
-                    SectionDivider()
-                    PermissionRow(
-                        label = stringResource(R.string.phone_control_perm_notification_listener),
-                        ready = permissions.notificationListenerEnabled,
-                        actionLabel = stringResource(R.string.phone_control_perm_settings),
-                        onAction = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-                    )
-                    SectionDivider()
-                    ShizukuPermissionRow(
-                        permissions = permissions,
-                        onRequest = {
-                            PhoneControlHost.requestShizukuPermission(2)
-                            refreshLocal()
-                        },
-                    )
+                ProfileGroup(
+                    title = stringResource(PhoneControlR.string.ball_title),
+                    footer = if (ball) stringResource(PhoneControlR.string.ball_help) else null,
+                ) {
+                    ControlSwitch(stringResource(PhoneControlR.string.ball_enable), ball) { enabled ->
+                        if (enabled && !PhoneControlHost.permissions(context).accessibilityEnabled) {
+                            enableBallAfterGrant = true
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        } else {
+                            PhoneControlHost.setScreenBall(context, enabled)
+                            ball = enabled
+                        }
+                    }
+                    ScreenBotSetting()
+                    if (ball && pairedServer == null && !permissions.accessibilityEnabled) {
+                        ProfileDivider()
+                        ProfileAction(stringResource(R.string.phone_control_perm_accessibility),
+                            subtitle = stringResource(PhoneControlR.string.accessibility_required), disclosure = true) {
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        }
+                    }
                 }
 
-                // 4. Virtual Display (Do Not Disturb) Card
                 if (pairedServer != null) {
-                    SectionCard(
+                    ProfileGroup(
                         title = stringResource(R.string.phone_control_section_virtual),
                         footer = stringResource(R.string.phone_control_virtual_footer),
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                stringResource(PhoneControlR.string.virtual_display_preference),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Switch(
-                                checked = useVirtual,
+                        ControlSwitch(stringResource(PhoneControlR.string.virtual_display_preference), useVirtual,
+                            enabled = !snapshot.running) { checked ->
+                            useVirtual = checked
+                            PhoneControlHost.setVirtualDisplayPreference(context, checked)
+                        }
+                        if (useVirtual && permissions.shizukuReason != null) {
+                            ProfileDivider()
+                            ShizukuPermissionRow(permissions, stringResource(
+                                if (permissions.shizukuReason == "shizuku_permission_denied") PhoneControlR.string.virtual_shizuku_permission
+                                else PhoneControlR.string.virtual_shizuku_unavailable
+                            )) { PhoneControlHost.requestShizukuPermission(2) }
+                        }
+                    }
+                }
+
+                ProfileGroup(stringResource(PhoneControlR.string.extra_tools)) {
+                    ProfileAction(stringResource(PhoneControlR.string.extra_doctor), disclosure = true,
+                        subtitle = stringResource(R.string.phone_control_section_permissions) + " · " +
+                            stringResource(PhoneControlR.string.extra_background)) { showDoctor = true }
+                    if (pairedServer != null) {
+                        ProfileDivider()
+                        ProfileAction(stringResource(PhoneControlR.string.extra_notes), disclosure = true) { showNotes = true }
+                    }
+                }
+
+                if (pairedServer != null) {
+                    ProfileGroup(
+                        title = stringResource(R.string.phone_control_section_data),
+                        footer = stringResource(PhoneControlR.string.data_access_help),
+                    ) {
+                        ProfileAction(
+                            label = stringResource(PhoneControlR.string.choose_file),
+                            subtitle = fileAccess?.let {
+                                if (it.folder) it.name else "${stringResource(R.string.phone_control_file_label)} · ${it.name}"
+                            } ?: stringResource(R.string.phone_control_file_none),
+                            enabled = !snapshot.running,
+                            disclosure = true,
+                            onClick = { folderPickerLauncher.launch(PhoneControlHost.chooseFolderIntent()) },
+                        )
+                        if (ai.nuphos.android.BuildConfig.DEBUG) {
+                            ProfileDivider()
+                            ProfileAction(
+                                label = stringResource(R.string.phone_storage_browse),
+                                subtitle = stringResource(R.string.phone_storage_hint),
                                 enabled = !snapshot.running,
-                                onCheckedChange = { checked ->
-                                    useVirtual = checked
-                                    PhoneControlHost.setVirtualDisplayPreference(context, checked)
+                                disclosure = true,
+                                onClick = { showStorage = true },
+                            )
+                        }
+                        if (fileAccess != null) {
+                            ProfileDivider()
+                            ProfileAction(
+                                label = stringResource(PhoneControlR.string.clear_file),
+                                enabled = !snapshot.running,
+                                onClick = {
+                                    PhoneControlHost.clearSelectedFile(context)
+                                    refreshLocal()
                                 },
                             )
                         }
                     }
 
-                    // 5. Data Access & Device Card
-                    SectionCard(
-                        title = stringResource(R.string.phone_control_section_data),
-                        footer = stringResource(PhoneControlR.string.data_access_help),
-                    ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(stringResource(R.string.phone_control_file_label), style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                selectedFile ?: stringResource(R.string.phone_control_file_none),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = { filePickerLauncher.launch(PhoneControlHost.chooseFileIntent()) },
-                                    enabled = !snapshot.running,
-                                ) {
-                                    Text(stringResource(PhoneControlR.string.choose_file))
-                                }
-                                if (selectedFile != null) {
-                                    TextButton(
-                                        onClick = {
-                                            PhoneControlHost.clearSelectedFile(context)
-                                            refreshLocal()
-                                        },
-                                        enabled = !snapshot.running,
-                                    ) {
-                                        Text(stringResource(PhoneControlR.string.clear_file))
-                                    }
-                                }
-                            }
-                        }
-                        SectionDivider()
-                        TextButton(
+                    ProfileGroup(stringResource(R.string.account_danger_zone)) {
+                        ProfileAction(
+                            label = stringResource(R.string.phone_control_unbind),
+                            destructive = true,
                             onClick = { showUnbindDialog = true },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        ) {
-                            Text(stringResource(R.string.phone_control_unbind))
-                        }
+                        )
                     }
                 }
             }
         }
     }
 
+    if (showDoctor) PhoneDoctorPage { showDoctor = false }
+    if (showNotes) PhoneNotesPage { showNotes = false }
+    if (showStorage) StorageFolderPage {
+        showStorage = false
+        refreshLocal()
+    }
     if (showLinkDialog) {
         PairingLinkDialog(
-            onDismiss = { showLinkDialog = false },
+            onDismiss = {
+                showLinkDialog = false
+                linkError = null
+            },
             onSubmit = { rawLink ->
                 scope.launch {
                     val result = PhoneControlHost.pairWithLink(context, rawLink)
                     result.onSuccess {
                         showLinkDialog = false
-                        bindError = null
+                        linkError = null
                         refreshLocal()
                     }.onFailure {
-                        bindError = PhoneControlR.string.bad_link
+                        linkError = resources.getString(PhoneControlR.string.bad_link)
                     }
                 }
             },
-            error = bindError?.let { stringResource(it) },
+            error = linkError,
         )
     }
 
@@ -530,7 +613,7 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
                         PhoneControlHost.unbind(context)
                         refreshLocal()
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    colors = ButtonDefaults.textButtonColors(contentColor = IosColor.destructive),
                 ) {
                     Text(stringResource(R.string.phone_control_unbind))
                 }
@@ -547,36 +630,46 @@ internal fun PhoneControlPage(onDismiss: () -> Unit) {
 @Composable
 private fun StatusDot(snapshot: PhoneControlSnapshot, bound: Boolean) {
     val color = when {
-        !bound -> MaterialTheme.colorScheme.outline
-        snapshot.online -> OnlineGreen
-        snapshot.running -> BusyAmber
-        else -> MaterialTheme.colorScheme.outline
+        !bound -> LocalMuted.current
+        snapshot.online -> IosColor.success
+        snapshot.running -> MaterialTheme.colorScheme.tertiary
+        else -> LocalMuted.current
     }
-    Box(Modifier.size(9.dp).clip(CircleShape).background(color))
+    Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+}
+
+@Composable
+private fun ControlSwitch(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = ProfileRowMinHeight)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = checked, enabled = enabled, onCheckedChange = null)
+    }
 }
 
 @Composable
 private fun PermissionRow(
     label: String,
-    ready: Boolean,
+    subtitle: String,
     actionLabel: String,
     onAction: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().heightIn(min = ProfileRowMinHeight).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (ready) {
-            Text(
-                stringResource(R.string.phone_control_perm_ready),
-                style = MaterialTheme.typography.bodyMedium,
-                color = OnlineGreen,
-            )
-        } else {
-            TextButton(onClick = onAction) {
-                Text(actionLabel)
-            }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick = onAction, colors = ButtonDefaults.textButtonColors(contentColor = IosColor.link)) {
+            Text(actionLabel)
         }
     }
 }
@@ -584,30 +677,37 @@ private fun PermissionRow(
 @Composable
 private fun ShizukuPermissionRow(
     permissions: PhoneControlPermissions,
+    subtitle: String,
     onRequest: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().heightIn(min = ProfileRowMinHeight).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            stringResource(R.string.phone_control_perm_shizuku),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(R.string.phone_control_perm_shizuku),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         when (permissions.shizukuReason) {
             null -> Text(
                 stringResource(R.string.phone_control_perm_ready),
                 style = MaterialTheme.typography.bodyMedium,
-                color = OnlineGreen,
+                color = IosColor.success,
             )
-            "shizuku_permission_denied" -> TextButton(onClick = onRequest) {
+            "shizuku_permission_denied" -> TextButton(
+                onClick = onRequest,
+                colors = ButtonDefaults.textButtonColors(contentColor = IosColor.link),
+            ) {
                 Text(stringResource(R.string.phone_control_perm_enable))
             }
             else -> Text(
                 stringResource(R.string.phone_control_perm_unavailable),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalMuted.current,
             )
         }
     }
@@ -634,7 +734,7 @@ private fun PairingLinkDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 error?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = IosColor.destructive)
                 }
             }
         },
@@ -648,41 +748,5 @@ private fun PairingLinkDialog(
                 Text(stringResource(R.string.cancel))
             }
         },
-    )
-}
-
-@Composable
-private fun SectionCard(
-    title: String,
-    footer: String? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column {
-        Text(
-            title,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 16.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Surface(shape = PageCardShape, color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.fillMaxWidth(), content = content)
-        }
-        if (footer != null) {
-            Text(
-                footer,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SectionDivider() {
-    HorizontalDivider(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
     )
 }

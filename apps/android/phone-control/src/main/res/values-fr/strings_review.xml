@@ -1,6 +1,6 @@
 <resources>
     <string name="review_request">Examiner la demande</string>
     <string name="confirm_action">Confirmer</string>
-    <string name="clear_file">Oublier le fichier</string>
-    <string name="data_access_help">Le fichier et les notifications peuvent être transmis au modèle et à la conversation. Arrêtez le contrôle pour modifier les autorisations.</string>
+    <string name="clear_file">Révoquer l’accès</string>
+    <string name="data_access_help">L’agent peut parcourir les sous-dossiers et lire les textes UTF-8 jusqu’à 64 Ko. Le remplacement doit être confirmé. Les noms et contenus peuvent apparaître dans l’historique. Arrêtez le contrôle pour modifier l’accès.</string>
 </resources>

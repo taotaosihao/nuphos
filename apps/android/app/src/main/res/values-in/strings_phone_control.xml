@@ -10,7 +10,7 @@
     <string name="phone_control_section_status">Status</string>
     <string name="phone_control_section_permissions">Izin</string>
     <string name="phone_control_section_virtual">Layar virtual</string>
-    <string name="phone_control_section_data">Data dan perangkat</string>
+    <string name="phone_control_section_data">Akses folder</string>
     <string name="phone_control_perm_notifications">Notifikasi</string>
     <string name="phone_control_perm_accessibility">Layanan aksesibilitas</string>
     <string name="phone_control_perm_notification_listener">Akses notifikasi</string>
@@ -21,7 +21,7 @@
     <string name="phone_control_perm_unavailable">Tidak tersedia</string>
     <string name="phone_control_virtual_footer">Menjalankan aplikasi di layar virtual terpisah tanpa mengganggu layar utama. Hentikan kontrol untuk mengubah setelan ini.</string>
     <string name="phone_control_file_label">File teks yang diizinkan</string>
-    <string name="phone_control_file_none">Belum ada file yang dipilih</string>
+    <string name="phone_control_file_none">Belum ada folder yang dipilih</string>
     <string name="phone_control_unbind">Lepas tautan ponsel ini</string>
     <string name="phone_control_unbind_title">Lepas tautan ponsel ini?</string>
     <string name="phone_control_unbind_body">Kontrol akan segera berhenti. Setelah menautkan ulang, Anda perlu mengizinkan ponsel ini lagi dalam percakapan.</string>
@@ -29,4 +29,13 @@
     <string name="phone_control_pending_banner">Ada tindakan yang menunggu konfirmasi di ponsel ini</string>
     <string name="phone_control_pending_review">Tinjau</string>
     <string name="phone_control_this_phone_title">Ponsel ini (kontrol)</string>
+    <string name="phone_control_perm_notifications_desc">Wajib · Menjaga kontrol berjalan di latar belakang</string>
+    <string name="phone_control_perm_accessibility_desc">Wajib · Membaca layar dan melakukan ketukan</string>
+    <string name="phone_control_perm_notification_listener_desc">Opsional · Membaca notifikasi</string>
+    <string name="phone_control_perm_shizuku_desc">Opsional · Hanya untuk mode layar virtual</string>
+    <string name="phone_control_need_accessibility">Aktifkan layanan aksesibilitas sebelum memulai kontrol.</string>
+    <string name="phone_storage_browse">Jelajahi penyimpanan</string>
+    <string name="phone_storage_hint">Akar, Download, dan kartu SD</string>
+    <string name="phone_storage_explain">Android memerlukan akses semua file di penyimpanan bersama. Alat hanya menggunakan folder pilihan dan subfoldernya. Izin dapat dicabut di Setelan.</string>
+    <string name="phone_storage_use">Gunakan folder ini</string>
 </resources>

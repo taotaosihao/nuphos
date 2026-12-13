@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_create_title">このファイルを作成しますか？</string>
+    <string name="file_create_details">%1$s\n\n次のテキストを含むファイルを作成します（%2$d バイト）。\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\nバイナリファイルを作成します（%2$d バイト）。\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">このフォルダを作成しますか？</string>
+    <string name="file_move_title">この項目を移動しますか？</string>
+    <string name="file_move_details">移動元 %1$s\n\n移動先 %2$s</string>
+    <string name="file_delete_title">この項目を完全に削除しますか？</string>
+    <string name="file_delete_folder_details">%1$s\n\nフォルダ内のすべての項目も完全に削除されます。</string>
+    <string name="file_zip_create_title">この ZIP ファイルを作成しますか？</string>
+    <string name="file_zip_create_details">ZIP ファイル %1$s\n\n圧縮する項目\n%2$s</string>
+    <string name="file_zip_extract_title">この ZIP ファイルを展開しますか？</string>
+    <string name="file_zip_extract_details">ZIP ファイル %1$s\n\n新しいフォルダ %2$s に展開します。</string>
+</resources>

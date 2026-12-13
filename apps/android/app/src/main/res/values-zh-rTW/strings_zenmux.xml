@@ -1,0 +1,20 @@
+<resources>
+    <string name="zenmux_key">ZenMux 管理金鑰（選填）</string>
+    <string name="zenmux_usage">ZenMux 用量 · 管理金鑰</string>
+    <string name="zenmux_help">僅用於查詢訂閱用量。金鑰在本機加密儲存，只傳送給 zenmux.dev。不填也能使用 DSH。</string>
+    <string name="zenmux_invalid">請檢查 ZenMux 管理金鑰，不能使用模型 API Key。</string>
+    <string name="zenmux_hours">5 小時</string>
+    <string name="zenmux_week">7 天</string>
+    <string name="zenmux_left">剩餘 %1$s Flows</string>
+    <string name="zenmux_reset">%1$s 重設</string>
+    <string name="zenmux_limit">用量查詢過於頻繁，請稍後再試。</string>
+    <string name="zenmux_models">ZenMux 模型</string>
+    <string name="zenmux_search">搜尋模型名稱、ID 或廠商</string>
+    <string name="zenmux_catalog_note">最多選 32 個文字模型，首個為預設。實際可用範圍依方案而定。</string>
+    <string name="zenmux_new_sessions">儲存後用於新的 DSH 對話。</string>
+    <string name="zenmux_draft">儲存後，登入 ZenMux 時會自動填入所選模型。</string>
+    <string name="zenmux_default">預設</string>
+    <string name="zenmux_manual">模型 ID（可手動修改，以半形逗號分隔）</string>
+    <string name="zenmux_custom">自訂 ID</string>
+    <string name="zenmux_custom_error">請檢查 ID 格式、是否重複或超過 32 個模型。</string>
+</resources>

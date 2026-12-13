@@ -1,6 +1,7 @@
 package ai.nuphos.android.ui.agent
 
 import ai.nuphos.android.R
+import ai.nuphos.android.data.isZenMuxModelInput
 import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.net.Uri
@@ -54,6 +55,8 @@ import ai.nuphos.android.session.RuntimeSetupStore
 @Composable
 fun RuntimeSetupSheet(store: RuntimeSetupStore, onDismiss: () -> Unit,
     launchBrowser: ((String) -> Unit)? = null,
+    zenMux: (@Composable () -> Unit)? = null,
+    zenMuxAccount: String? = null,
     quotas: Map<String, ai.nuphos.android.data.RuntimeQuota> = emptyMap(),
     initialManaging: Boolean = false, initialRuntimeId: String? = null, initialSignInRuntimeId: String? = null, inventoryMode: Boolean = false, devices: List<ai.nuphos.android.data.RuntimeDevice> = emptyList(),
     dismissEnabled: Boolean = true, externalError: String? = null, onConnected: (() -> Unit)? = null) {
@@ -93,7 +96,20 @@ fun RuntimeSetupSheet(store: RuntimeSetupStore, onDismiss: () -> Unit,
             code = ""; store.close(); lifecycle.removeObserver(observer)
         }
     }
-    LaunchedEffect(store.signInRuntime?.id, state.attempt?.attemptId, state.attempt?.state, state.attempt?.step, state.attempt?.codeSubmitted, state.attemptMismatch, selection.selectedId, selection.selected?.provider, selection.selected?.status, selection.selected?.kind) { code = ""; browserError = false }
+    val modelAccount = zenMuxAccount?.takeIf {
+        zenMux != null && store.signInRuntime?.provider == "dsh" &&
+            state.attempt?.step?.isZenMuxModelInput() == true
+    }
+    LaunchedEffect(modelAccount, store.signInRuntime?.id, state.attempt?.attemptId, state.attempt?.state, state.attempt?.step, state.attempt?.codeSubmitted, state.attemptMismatch, selection.selectedId, selection.selected?.provider, selection.selected?.status, selection.selected?.kind) {
+        code = ""
+        browserError = false
+        if (modelAccount != null) {
+            val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { ai.nuphos.android.data.ZenMuxSelection(context, modelAccount).read().ids }.getOrDefault(emptyList())
+            }
+            if (code.isEmpty()) code = saved.joinToString(",")
+        }
+    }
     ModalBottomSheet(containerColor = MaterialTheme.colorScheme.background, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { if (dismissEnabled) dismiss() }, properties = ModalBottomSheetProperties(shouldDismissOnBackPress = dismissEnabled, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
         Column(Modifier.fillMaxWidth().heightIn(max = 720.dp).fillMaxHeight()) {
             val signInTitle = store.signInRuntime?.takeIf { detail == null && (initialSignInRuntimeId != null || inventoryMode) }?.label
@@ -148,6 +164,7 @@ fun RuntimeSetupSheet(store: RuntimeSetupStore, onDismiss: () -> Unit,
                     val signIn = store.signInRuntime
                     if (!inventoryMode && initialSignInRuntimeId == null) OutlinedButton(onClick = { code = ""; browserError = false; store.clearSignInFocus(); managing = false }) { Text(stringResource(R.string.agent_change_runtime)) }
                     if (store.canSignIn && signIn != null) {
+                        if (modelAccount != null) ZenMuxModelPicker(modelAccount, input = code) { code = it }
                         RuntimeSignIn(store, signIn, code, { code = it }, browserError, onOpen = { attemptId, url ->
                             val currentUrl = store.authorizationUrlFor(attemptId)
                             if (currentUrl != null && currentUrl == url && runtimeHttpsUrl(currentUrl)) {
@@ -155,6 +172,7 @@ fun RuntimeSetupSheet(store: RuntimeSetupStore, onDismiss: () -> Unit,
                                 catch (_: ActivityNotFoundException) { browserError = true }
                             }
                         }, onDone = { code = ""; (latestConnected ?: onDismiss)() })
+                        if (signIn.provider == "dsh") zenMux?.invoke()
                     } else {
                         if (!state.busy && initialSignInRuntimeId != null) Text(stringResource(R.string.agent_sign_in_unavailable))
                         else if (!store.canAdminister) Text(stringResource(R.string.agent_admins_only_create))
@@ -238,7 +256,8 @@ private fun SignInSteps(store: RuntimeSetupStore, attempt: RuntimeLogin, name: S
             }
         }
         step?.kind == "input" -> {
-            step.message?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+            if (step.isZenMuxModelInput()) Text(stringResource(R.string.zenmux_manual), style = MaterialTheme.typography.titleSmall)
+            else step.message?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
             // The heading above already names the answer; the placeholder alone hints its format.
             SignInAnswer(attempt, step, code, onCode, null, !busy)
             if (step.secret == true) Text(stringResource(R.string.agent_signin_secret_footer),

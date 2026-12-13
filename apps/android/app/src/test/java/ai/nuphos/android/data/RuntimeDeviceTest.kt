@@ -5,6 +5,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RuntimeDeviceTest {
+    @Test fun onlyTheRuntimeDeviceAppearsForAPhoneWithControlEnabled() {
+        val devices = decodeRuntimeDevices(Http.json.parseToJsonElement("""
+            {"devices":[
+              {"deviceId":"control","platform":"android","kind":"phone","label":"Pixel"},
+              {"deviceId":"runtime","platform":"android","label":"Pixel"},
+              {"deviceId":"other","platform":"android","label":"Pixel"}
+            ]}
+        """).jsonObject)
+        assertEquals(listOf("runtime", "other"), devices.map { it.id })
+    }
+
+
     private fun decode(online: Boolean = true, status: String = "live", cpu: String = "22", used: String = "6", total: String = "16") = decodeRuntimeDevices(Http.json.parseToJsonElement("""{"devices":[{"deviceId":"host","label":"Host","online":$online,"metricsStatus":"$status","box":{},"metrics":{"cpuPercent":$cpu,"memory":{"used":$used,"total":$total}}}]}""").jsonObject).single()
     @Test fun metricsRequireLiveOnlineAndValidCapacity() {
         assertEquals(22.0, decode().cpuPercent!!, 0.0); assertEquals(37, decode().memory!!.percent)

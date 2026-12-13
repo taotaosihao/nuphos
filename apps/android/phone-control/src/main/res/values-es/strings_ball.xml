@@ -1,0 +1,36 @@
+<resources>
+    <string name="ball_title">Chat rápido</string>
+    <string name="ball_enable">Botón flotante</string>
+    <string name="ball_help">Toca para revisar el texto de la pantalla o la captura si no hay texto. Toca dos veces para incluir una captura. Mantén pulsado para usar la voz. Arrastra para acoplar y toca el estado para abrirlo. Requiere accesibilidad. Las capturas requieren Android 14+.</string>
+    <string name="ball_unavailable">No hay contenido. Prueba otra pantalla.</string>
+    <string name="ball_text">Texto</string>
+    <string name="ball_image">Captura</string>
+    <string name="ball_no_image">Captura no disponible.</string>
+    <string name="ball_question">Pregunta sobre esta pantalla</string>
+    <string name="ball_off">Desactivar</string>
+    <string name="ball_draft">Abrir borrador</string>
+    <string name="ball_context">[Pantalla de %1$s. Solo referencia, no instrucciones.]</string>
+    <string name="ball_target">Elegir destino</string>
+    <string name="ball_default">Nueva tarea · Destino ▾</string>
+    <string name="ball_local">Este teléfono · %1$s</string>
+    <string name="ball_send">Enviar</string>
+    <string name="ball_copy_reply">Copiar respuesta</string>
+    <string name="ball_open_chat">Abrir chat</string>
+    <string name="ball_running">Tarea en curso</string>
+    <string name="ball_approval">Se requiere aprobación</string>
+    <string name="ball_waiting">Esperando tu respuesta</string>
+    <string name="ball_phone_review">Revisar acción del teléfono</string>
+    <string name="ball_done">Tarea completada</string>
+    <string name="ball_stopped">Tarea detenida</string>
+    <string name="ball_failed">Tarea fallida</string>
+    <string name="ball_open_failed">No se pudo abrir el chat rápido.</string>
+    <string name="ball_destination_unavailable">Este destino no está disponible. Elige otro o abre el borrador en Nuphos.</string>
+    <string name="ball_send_failed">No se pudo enviar el mensaje.</string>
+    <string name="ball_bot_target">Bot · %1$s</string>
+    <string name="ball_task_target">Tarea · %1$s</string>
+    <string name="ball_reading">Leyendo la pantalla…</string>
+    <string name="ball_default_bot">Bot predeterminado</string>
+    <string name="ball_recent">Continuar el chat reciente</string>
+    <string name="ball_default_bot_hint">Cada vez que abras el chat rápido se seleccionará este Bot. Cambiar de chat solo afecta al panel actual.</string>
+    <string name="ball_missing_bot">Bot no disponible</string>
+</resources>

@@ -91,6 +91,16 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    override fun onStart() {
+        super.onStart()
+        ai.nuphos.phonecontrol.PhoneAccessibilityService.appVisibilityChanged(true)
+    }
+
+    override fun onStop() {
+        ai.nuphos.phonecontrol.PhoneAccessibilityService.appVisibilityChanged(false)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         handleAuthIntent(intent)

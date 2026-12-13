@@ -1,0 +1,20 @@
+<resources>
+    <string name="zenmux_key">Kunci pengelolaan ZenMux (opsional)</string>
+    <string name="zenmux_usage">Pemakaian ZenMux · Edit kunci</string>
+    <string name="zenmux_help">Hanya untuk melihat pemakaian langganan. Kunci dienkripsi di ponsel ini dan hanya dikirim ke zenmux.dev. Anda dapat melewatinya.</string>
+    <string name="zenmux_invalid">Periksa kunci pengelolaan ZenMux.</string>
+    <string name="zenmux_hours">5 jam</string>
+    <string name="zenmux_week">7 hari</string>
+    <string name="zenmux_left">Sisa %1$s Flows</string>
+    <string name="zenmux_reset">Diatur ulang %1$s</string>
+    <string name="zenmux_limit">Terlalu banyak permintaan. Coba lagi nanti.</string>
+    <string name="zenmux_models">Model ZenMux</string>
+    <string name="zenmux_search">Cari nama, ID, atau penyedia</string>
+    <string name="zenmux_catalog_note">Pilih hingga 32 model teks sesuai paket. Model pertama menjadi default.</string>
+    <string name="zenmux_new_sessions">Berlaku untuk sesi DSH baru.</string>
+    <string name="zenmux_draft">Pilihan akan diisi saat masuk ke ZenMux.</string>
+    <string name="zenmux_default">Default</string>
+    <string name="zenmux_manual">ID model (dapat diedit, pisahkan dengan koma)</string>
+    <string name="zenmux_custom">ID kustom</string>
+    <string name="zenmux_custom_error">Periksa format, duplikat, dan batas 32 model.</string>
+</resources>

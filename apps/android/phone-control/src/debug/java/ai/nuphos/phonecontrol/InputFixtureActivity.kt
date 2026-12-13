@@ -25,6 +25,8 @@ class InputFixtureActivity : Activity() {
         super.onDestroy()
     }
 
+    // This fixture deliberately exercises platform EditText accessibility and paste actions.
+    @android.annotation.SuppressLint("AppCompatCustomView")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val field = object : EditText(this) {
@@ -60,6 +62,21 @@ class InputFixtureActivity : Activity() {
                 }
             }
             setContentView(android.widget.ScrollView(this).apply { addView(list) })
+            return
+        }
+        if (intent.getBooleanExtra("tools", false)) {
+            if (savedInstanceState == null) scope.launch {
+                try {
+                    verifyPhoneTools()
+                    Log.i(TAG, "PASS phone tools")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Log.e(TAG, "FAIL phone tools", failure)
+                } finally {
+                    finish()
+                }
+            } else finish()
             return
         }
         setContentView(field)

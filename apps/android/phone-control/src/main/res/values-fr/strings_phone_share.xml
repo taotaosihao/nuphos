@@ -1,0 +1,5 @@
+<resources>
+    <string name="phone_share_title">Partager depuis ce téléphone</string>
+    <string name="phone_share_details">Destination : %1$s\n\nFichiers :\n%2$s\n\nTexte :\n%3$s</string>
+    <string name="phone_share_system_picker">Sélecteur d’applications du système</string>
+</resources>

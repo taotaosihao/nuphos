@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">手機工具</string>
+    <string name="extra_doctor">執行環境檢查</string>
+    <string name="extra_notes">應用操作經驗</string>
+    <string name="extra_save_guide">儲存操作經驗？</string>
+    <string name="extra_remove">刪除筆記</string>
+    <string name="extra_open_notification">開啟通知？</string>
+    <string name="extra_dismiss_notification">清除通知？</string>
+    <string name="extra_confirm">允許這次手機操作？</string>
+    <string name="extra_back">返回</string>
+    <string name="extra_background">背景執行</string>
+    <string name="extra_background_hint">請手動檢查自動啟動和背景彈出權限。各廠牌入口可能不同。</string>
+    <string name="extra_power">已排除電池最佳化</string>
+    <string name="extra_unrestricted">背景執行無限制</string>
+    <string name="extra_startup">自動啟動和背景彈出</string>
+    <string name="extra_exit">上次結束 · %1$s · %2$s</string>
+    <string name="extra_optional">按需授權</string>
+    <string name="extra_permission_hint">藍牙和定位用於事件規則。背景讀取 Wi-Fi 名稱及地理圍欄需先開啟精確定位，再到系統設定選擇始終允許。相機權限用於手電筒。</string>
+    <string name="extra_nearby">附近藍牙裝置</string>
+    <string name="extra_location">精確定位</string>
+    <string name="extra_background_location">背景定位</string>
+    <string name="extra_torch">手電筒</string>
+    <string name="extra_brightness">變更亮度</string>
+    <string name="extra_dnd">勿擾模式</string>
+    <string name="extra_notes_hint">讀取應用畫面時會分享筆記。僅記錄步驟，避免儲存個資。解除綁定時清空。</string>
+    <string name="extra_add">新增應用</string>
+    <string name="extra_package">套件名稱</string>
+    <string name="exit_memory">記憶體不足</string>
+    <string name="exit_anr">應用程式沒有回應</string>
+    <string name="exit_crash">應用程式當機</string>
+    <string name="exit_user">手動停止</string>
+    <string name="exit_update">應用程式更新</string>
+    <string name="exit_other">其他原因</string>
+    <string name="ball_preview">預覽</string>
+</resources>

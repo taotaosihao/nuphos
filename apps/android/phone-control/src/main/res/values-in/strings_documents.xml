@@ -1,0 +1,14 @@
+<resources>
+    <string name="file_create_title">Buat file ini?</string>
+    <string name="file_create_details">%1$s\n\nFile akan dibuat dengan teks berikut (%2$d byte).\n\n%3$s</string>
+    <string name="file_binary_details">%1$s\n\nFile biner akan dibuat (%2$d byte).\n\nSHA-256 %3$s</string>
+    <string name="file_mkdir_title">Buat folder ini?</string>
+    <string name="file_move_title">Pindahkan item ini?</string>
+    <string name="file_move_details">Dari %1$s\n\nKe %2$s</string>
+    <string name="file_delete_title">Hapus item ini secara permanen?</string>
+    <string name="file_delete_folder_details">%1$s\n\nSemua isi folder juga akan dihapus secara permanen.</string>
+    <string name="file_zip_create_title">Buat arsip ZIP ini?</string>
+    <string name="file_zip_create_details">Arsip ZIP %1$s\n\nItem yang akan disertakan\n%2$s</string>
+    <string name="file_zip_extract_title">Ekstrak arsip ZIP ini?</string>
+    <string name="file_zip_extract_details">Arsip ZIP %1$s\n\nIsi arsip akan diekstrak ke folder baru %2$s</string>
+</resources>

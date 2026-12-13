@@ -10,7 +10,7 @@
     <string name="phone_control_section_status">상태</string>
     <string name="phone_control_section_permissions">권한</string>
     <string name="phone_control_section_virtual">가상 디스플레이</string>
-    <string name="phone_control_section_data">데이터 및 기기</string>
+    <string name="phone_control_section_data">폴더 접근 권한</string>
     <string name="phone_control_perm_notifications">알림</string>
     <string name="phone_control_perm_accessibility">접근성 서비스</string>
     <string name="phone_control_perm_notification_listener">알림 접근 권한</string>
@@ -21,7 +21,7 @@
     <string name="phone_control_perm_unavailable">사용할 수 없음</string>
     <string name="phone_control_virtual_footer">기본 화면을 방해하지 않고 별도의 가상 화면에서 앱을 실행합니다. 설정을 변경하려면 제어를 중지하세요.</string>
     <string name="phone_control_file_label">허용된 텍스트 파일</string>
-    <string name="phone_control_file_none">선택한 파일 없음</string>
+    <string name="phone_control_file_none">선택한 폴더 없음</string>
     <string name="phone_control_unbind">휴대전화 연결 해제</string>
     <string name="phone_control_unbind_title">이 휴대전화의 연결을 해제할까요?</string>
     <string name="phone_control_unbind_body">제어가 즉시 중지됩니다. 다시 연결한 후 대화에서 이 휴대전화를 다시 승인해야 합니다.</string>
@@ -29,4 +29,13 @@
     <string name="phone_control_pending_banner">이 휴대전화에서 확인을 기다리는 작업이 있습니다</string>
     <string name="phone_control_pending_review">검토</string>
     <string name="phone_control_this_phone_title">이 휴대전화(제어)</string>
+    <string name="phone_control_perm_notifications_desc">필수 · 백그라운드에서 제어 유지</string>
+    <string name="phone_control_perm_accessibility_desc">필수 · 화면 읽기 및 탭 수행</string>
+    <string name="phone_control_perm_notification_listener_desc">선택 · 알림 내용 읽기</string>
+    <string name="phone_control_perm_shizuku_desc">선택 · 가상 화면 모드에서만 필요</string>
+    <string name="phone_control_need_accessibility">제어를 시작하기 전에 접근성 서비스를 켜세요.</string>
+    <string name="phone_storage_browse">기기 저장소 탐색</string>
+    <string name="phone_storage_hint">루트, Download 및 SD 카드</string>
+    <string name="phone_storage_explain">공유 저장소를 탐색하려면 모든 파일 접근 권한이 필요합니다. 도구는 선택한 폴더와 하위 폴더만 사용합니다. 시스템 설정에서 권한을 취소할 수 있습니다.</string>
+    <string name="phone_storage_use">현재 폴더 사용</string>
 </resources>

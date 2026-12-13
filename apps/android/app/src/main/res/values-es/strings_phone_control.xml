@@ -10,7 +10,7 @@
     <string name="phone_control_section_status">Estado</string>
     <string name="phone_control_section_permissions">Permisos</string>
     <string name="phone_control_section_virtual">Pantalla virtual</string>
-    <string name="phone_control_section_data">Datos y dispositivo</string>
+    <string name="phone_control_section_data">Acceso a carpetas</string>
     <string name="phone_control_perm_notifications">Notificaciones</string>
     <string name="phone_control_perm_accessibility">Servicio de accesibilidad</string>
     <string name="phone_control_perm_notification_listener">Acceso a notificaciones</string>
@@ -21,7 +21,7 @@
     <string name="phone_control_perm_unavailable">No disponible</string>
     <string name="phone_control_virtual_footer">Ejecuta aplicaciones en una pantalla virtual aislada sin interrumpir la pantalla principal. Detén el control para cambiar este ajuste.</string>
     <string name="phone_control_file_label">Archivo de texto autorizado</string>
-    <string name="phone_control_file_none">Ningún archivo seleccionado</string>
+    <string name="phone_control_file_none">Ninguna carpeta seleccionada</string>
     <string name="phone_control_unbind">Desvincular este teléfono</string>
     <string name="phone_control_unbind_title">¿Desvincular este teléfono?</string>
     <string name="phone_control_unbind_body">El control se detendrá de inmediato. Tras volver a vincular el teléfono, tendrás que autorizarlo de nuevo en las conversaciones.</string>
@@ -29,4 +29,13 @@
     <string name="phone_control_pending_banner">Hay una acción pendiente de confirmación en este teléfono</string>
     <string name="phone_control_pending_review">Revisar</string>
     <string name="phone_control_this_phone_title">Este teléfono (control)</string>
+    <string name="phone_control_perm_notifications_desc">Obligatorio · Mantiene el control en segundo plano</string>
+    <string name="phone_control_perm_accessibility_desc">Obligatorio · Lee la pantalla y realiza toques</string>
+    <string name="phone_control_perm_notification_listener_desc">Opcional · Lee las notificaciones</string>
+    <string name="phone_control_perm_shizuku_desc">Opcional · Solo para la pantalla virtual</string>
+    <string name="phone_control_need_accessibility">Activa el servicio de accesibilidad antes de iniciar el control.</string>
+    <string name="phone_storage_browse">Explorar almacenamiento</string>
+    <string name="phone_storage_hint">Raíz, Download y tarjetas SD</string>
+    <string name="phone_storage_explain">Android requiere acceso a todos los archivos del almacenamiento compartido. La herramienta solo usa la carpeta elegida y sus subcarpetas. Puedes revocar el permiso en Ajustes.</string>
+    <string name="phone_storage_use">Usar esta carpeta</string>
 </resources>

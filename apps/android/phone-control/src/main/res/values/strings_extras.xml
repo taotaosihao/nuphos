@@ -1,0 +1,35 @@
+<resources>
+    <string name="extra_tools">Phone tools</string>
+    <string name="extra_doctor">Runtime health</string>
+    <string name="extra_notes">App notes</string>
+    <string name="extra_save_guide">Save this app guide?</string>
+    <string name="extra_remove">Delete note</string>
+    <string name="extra_open_notification">Open notification?</string>
+    <string name="extra_dismiss_notification">Dismiss notification?</string>
+    <string name="extra_confirm">Allow this phone action?</string>
+    <string name="extra_back">Back</string>
+    <string name="extra_background">Background activity</string>
+    <string name="extra_background_hint">Check auto-start and background pop-ups manually. Vendor settings differ by device.</string>
+    <string name="extra_power">Battery optimization exemption</string>
+    <string name="extra_unrestricted">Unrestricted background activity</string>
+    <string name="extra_startup">Auto-start and pop-ups</string>
+    <string name="extra_exit">Last exit · %1$s · %2$s</string>
+    <string name="extra_optional">Optional permissions</string>
+    <string name="extra_permission_hint">Nearby devices and location are for event rules. For background Wi-Fi names and geofences, allow precise location, then choose Always in system settings. Camera access is for the flashlight.</string>
+    <string name="extra_nearby">Bluetooth devices</string>
+    <string name="extra_location">Precise location</string>
+    <string name="extra_background_location">Background location</string>
+    <string name="extra_torch">Flashlight</string>
+    <string name="extra_brightness">Change brightness</string>
+    <string name="extra_dnd">Do Not Disturb</string>
+    <string name="extra_notes_hint">Notes are shared with the agent when it reads this app. Save steps, not personal data. Unpairing clears these notes.</string>
+    <string name="extra_add">Add app</string>
+    <string name="extra_package">Package name</string>
+    <string name="exit_memory">Low memory</string>
+    <string name="exit_anr">App stopped responding</string>
+    <string name="exit_crash">App crashed</string>
+    <string name="exit_user">Stopped by user</string>
+    <string name="exit_update">App updated</string>
+    <string name="exit_other">Other</string>
+    <string name="ball_preview">Screen preview</string>
+</resources>
