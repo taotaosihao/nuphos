@@ -476,6 +476,35 @@ describe('local runtime catalog', () => {
 })
 
 describe('team Box runtime authorization before transport', () => {
+  test('an existing Custom ACP profile does not follow shared computer access', async () => {
+    const box: AgentDevice = {
+      ...device('host', 'box', 'Shared'),
+      box: { provider: 'instabox', teamId: 't1', createdBy: 'owner' },
+      access: [{ teamId: 't1', everyone: true, userIds: [], managerIds: ['teammate'] }],
+    }
+    const custom = localRuntimeId({ userId: 'host', deviceId: 'box', provider: 'custom' })
+    const access: LocalRuntimeCatalogDeps = {
+      ...deps,
+      access: { ...deps.access, listBoxes: async () => [box] },
+      getPresence: async (owner) =>
+        owner === 'host'
+          ? {
+              ...online(),
+              status: { agents: { custom: { cli: { installed: true, loggedIn: true } } } },
+            }
+          : null,
+    }
+
+    expect((await listOwnLocalRuntimes('t1', 'owner', access)).map((agent) => agent.id)).toEqual([
+      custom,
+    ])
+    expect(await listOwnLocalRuntimes('t1', 'teammate', access)).toEqual([])
+    for (const purpose of ['transport', 'steer', 'control', 'login'] as const)
+      await expect(
+        resolveLocalRuntimeEndpoint('t1', custom, 'teammate', purpose, access),
+      ).rejects.toMatchObject({ status: 404 })
+  })
+
   test('uses the persistent owner, lets only a manager sign in, and denies revoked use, missing membership and forged owner', async () => {
     const box = {
       ...device('host', 'box', 'Shared'),

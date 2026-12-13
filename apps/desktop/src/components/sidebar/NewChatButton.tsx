@@ -2,6 +2,7 @@ import { Bot, Plus, Users } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { api } from '../../api'
+import { useLocalRuntimeState } from '../../hooks/useLocalRuntimeState'
 import { locale, t } from '../../i18n'
 import { receiveAgentAvatars } from '../../lib/agentAvatarChoices'
 import { usable } from '../../lib/agentName'
@@ -187,6 +188,7 @@ function NewBotForm({
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [coordinate, setCoordinate] = useState(false)
+  const [useExisting, setUseExisting] = useState(true)
   // A new Bot is private until its maker makes it public.
   const [isPublic, setIsPublic] = useState(false)
   const [createdBot, setCreatedBot] = useState<{
@@ -196,12 +198,29 @@ function NewBotForm({
   } | null>(null)
   const channel = useRef<string | null>(null)
   const creating = useRef(false)
-  // The Bot runs where a new chat would, so it is ready the moment it opens.
+  const local = useLocalRuntimeState()
+  // An explicitly connected existing Agent is the first choice for a private Bot.
   const {
-    newConversationRuntime: runtime,
+    newConversationRuntime: defaultRuntime,
+    runtimeInstances: instances,
     runtimeInstancesLoading: loading,
     runtimeInstancesError: runtimeError,
   } = useNewConversationRuntime(teamId)
+  const existing =
+    local?.customAgent?.profile === 'existing' && local.deviceId && local.userId
+      ? instances?.find(
+          (instance) =>
+            instance.provider === 'custom' &&
+            instance.local?.deviceId === local.deviceId &&
+            instance.local?.ownerUserId === local.userId,
+        )
+      : undefined
+  const useExistingProfile = Boolean(existing && useExisting)
+  const runtime = useExistingProfile
+    ? existing
+    : existing && defaultRuntime?.id === existing.id
+      ? instances?.find((instance) => instance.id !== existing?.id && usable(instance))
+      : defaultRuntime
 
   async function create() {
     const title = name.trim()
@@ -224,11 +243,11 @@ function NewBotForm({
       const bot =
         createdBot ??
         (await api.agentCreateBot(teamId, {
-          onboarding: true,
+          onboarding: !useExistingProfile,
           locale,
-          ...(coordinate ? { starter: 'coordinate' as const } : {}),
+          ...(coordinate && !useExistingProfile ? { starter: 'coordinate' as const } : {}),
           title,
-          public: isPublic,
+          public: isPublic && !useExistingProfile,
           avatar: botAvatarName(avatar),
           ...(background === 'none' ? {} : { background }),
           ...(runtime
@@ -240,7 +259,8 @@ function NewBotForm({
       receiveAgentAvatars([bot], startedAt)
       // A Bot is talked to in its own chat: a channel with the Bot in it.
       channel.current ??= await createBotChannel(teamId, bot.sessionId)
-      await api.agentStartBotOnboarding(bot.sessionId, teamId, channel.current)
+      if (!useExistingProfile)
+        await api.agentStartBotOnboarding(bot.sessionId, teamId, channel.current)
       onCreated(channel.current)
     } catch (error) {
       toast.apiError(t('Could not finish setting up the Bot. Retry to continue.'), error)
@@ -270,28 +290,42 @@ function NewBotForm({
         disabled={loading}
         submitLabel={createdBot ? t('Retry setup') : t('Create')}
       >
-        <div className="space-y-1.5">
+        {existing && (
           <label className="flex w-fit cursor-pointer items-center gap-2 text-[13px] text-secondary">
             <Checkbox
-              checked={coordinate}
-              onCheckedChange={(checked) => setCoordinate(checked)}
+              checked={useExisting}
+              onCheckedChange={setUseExisting}
               disabled={busy || Boolean(createdBot)}
-              aria-describedby="bot-coordination-description"
             />
-            {t('Help me coordinate work')}
+            {t('Use my existing profile')}
           </label>
-          <p
-            id="bot-coordination-description"
-            className="pl-6 text-[12px] leading-relaxed text-tertiary"
-          >
-            {t('Break down work, delegate tasks, and follow up on results.')}
-          </p>
-        </div>
-        <PublicBotField
-          checked={isPublic}
-          onChange={setIsPublic}
-          disabled={busy || Boolean(createdBot)}
-        />
+        )}
+        {!useExistingProfile && (
+          <div className="space-y-1.5">
+            <label className="flex w-fit cursor-pointer items-center gap-2 text-[13px] text-secondary">
+              <Checkbox
+                checked={coordinate}
+                onCheckedChange={(checked) => setCoordinate(checked)}
+                disabled={busy || Boolean(createdBot)}
+                aria-describedby="bot-coordination-description"
+              />
+              {t('Help me coordinate work')}
+            </label>
+            <p
+              id="bot-coordination-description"
+              className="pl-6 text-[12px] leading-relaxed text-tertiary"
+            >
+              {t('Break down work, delegate tasks, and follow up on results.')}
+            </p>
+          </div>
+        )}
+        {!useExistingProfile && (
+          <PublicBotField
+            checked={isPublic}
+            onChange={setIsPublic}
+            disabled={busy || Boolean(createdBot)}
+          />
+        )}
       </BotIdentityFields>
     </form>
   )

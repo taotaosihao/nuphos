@@ -10,6 +10,12 @@ import type { RuntimeInstance } from '../../types/runtime'
 import type { ReactNode } from 'react'
 
 let runtime: RuntimeInstance | null = null
+let instances: RuntimeInstance[] = []
+let local: {
+  userId: string
+  deviceId: string
+  customAgent: { profile: 'existing' }
+} | null = null
 const created: unknown[] = []
 const groups: unknown[][] = []
 const introductions: string[] = []
@@ -17,9 +23,13 @@ const introductions: string[] = []
 mock.module('../agent/panel/useNewConversationRuntime', () => ({
   useNewConversationRuntime: () => ({
     newConversationRuntime: runtime,
+    runtimeInstances: instances,
     runtimeInstancesLoading: false,
     runtimeInstancesError: null,
   }),
+}))
+mock.module('../../hooks/useLocalRuntimeState', () => ({
+  useLocalRuntimeState: () => local,
 }))
 mock.module('../../api', () => ({
   api: {
@@ -179,12 +189,49 @@ test('connect before creating, preserving the name and avatar when returning to 
       },
     ])
     assert.deepEqual(opened, ['made-chat'])
+    local = { userId: 'me', deviceId: 'mac', customAgent: { profile: 'existing' } }
+    instances = [
+      runtime,
+      {
+        id: 'existing-runtime',
+        provider: 'custom',
+        label: 'Existing DSH',
+        kind: 'local',
+        status: 'active',
+        createdAt: '',
+        local: {
+          ownerUserId: 'me',
+          deviceId: 'mac',
+          deviceLabel: 'Mac',
+          online: true,
+          signedIn: true,
+        },
+      },
+    ]
+    await render()
+    await pick('New Bot')
+    await act(() => {
+      const input = container.querySelector('form input')!
+      Object.getOwnPropertyDescriptor(dom.HTMLInputElement.prototype, 'value')!.set!.call(
+        input,
+        'Already trained',
+      )
+      input.dispatchEvent(new dom.Event('input', { bubbles: true }))
+    })
+    await submit()
+    assert.partialDeepStrictEqual(created[1], {
+      title: 'Already trained',
+      runtimeId: 'existing-runtime',
+      onboarding: false,
+      public: false,
+    })
+    assert.deepEqual(introductions, ['made-bot'], 'the existing Agent is not onboarded again')
     // New Group Chat only opens its dialog: nothing exists until Create.
     await pick('New Group Chat')
     await act(async () => {})
     assert.deepEqual(groups, [])
     assert.ok(container.querySelector('[data-modal="New Group Chat"]'))
-    assert.deepEqual(opened, ['made-chat'])
+    assert.deepEqual(opened, ['made-chat', 'made-chat'])
     assert.deepEqual(introductions, ['made-bot'])
   } finally {
     await act(() => root.unmount())

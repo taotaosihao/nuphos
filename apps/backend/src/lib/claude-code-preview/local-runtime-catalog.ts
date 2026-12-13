@@ -128,13 +128,15 @@ export async function listOwnLocalRuntimes(
         known.set(registryKey(agent), withReport(known.get(registryKey(agent)), agent))
       // A host from before its inventory (#6501) reports every installed CLI's own agent: one
       // never signed in, such as a CLI no one set up, is left out.
-      const running = [...known.values()].filter(
-        (agent) =>
-          agent.instanceId ||
-          presence?.status?.agentInventory ||
-          registered.has(registryKey(agent)) ||
-          agent.signedIn === true,
-      )
+      const running = [...known.values()]
+        .filter((agent) => agent.provider !== 'custom' || deviceOwner(device) === userId)
+        .filter(
+          (agent) =>
+            agent.instanceId ||
+            presence?.status?.agentInventory ||
+            registered.has(registryKey(agent)) ||
+            agent.signedIn === true,
+        )
 
       return Promise.all(
         running.map(async (agent): Promise<LocalRuntimeInstance> => {

@@ -448,6 +448,7 @@
   "Archived just now": "刚刚归档",
   "Archived {elapsed} ago": "{elapsed}前归档",
   "Archiving…": "正在归档…",
+  "Agent profile": "Agent 配置",
   "Arguments (one per line)": "参数（每行一个）",
   "Arrow": "箭头",
   "Artifact": "工件",
@@ -1542,6 +1543,8 @@
   "Current plan": "当前套餐",
   "Current state, restarts and resource contract": "当前状态、重启次数与资源配置",
   "Custom": "自定义",
+  "Connect existing Agent": "连接已有 Agent",
+  "Connect a trusted local ACP command. By default it uses your existing profile on this computer; profile files stay on this computer.": "连接可信的本地 ACP 命令。默认沿用这台电脑上的已有 Agent 配置，配置文件不会被复制出去。",
   "Custom ACP": "自定义 ACP",
   "Custom ACP removed": "已移除自定义 ACP",
   "Custom ACP saved": "已保存自定义 ACP",
@@ -6480,5 +6483,7 @@
   "•••• saved": "•••• 已保存",
   "≥ at least": "≥ 至少",
   "≥ {pct}% of Limit": "≥ 限制的 {pct}%",
-  "✓ used": "✓ 已使用"
+  "✓ used": "✓ 已使用",
+  "Start with an isolated profile": "使用独立配置",
+  "Use my existing profile": "沿用已有配置"
 }

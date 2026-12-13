@@ -1,4 +1,5 @@
 import { agentSignIn } from '@/lib/agent/devices/agent-sign-ins'
+import { deviceOwner } from '@/lib/agent/devices/box-access'
 import { requireAgentSignInAccess, requireDeviceUse } from '@/lib/agent/devices/manage-access'
 import { agentDevices } from '@/lib/agent/devices/store'
 import { AppError } from '@/lib/errors'
@@ -23,8 +24,15 @@ export async function requireLocalAgentAccess(
   purpose: 'transport' | 'steer' | 'control' | 'login',
   access: DeviceAccessDeps,
 ): Promise<AgentDevice> {
-  if (purpose === 'login') return requireAgentSignInAccess(userId, teamId, ref.deviceId, access)
-  const device = await requireDeviceUse(userId, teamId, ref.deviceId, access)
+  const device =
+    purpose === 'login'
+      ? await requireAgentSignInAccess(userId, teamId, ref.deviceId, access)
+      : await requireDeviceUse(userId, teamId, ref.deviceId, access)
+
+  // A Custom ACP command can run with its owner's local profile, not a team login.
+  if (ref.provider === 'custom' && deviceOwner(device) !== userId)
+    throw new AppError(404, 'runtime_not_found', 'This Agent is only available to its owner.')
+  if (purpose === 'login') return device
 
   if ((purpose === 'transport' || purpose === 'steer') && agentSignIn(device, ref)?.endedAt)
     throw new AppError(

@@ -5,6 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 
 import {
+  customAgentLaunchEnv,
   parseCustomAgent,
   readCustomAgent,
   saveCustomAgent,
@@ -81,4 +82,25 @@ test('a custom launch hands the shim its arguments and env, and other agents not
   await launch.start({ ...options, provider: 'custom' }).catch(() => {})
   await launch.start({ ...options, provider: 'codex' }).catch(() => {})
   assert.deepEqual(seen, [{ MY_KEY: 'k', NUPHOS_AGENT_ARGS: '["--acp","a b"]' }, {}])
+})
+
+test('an existing custom Agent retains its profile on launch and discovery without exporting unrelated keys', () => {
+  const home = dir()
+  const agentHome = path.join(home, 'custom-home')
+  const env = { HOME: '/owner', DSH_HOME: '/owner/.dsh-custom', ZENMUX_API_KEY: 'private' }
+  saveCustomAgent(home, {
+    profile: 'existing',
+    command: program,
+    args: ['--profile', 'acp'],
+    env: {},
+  })
+  assert.deepEqual(customAgentLaunchEnv('custom', agentHome, env), {
+    DSH_HOME: '/owner/.dsh-custom',
+    NUPHOS_EXISTING_AGENT_HOME: '/owner',
+    NUPHOS_AGENT_ARGS: '["--profile","acp"]',
+  })
+  assert.equal(customAgentLaunchEnv('dsh', agentHome, env), undefined)
+  saveCustomAgent(home, { profile: 'isolated', command: program, args: [], env: {} })
+  assert.deepEqual(customAgentLaunchEnv('custom', agentHome, env), { NUPHOS_AGENT_ARGS: '[]' })
+  assert.throws(() => parseCustomAgent({ command: program, profile: 'unexpected' }), /profile/)
 })

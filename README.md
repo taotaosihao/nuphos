@@ -120,6 +120,22 @@ What to know before you plan around it:
 Not available self-hosted: managed runtime provisioning, managed backups, and
 the operational tooling that comes with running this as a service.
 
+## Bring an existing local agent
+
+In Desktop, open **Computers and runtimes**, then **+ → Connect existing Agent**
+on this computer. Enter an existing program's absolute command and its ACP
+arguments (for example, `--profile` and `acp`, on separate lines, for DeepSeek
+Harness). **Use my existing profile** is selected by default for a new connection.
+It runs as you and reads its normal local configuration and credentials on this
+computer. Choose **Start with an isolated profile** if you want a clean setup.
+Existing Custom ACP entries keep their previous isolation setting until edited.
+
+A new private Bot on this desktop defaults to the connected existing profile and
+skips the usual Bot introduction. You can uncheck this choice for a separate Bot.
+The computer must stay online. Profile files stay local; Nuphos still stores its
+own conversations, and old native conversations are not imported into its inbox.
+Custom ACP cannot be used by a teammate simply because you've shared the computer.
+
 ## Connected accounts
 
 The GUI panes are not screenshots — the agent operates the accounts behind

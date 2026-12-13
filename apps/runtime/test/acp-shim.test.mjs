@@ -14,13 +14,17 @@ import { SESSION_META, SPAWN_ENV_META, processTree, runShim } from '../image/acp
 // A native ACP agent stand-in: answers every request with what it was asked and
 // the env it runs under, so the test can see exactly what reached the agent.
 const FAKE_AGENT = `
+const fs = require('node:fs')
 const rl = require('node:readline').createInterface({ input: process.stdin })
 let sessions = 0
 rl.on('line', (line) => {
   const m = JSON.parse(line)
   if (m.id === undefined) return
   const seen = { method: m.method, params: m.params, pid: process.pid, env: {
-    HOME: process.env.HOME, NUPHOS_TOKEN: process.env.NUPHOS_TOKEN, EXTRA: process.env.EXTRA,
+    HOME: process.env.HOME,
+    existingProfile: fs.existsSync(process.env.HOME + '/agent-profile-fixture')
+      ? fs.readFileSync(process.env.HOME + '/agent-profile-fixture', 'utf8') : undefined,
+    NUPHOS_TOKEN: process.env.NUPHOS_TOKEN, EXTRA: process.env.EXTRA,
     GROK_HOME: process.env.GROK_HOME, NUPHOS_AGENT_HOME: process.env.NUPHOS_AGENT_HOME,
     XDG_DATA_HOME: process.env.XDG_DATA_HOME, XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME,
     OPENCODE_DISABLE_AUTOUPDATE: process.env.OPENCODE_DISABLE_AUTOUPDATE,
@@ -1705,4 +1709,39 @@ test('minimax runs `mcode acp` with its .minimax directory shared from the runti
     assert.match(prompt[0].text, /<nuphos-instructions>\nBe Nuphos\.\n/u)
     assert.equal(prompt[1].text, 'hi')
   })
+})
+
+test('a custom ACP command can keep its original profile without admitting a teammate turn', async () => {
+  const owner = await mkdtemp(join(tmpdir(), 'nuphos-existing-agent-'))
+
+  try {
+    fs.writeFileSync(join(owner, 'agent-profile-fixture'), 'memory from the existing agent')
+    await withShim(
+      'custom',
+      async ({ call, children }) => {
+        await call('initialize', { protocolVersion: 1, clientCapabilities: {} })
+        const reply = await call('session/new', session(''))
+        assert.equal(reply.result.seen.env.HOME, owner)
+        assert.equal(reply.result.seen.env.existingProfile, 'memory from the existing agent')
+        assert.equal(reply.result.seen.env.DSH_HOME, join(owner, 'dsh-profile'))
+        assert.deepEqual(children.at(-1).command, ['/existing-dsh', '--profile', 'acp'])
+
+        const guest = session('')
+        guest._meta[SESSION_META].env.NUPHOS_SESSION_ACTOR = 'teammate'
+        assert.equal((await call('session/new', guest)).error?.code, -32001)
+      },
+      FAKE_AGENT,
+      undefined,
+      {
+        runtimeEnv: {
+          NUPHOS_EXISTING_AGENT_HOME: owner,
+          NUPHOS_AGENT_EXECUTABLE: '/existing-dsh',
+          NUPHOS_AGENT_ARGS: '["--profile","acp"]',
+          DSH_HOME: join(owner, 'dsh-profile'),
+        },
+      },
+    )
+  } finally {
+    await rm(owner, { recursive: true, force: true })
+  }
 })

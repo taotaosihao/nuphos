@@ -190,7 +190,10 @@ export const PROVIDERS = {
     name: 'Custom agent',
     // The program the computer's owner named (NUPHOS_AGENT_EXECUTABLE) and its arguments, a JSON array.
     command: (env) => ['custom-agent', ...customArgs(env.NUPHOS_AGENT_ARGS)],
-    home: () => ({}),
+    home: (_runtimeHome, _sessionHome, env) =>
+      env.NUPHOS_EXISTING_AGENT_HOME
+        ? { HOME: env.NUPHOS_EXISTING_AGENT_HOME, USERPROFILE: env.NUPHOS_EXISTING_AGENT_HOME }
+        : {},
     instruct: null,
     serialPrompts: true,
   },
@@ -837,6 +840,17 @@ export function runShim({
   const openSession = async (message) => {
     const context = sessionContext(message.params)
     const { [SPAWN_ENV_META]: spawnEnv, ...openMeta } = message.params?._meta ?? {}
+    // Do not apply a teammate's input to the owner's existing local profile.
+    if (
+      provider === 'custom' &&
+      runtimeEnv.NUPHOS_EXISTING_AGENT_HOME &&
+      context?.env?.NUPHOS_SESSION_ACTOR
+    )
+      return write({
+        jsonrpc: '2.0',
+        id: message.id,
+        error: { code: -32001, message: 'Only the owner can use an existing Agent profile.' },
+      })
     // This process's own, which its credential bridge and skill sync read.
     if (spawnEnv) Object.assign(runtimeEnv, spawnEnv)
     const env = context?.env || spawnEnv ? agentEnv(provider, context, runtimeEnv) : undefined

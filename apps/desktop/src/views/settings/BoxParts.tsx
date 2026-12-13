@@ -171,6 +171,15 @@ export function NewAgentMenu({
           <Plus className="h-3.5 w-3.5" />
         </MenuTrigger>
         <MenuContent align="start">
+          {here && (
+            <MenuItem
+              icon={<AgentProviderIcon provider="custom" className="h-4 w-4" />}
+              disabled={busy}
+              onClick={() => setCustomOpen(true)}
+            >
+              {t('Connect existing Agent')}
+            </MenuItem>
+          )}
           {LOCAL_AGENT_PROVIDERS.filter((provider) => provider !== 'custom').map((provider) => {
             const action = newAgentAction(agents, provider)
             const { label, preview } = agentProvider(provider)
@@ -187,14 +196,6 @@ export function NewAgentMenu({
               </MenuItem>
             )
           })}
-          {here && (
-            <MenuItem
-              icon={<AgentProviderIcon provider="custom" className="h-4 w-4" />}
-              onClick={() => setCustomOpen(true)}
-            >
-              {t('Custom ACP')}
-            </MenuItem>
-          )}
         </MenuContent>
       </Menu>
       {customOpen && <CustomAgentDialog onClose={() => setCustomOpen(false)} />}

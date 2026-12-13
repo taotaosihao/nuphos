@@ -43,6 +43,7 @@ export function CustomAgentDialog({ onClose }: { onClose: () => void }) {
   const [command, setCommand] = useState(saved?.command ?? '')
   const [args, setArgs] = useState((saved?.args ?? []).join('\n'))
   const [env, setEnv] = useState(envText(saved?.env ?? {}))
+  const [profile, setProfile] = useState(saved ? (saved.profile ?? 'isolated') : 'existing')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -64,16 +65,16 @@ export function CustomAgentDialog({ onClose }: { onClose: () => void }) {
     <Modal
       open
       onClose={onClose}
-      title={t('Custom ACP')}
+      title={t('Connect existing Agent')}
       description={t(
-        'Nuphos runs this program on this computer as you, whenever a task uses it. Set only a program you trust. It must speak ACP over stdio. It starts with an empty home folder, so pass any key it needs as an environment variable.',
+        'Connect a trusted local ACP command. By default it uses your existing profile on this computer; profile files stay on this computer.',
       )}
     >
       <form
         className="space-y-3 p-5"
         onSubmit={(event) => {
           event.preventDefault()
-          void save({ command: command.trim(), args: lines(args), env: envOf(env) })
+          void save({ command: command.trim(), args: lines(args), env: envOf(env), profile })
         }}
       >
         <button
@@ -83,6 +84,19 @@ export function CustomAgentDialog({ onClose }: { onClose: () => void }) {
         >
           {t('What to enter in each field')}
         </button>
+        <label className="block space-y-1 text-[12px] text-secondary">
+          {t('Agent profile')}
+          <select
+            className={inputClasses}
+            value={profile}
+            onChange={(event) =>
+              setProfile(event.target.value === 'isolated' ? 'isolated' : 'existing')
+            }
+          >
+            <option value="existing">{t('Use my existing profile')}</option>
+            <option value="isolated">{t('Start with an isolated profile')}</option>
+          </select>
+        </label>
         <label className="block space-y-1 text-[12px] text-secondary">
           {t('Command (absolute path)')}
           <input

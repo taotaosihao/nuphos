@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
 
 import { agentEnv } from './config.ts'
+import { customAgentLaunchEnv } from './custom-agent.ts'
 import { customProviderLaunch } from './custom-provider.ts'
 import { adapterRpc, endTree } from './model-probe-rpc.ts'
 
@@ -284,7 +285,8 @@ export function bundledModelProbe(bundle: () => LocalRuntimeBundle | null, keys?
         authKey: '',
         env,
       }),
-      ...(custom ? { secretEnv: custom.env, models: custom.models } : {}),
+      secretEnv: { ...custom?.env, ...customAgentLaunchEnv(provider, agentHome, env) },
+      ...(custom ? { models: custom.models } : {}),
     })
   }
 }
